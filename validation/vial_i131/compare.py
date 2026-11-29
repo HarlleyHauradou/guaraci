@@ -374,7 +374,13 @@ def main():
     timing = []
     tpath = os.path.join(a.results, "timing.csv")
     if os.path.exists(tpath):
-        timing = [r for r in csv.DictReader(open(tpath)) if r.get("ok", "True") == "True"]
+        # the latest successful run of each (code, threads): the one used above
+        latest = {}
+        for r in csv.DictReader(open(tpath)):
+            if r.get("ok", "True") == "True":
+                latest[(r["code"], int(r["threads"]))] = r
+        timing = [latest[k] for k in sorted(latest, key=lambda k: (["guaraci", "gate", "egsnrc", "fluka"].index(k[0])
+                                                                  if k[0] in ("guaraci", "gate", "egsnrc", "fluka") else 9, k[1]))]
         print("\nSpeed (wall clock, this machine; see machine.txt)")
         print(f"  {'code':<10} {'threads':>7} {'histories':>11} {'time (s)':>10} {'histories/s':>12}")
         for r in timing:
