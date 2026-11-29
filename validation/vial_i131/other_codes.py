@@ -220,8 +220,9 @@ def card(name, *whats, sdum=""):
 FLUKA_MATS = {"water": "VialWat", "air": "VialAir", "glass": "VialGls"}
 FLUKA_ELEMENTS = {"H": "HYDROGEN", "C": "CARBON", "N": "NITROGEN", "O": "OXYGEN", "Na": "SODIUM",
                   "Al": "ALUMINUM", "Si": "SILICON", "Ar": "ARGON", "B": "BORON", "K": "POTASSIU"}
-# elements that are not predefined in FLUKA: (Z, atomic weight, density)
-FLUKA_EXTRA = {"B": (5, 10.811, 2.37), "K": (19, 39.0983, 0.862)}
+# elements that are not predefined in FLUKA: (Z, density of the pure element).
+# FLUKA 4.5 takes the atomic weight from its own data (setting it is deprecated)
+FLUKA_EXTRA = {"B": (5, 2.37), "K": (19, 0.862)}
 
 
 def fluka_input(nuclide, origin, histories, beta, seed=1.0):
@@ -254,8 +255,8 @@ def fluka_input(nuclide, origin, histories, beta, seed=1.0):
         card("GEOEND"),
         "* ---- materials: same mass fractions and densities as the other codes",
     ]
-    for sym, (z, a, rho) in FLUKA_EXTRA.items():
-        c.append(card("MATERIAL", float(z), a, rho, sdum=FLUKA_ELEMENTS[sym]))
+    for sym, (z, rho) in FLUKA_EXTRA.items():
+        c.append(card("MATERIAL", float(z), None, rho, sdum=FLUKA_ELEMENTS[sym]))
     for key, name in FLUKA_MATS.items():
         rho, comp = V.MATERIALS[key]
         c.append(card("MATERIAL", None, None, rho, sdum=name))
