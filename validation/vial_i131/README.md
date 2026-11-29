@@ -40,7 +40,7 @@ line spectra do. In FLUKA the primaries are sampled by the user routine
 | Guaraci | `list = photon_local` | `list = photon_electron`, `electron_cut = 10 keV` |
 | GATE 10 | `G4EmLivermorePhysics`; electrons killed at creation (user limit in the air box `room`) | `G4EmStandardPhysics_option4`, production cut 0.01 mm |
 | EGSnrc (DOSRZnrc) | `Global ECUT= 50` (electrons deposit locally), `Bound Compton scattering= simple` | `Global ECUT= 0.521` (10 keV), `PCUT= 0.001` |
-| FLUKA 4 | `DEFAULTS PRECISIO`; `EMFCUT` −10 MeV: electrons deposit locally | `EMFCUT` 10 keV / 1 keV, also as production cuts |
+| FLUKA 4 | `DEFAULTS EM-CASCA` (electromagnetic only); `EMFCUT` −10 MeV: electrons deposit locally | `EMFCUT` 10 keV / 1 keV, also as production cuts |
 
 In every code:
 - no fluorescence (GATE `fluo` off, FLUKA `EMFFLUO` off). EGSnrc does not accept bound Compton
