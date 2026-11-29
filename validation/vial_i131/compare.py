@@ -223,6 +223,13 @@ def fluka_numbers(text):
     return [float(x) for x in re.findall(r"-?\d\.\d+E[-+]\d+", text)]
 
 
+def fluka_data(text):
+    """The numbers after the "Data follow in a ..." line of a formatted FLUKA
+    output (the header above it also has numbers: particles, volume, bins)."""
+    m = re.search(r"Data follow in a [^\n]*\n", text)
+    return fluka_numbers(text[m.end():] if m else text)
+
+
 def fluka(path):
     """FLUKA formatted outputs of every run_k: USRBIN (unit 21, GeV/cm3 per
     primary on the R-Z grid) and USRTRACK (unit 22, photons / GeV / cm2 per primary)."""
@@ -232,10 +239,7 @@ def fluka(path):
         f21 = sorted(glob.glob(os.path.join(d, "*_fort.21")))
         if not f21:
             continue
-        text = open(f21[0]).read()
-        # the data follow the last header line
-        body = text.split("accurate deposition")[-1] if "accurate deposition" in text else text
-        vals = fluka_numbers(body)[-nr * NZ:]
+        vals = fluka_data(open(f21[0]).read())[: nr * NZ]
         if len(vals) != nr * NZ:
             print(f"FLUKA: could not read the R-Z grid of {f21[0]}; please send this file")
             continue
@@ -248,9 +252,7 @@ def fluka(path):
                 acc[key] = acc.get(key, 0.0) + vals[i + nr * k] * vol * 1e6        # GeV -> keV
         f22 = sorted(glob.glob(os.path.join(d, "*_fort.22")))
         if f22:
-            t = open(f22[0]).read()
-            part = t.split("Flux (Part/GeV/cmq/pr)")[-1] if "Flux (Part/GeV/cmq/pr)" in t else t
-            v = fluka_numbers(part)[:700]
+            v = fluka_data(open(f22[0]).read())[:700]
             if len(v) == 700:
                 v = [x * 1e-6 for x in v]       # per GeV -> per 1 keV bin
                 spec = v if spec is None else [a + b for a, b in zip(spec, v)]
