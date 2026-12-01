@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "_ext"))
 project = "Guaraci"
 author = "Harlley Hauradou"
 copyright = "2026, Harlley Hauradou"
-release = "0.2"
+release = "0.2.1"
 
 # Read the Docs sets READTHEDOCS_LANGUAGE in each project (en, pt-br, es) and
 # no longer edits conf.py, so the language of the build comes from there.

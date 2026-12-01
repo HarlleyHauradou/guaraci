@@ -114,7 +114,7 @@ la referencia en APA y BibTeX:
 @software{guaraci,
   author  = {Hauradou, Harlley},
   title   = {Guaraci: Monte Carlo radiation transport on CPU and GPU},
-  version = {0.2.0},
+  version = {0.2.1},
   year    = {2026},
   url     = {https://github.com/HarlleyHauradou/guaraci}
 }
