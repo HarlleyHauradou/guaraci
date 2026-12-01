@@ -852,9 +852,54 @@ msgstr "![Vial con Y-90: energía, perfil axial de dosis y velocidad](../_static
 msgid "Vial with Y-90: energy, axial dose profile and speed"
 msgstr "Vial con Y-90: energía, perfil axial de dosis y velocidad"
 
+msgid "Electron beam on thick slabs"
+msgstr "Haz de electrones sobre placas gruesas"
+
+msgid "The [slab benchmark](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/electron_slab) sends a pencil beam of electrons, at normal incidence and in vacuum, onto a slab thicker than their range. It provides equivalent inputs for Guaraci, GATE 10, EGSnrc and FLUKA, and compares the energy absorbed in the slab and the depth-dose curve. What the slab does not absorb is carried back out, mostly by backscattered electrons, so this is the most sensitive simple test of electron transport."
+msgstr "El [benchmark de la placa](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/electron_slab) envía un haz fino de electrones, en incidencia normal y en el vacío, sobre una placa más gruesa que su alcance. Ofrece entradas equivalentes para Guaraci, GATE 10, EGSnrc y FLUKA, y compara la energía absorbida en la placa y la curva de dosis en profundidad. Lo que la placa no absorbe vuelve a salir, sobre todo con los electrones retrodispersados; por eso, esta es la prueba simple más sensible del transporte de electrones."
+
+msgid "Guaraci, 1 MeV, 10⁵ electrons:"
+msgstr "Guaraci, 1 MeV, 10⁵ electrones:"
+
+msgid "Slab"
+msgstr "Placa"
+
+msgid "Energy absorbed (fraction of the beam)"
+msgstr "Energía absorbida (fracción del haz)"
+
+msgid "Backscattered electrons"
+msgstr "Electrones retrodispersados"
+
+msgid "water"
+msgstr "agua"
+
+msgid "0.983"
+msgstr "0,983"
+
+msgid "0.037"
+msgstr "0,037"
+
+msgid "aluminium"
+msgstr "aluminio"
+
+msgid "0.950"
+msgstr "0,950"
+
+msgid "0.114"
+msgstr "0,114"
+
+msgid "gold"
+msgstr "oro"
+
+msgid "0.658"
+msgstr "0,658"
+
+msgid "0.454"
+msgstr "0,454"
+
 msgid "Pending"
 msgstr "Pendiente"
 
-msgid "Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter)."
-msgstr "Benchmarks de electrones en geometrías heterogéneas (curvas de dosis en profundidad, retrodispersión)."
+msgid "Results of the slab benchmark with GATE 10, EGSnrc and FLUKA."
+msgstr "Resultados del benchmark de la placa con GATE 10, EGSnrc y FLUKA."
 

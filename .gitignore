@@ -15,3 +15,6 @@ __pycache__/
 
 # compiled translations: Sphinx builds them from the .po files
 docs/locale/**/*.mo
+validation/*/results/
+validation/*/comparison.csv
+validation/*/comparison.png

@@ -71,8 +71,8 @@ def machine_info(a):
     return "\n".join(lines) + "\n"
 
 
-def histories_of(inputs):
-    m = re.search(r"^histories = (\S+)", open(os.path.join(inputs, "vial.gci")).read(), re.M)
+def histories_of(inputs, name="vial"):
+    m = re.search(r"^histories = (\S+)", open(os.path.join(inputs, f"{name}.gci")).read(), re.M)
     return int(float(m.group(1)))
 
 
@@ -97,14 +97,14 @@ def run_parallel(jobs):
 # ------------------------------------------------------------------ codes
 def guaraci(a, n, threads, out):
     os.makedirs(out, exist_ok=True)
-    cmd = [a.guaraci, "run", os.path.join(a.inputs, "vial"), "-o", out, "--threads", str(threads), "--histories", str(n)]
+    cmd = [a.guaraci, "run", os.path.join(a.inputs, a.name), "-o", out, "--threads", str(threads), "--histories", str(n)]
     return run_parallel([(cmd, None, os.environ.copy(), os.path.join(out, "run.log"))])
 
 
 def gate(a, n, threads, out):
     os.makedirs(out, exist_ok=True)
     env = dict(os.environ, GATE_THREADS=str(threads), GATE_OUTPUT=os.path.abspath(out), GATE_HISTORIES=str(n))
-    cmd = [a.gate_python, os.path.join(a.inputs, "gate10_vial.py")]
+    cmd = [a.gate_python, os.path.join(a.inputs, f"gate10_{a.name}.py")]
     return run_parallel([(cmd, None, env, os.path.join(out, "run.log"))])
 
 
@@ -115,11 +115,11 @@ def egsnrc(a, n, procs, out):
         return None, False
     work = os.path.join(home, "dosrznrc")
     os.makedirs(out, exist_ok=True)
-    text = open(os.path.join(a.inputs, "egsnrc_vial.egsinp")).read()
+    text = open(os.path.join(a.inputs, f"egsnrc_{a.name}.egsinp")).read()
     jobs = []
     tag = os.path.basename(os.path.abspath(out))
     for k in range(procs):
-        name = f"guaraci_vial_{tag}_{k}"
+        name = f"guaraci_{a.name}_{tag}_{k}"
         t = re.sub(r"NUMBER OF HISTORIES= \S+", f"NUMBER OF HISTORIES= {max(100, n // procs)}", text)
         t = re.sub(r"INITIAL RANDOM NO. SEEDS= .*", f"INITIAL RANDOM NO. SEEDS= {33 + k}, {97 + 13 * k}", t)
         with open(os.path.join(work, name + ".egsinp"), "w") as f:
@@ -127,7 +127,7 @@ def egsnrc(a, n, procs, out):
         jobs.append((["dosrznrc", "-i", name], work, os.environ.copy(), os.path.join(out, f"run_{k}.log")))
     wall, ok = run_parallel(jobs)
     for k in range(procs):
-        name = f"guaraci_vial_{tag}_{k}"
+        name = f"guaraci_{a.name}_{tag}_{k}"
         for ext in (".egslst", ".egsinp"):
             src = os.path.join(work, name + ext)
             if os.path.exists(src):
@@ -143,6 +143,8 @@ def fluka_build(a):
     if not flupro:
         print("    FLUPRO is not set: skipping FLUKA")
         return None
+    if not os.path.exists(os.path.join(a.inputs, "source.f")):
+        return ""   # a beam source: the standard FLUKA executable
     build = os.path.abspath(os.path.join(a.results, "fluka_build"))
     os.makedirs(build, exist_ok=True)
     shutil.copy(os.path.join(a.inputs, "source.f"), build)
@@ -157,19 +159,20 @@ def fluka_build(a):
 
 def fluka(a, n, procs, out, exe):
     flupro = os.environ.get("FLUPRO")
-    if not exe or not flupro:
+    if exe is None or not flupro:
         return None, False
     rfluka = next((p for p in (os.path.join(flupro, "bin", "rfluka"), os.path.join(flupro, "flutil", "rfluka")) if os.path.exists(p)), "rfluka")
-    text = open(os.path.join(a.inputs, "fluka_vial.inp")).read()
+    text = open(os.path.join(a.inputs, f"fluka_{a.name}.inp")).read()
     jobs = []
     for k in range(procs):
         d = os.path.abspath(os.path.join(out, f"run_{k}"))
         os.makedirs(d, exist_ok=True)
         t = re.sub(r"^RANDOMIZ .*$", f"RANDOMIZ  {1.0:>10}{float(k + 1):>10}", text, flags=re.M)
         t = re.sub(r"^START .*$", f"START     {float(max(1, n // procs)):>10}", t, flags=re.M)
-        with open(os.path.join(d, "fluka_vial.inp"), "w") as f:
+        with open(os.path.join(d, f"fluka_{a.name}.inp"), "w") as f:
             f.write(t)
-        jobs.append(([rfluka, "-e", exe, "-N0", "-M1", "fluka_vial"], d, os.environ.copy(), os.path.join(d, "run.log")))
+        exe_opt = ["-e", exe] if exe else []
+        jobs.append(([rfluka, *exe_opt, "-N0", "-M1", f"fluka_{a.name}"], d, os.environ.copy(), os.path.join(d, "run.log")))
     return run_parallel(jobs)
 
 
@@ -184,9 +187,10 @@ def main():
     ap.add_argument("--guaraci", default=os.environ.get("GUARACI", "guaraci"))
     ap.add_argument("--gate-python", default=sys.executable, help="Python of the opengate environment")
     ap.add_argument("--fluka-exe", help="an already linked FLUKA executable with source.f")
+    ap.add_argument("--name", default="vial", help="base name of the input files (vial.gci, gate10_vial.py, ...)")
     a = ap.parse_args()
 
-    n = int(a.histories) if a.histories else histories_of(a.inputs)
+    n = int(a.histories) if a.histories else histories_of(a.inputs, a.name)
     codes = [c.strip() for c in a.codes.split(",") if c.strip()]
     counts = [int(t) for t in a.threads.split(",")]
     os.makedirs(a.results, exist_ok=True)

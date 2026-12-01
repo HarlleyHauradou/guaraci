@@ -267,6 +267,24 @@ and GATE run 16 threads, and EGSnrc and FLUKA run 16 independent processes.
 
 ![Vial with Y-90: energy, axial dose profile and speed](../_static/validation/vial_y90.png)
 
+## Electron beam on thick slabs
+
+The [slab benchmark](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/electron_slab)
+sends a pencil beam of electrons, at normal incidence and in vacuum, onto a slab
+thicker than their range. It provides equivalent inputs for Guaraci, GATE 10,
+EGSnrc and FLUKA, and compares the energy absorbed in the slab and the
+depth-dose curve. What the slab does not absorb is carried back out, mostly by
+backscattered electrons, so this is the most sensitive simple test of electron
+transport.
+
+Guaraci, 1 MeV, 10⁵ electrons:
+
+| Slab | Energy absorbed (fraction of the beam) | Backscattered electrons |
+|---|---|---|
+| water | 0.983 | 0.037 |
+| aluminium | 0.950 | 0.114 |
+| gold | 0.658 | 0.454 |
+
 ## Pending
 
-- Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter).
+- Results of the slab benchmark with GATE 10, EGSnrc and FLUKA.
