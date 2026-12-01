@@ -277,14 +277,24 @@ depth-dose curve. What the slab does not absorb is carried back out, mostly by
 backscattered electrons, so this is the most sensitive simple test of electron
 transport.
 
-Guaraci, 1 MeV, 10⁵ electrons:
+At 1 MeV (10⁶ electrons), the fraction of the beam energy absorbed in the slab
+(deviation from the mean of the other three codes) is:
 
-| Slab | Energy absorbed (fraction of the beam) | Backscattered electrons |
-|---|---|---|
-| water | 0.983 | 0.037 |
-| aluminium | 0.950 | 0.114 |
-| gold | 0.658 | 0.454 |
+| Slab | Guaraci | GATE 10 | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| water | 0.983 (+0.05 %) | 0.987 (+0.61 %) | 0.979 (−0.51 %) | 0.981 (−0.15 %) |
+| aluminium | 0.944 (−0.40 %) | 0.952 (+0.67 %) | 0.948 (+0.14 %) | 0.944 (−0.41 %) |
+| gold | 0.657 (−0.17 %) | 0.642 (−3.3 %) | 0.645 (−2.7 %) | 0.689 (+6.3 %) |
 
-## Pending
+Root-mean-square deviation of each depth-dose curve from the mean of the other
+three codes, over the slices above 10 % of the maximum:
 
-- Results of the slab benchmark with GATE 10, EGSnrc and FLUKA.
+| Slab | Guaraci | GATE 10 | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| water | 3.0 % | 6.7 % | 5.2 % | 1.7 % |
+| aluminium | 2.2 % | 2.9 % | 2.6 % | 3.3 % |
+| gold | 1.6 % | 9.5 % | 9.5 % | 21 % |
+
+In the three slabs, Guaraci is the closest or among the closest to the other
+codes. In gold, the reference codes themselves differ by up to 50 % beyond the
+maximum, and Guaraci lies between them.
