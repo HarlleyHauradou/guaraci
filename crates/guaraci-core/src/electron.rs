@@ -647,26 +647,68 @@ pub fn per_density(s: f64, density: f64) -> f64 {
 /// exp(−s/λ₁) (Goudsmit–Saunderson first moment).
 pub fn sample_multiple_scattering(step: f64, lambda1: f64, rng: &mut impl Rng) -> f64 {
     let t = 1.0 - (-step / lambda1).exp(); // target ⟨1 − cos θ⟩
-    if t >= 0.999 {
+    if t >= MS_T_MAX {
         return 2.0 * rng.uniform() - 1.0;
     }
-    if t <= 1e-12 {
+    if t <= MS_T_MIN {
         return 1.0;
     }
-    // ⟨1−μ⟩(η) = 2η[(1+η) ln((1+η)/η) − 1], increasing in η: bisection in ln η
-    let mean = |eta: f64| 2.0 * eta * ((1.0 + eta) * ((1.0 + eta) / eta).ln() - 1.0);
+    let eta = screening_for_mean(t);
+    let xi = rng.uniform();
+    (1.0 - 2.0 * eta * xi / (1.0 - xi + eta)).clamp(-1.0, 1.0)
+}
+
+const MS_T_MIN: f64 = 1e-12;
+const MS_T_MAX: f64 = 0.999;
+const MS_TABLE_POINTS: usize = 4096;
+
+/// ⟨1 − μ⟩ of the screened-Rutherford distribution with screening parameter η.
+fn screened_rutherford_mean(eta: f64) -> f64 {
+    2.0 * eta * ((1.0 + eta) * ((1.0 + eta) / eta).ln() - 1.0)
+}
+
+/// η such that ⟨1 − μ⟩(η) = t, by bisection in ln η (used to build the table).
+fn screening_by_bisection(t: f64) -> f64 {
     let (mut lo, mut hi) = ((1e-14f64).ln(), (1e6f64).ln());
     for _ in 0..60 {
         let mid = 0.5 * (lo + hi);
-        if mean(mid.exp()) < t {
+        if screened_rutherford_mean(mid.exp()) < t {
             lo = mid;
         } else {
             hi = mid;
         }
     }
-    let eta = (0.5 * (lo + hi)).exp();
-    let xi = rng.uniform();
-    (1.0 - 2.0 * eta * xi / (1.0 - xi + eta)).clamp(-1.0, 1.0)
+    (0.5 * (lo + hi)).exp()
+}
+
+/// Table variable: logit of t, close to ln t for small t and spread out
+/// near t = 1, where η grows quickly.
+fn logit(t: f64) -> f64 {
+    (t / (1.0 - t)).ln()
+}
+
+/// ln η on an even grid of logit(t), from MS_T_MIN to MS_T_MAX.
+fn screening_table() -> &'static [f64] {
+    static TABLE: std::sync::OnceLock<Vec<f64>> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| {
+        let (a, b) = (logit(MS_T_MIN), logit(MS_T_MAX));
+        (0..MS_TABLE_POINTS)
+            .map(|i| {
+                let x = a + (b - a) * i as f64 / (MS_TABLE_POINTS - 1) as f64;
+                screening_by_bisection(1.0 / (1.0 + (-x).exp())).ln()
+            })
+            .collect()
+    })
+}
+
+/// η such that ⟨1 − μ⟩(η) = t, interpolated linearly in the table.
+fn screening_for_mean(t: f64) -> f64 {
+    let table = screening_table();
+    let (a, b) = (logit(MS_T_MIN), logit(MS_T_MAX));
+    let u = ((logit(t) - a) / (b - a) * (MS_TABLE_POINTS - 1) as f64).clamp(0.0, (MS_TABLE_POINTS - 1) as f64);
+    let i = (u as usize).min(MS_TABLE_POINTS - 2);
+    let f = u - i as f64;
+    (table[i] + (table[i + 1] - table[i]) * f).exp()
 }
 
 /// Photo-electron direction: Sauter–Gavrila K-shell distribution (method of
@@ -829,6 +871,21 @@ mod tests {
             let expect = (-ratio).exp();
             assert!((mean - expect).abs() < 0.005, "s/λ = {ratio}: {mean} vs {expect}");
         }
+    }
+
+    #[test]
+    fn screening_table_matches_bisection() {
+        // the tabulated η reproduces the target ⟨1 − μ⟩ over the whole range
+        let mut worst: f64 = 0.0;
+        for k in 0..=10_000 {
+            let x = logit(MS_T_MIN) + (logit(MS_T_MAX) - logit(MS_T_MIN)) * (k as f64 + 0.37) / 10_001.0;
+            let t = 1.0 / (1.0 + (-x).exp());
+            let got = screened_rutherford_mean(screening_for_mean(t));
+            worst = worst.max(((got - t) / t).abs());
+            let exact = screening_by_bisection(t);
+            assert!(((screening_for_mean(t) - exact) / exact).abs() < 1e-4, "t = {t}");
+        }
+        assert!(worst < 1e-5, "largest relative error of ⟨1 − μ⟩: {worst}");
     }
 
     #[test]
