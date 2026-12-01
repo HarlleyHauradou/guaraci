@@ -17,8 +17,12 @@ pub struct Tally {
     pub cells: Vec<Vec<f64>>,
     /// Energy deposited anywhere in the world.
     pub deposited: f64,
-    /// Energy carried out of the world by photons.
+    /// Energy carried out of the world (all particles).
     pub escaped: f64,
+    /// Energy and number of particles leaving the world, by kind
+    /// (photon, electron, positron).
+    pub escaped_energy: [f64; 3],
+    pub escaped_count: [u64; 3],
     /// Energy emitted (photons + local electrons).
     pub emitted: f64,
     pub histories: u64,
@@ -31,6 +35,8 @@ impl Tally {
             cells: p.probes.iter().map(|pr| vec![0.0; pr.cells()]).collect(),
             deposited: 0.0,
             escaped: 0.0,
+            escaped_energy: [0.0; 3],
+            escaped_count: [0; 3],
             emitted: 0.0,
             histories: 0,
             photons: 0,
@@ -45,6 +51,10 @@ impl Tally {
         }
         self.deposited += o.deposited;
         self.escaped += o.escaped;
+        for k in 0..3 {
+            self.escaped_energy[k] += o.escaped_energy[k];
+            self.escaped_count[k] += o.escaped_count[k];
+        }
         self.emitted += o.emitted;
         self.histories += o.histories;
         self.photons += o.photons;
@@ -56,9 +66,19 @@ impl Tally {
         }
         self.deposited = 0.0;
         self.escaped = 0.0;
+        self.escaped_energy = [0.0; 3];
+        self.escaped_count = [0; 3];
         self.emitted = 0.0;
         self.histories = 0;
         self.photons = 0;
+    }
+
+    #[inline]
+    fn escape(&mut self, kind: Kind, e: f64) {
+        let k = kind as usize;
+        self.escaped += e;
+        self.escaped_energy[k] += e;
+        self.escaped_count[k] += 1;
     }
 
     #[inline]
@@ -160,6 +180,8 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
         Where::Region { volume } => sample_in_region(p, volume, rng),
     };
     let Some(vol) = p.geometry.locate(pos) else { return };
+    // a beam source emits along its direction; otherwise isotropically
+    let emit_dir = |rng: &mut _| src.direction.unwrap_or_else(|| isotropic(rng));
     let new = |kind, dir, energy| Particle {
         kind,
         pos,
@@ -177,7 +199,7 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
         match line.kind {
             LineKind::Single => {
                 for _ in 0..n {
-                    stack.push(new(Kind::Photon, isotropic(rng), line.energy));
+                    stack.push(new(Kind::Photon, emit_dir(rng), line.energy));
                 }
             }
             LineKind::Annihilation | LineKind::Positron => {
@@ -201,7 +223,7 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
             let e = beta.spectrum.sample(rng);
             t.emitted += e;
             let kind = if beta.positron { Kind::Positron } else { Kind::Electron };
-            stack.push(new(kind, isotropic(rng), e));
+            stack.push(new(kind, emit_dir(rng), e));
         }
     }
     for line in &src.electron_lines {
@@ -212,7 +234,7 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
             Kind::Electron
         };
         for _ in 0..n {
-            stack.push(new(kind, isotropic(rng), line.energy));
+            stack.push(new(kind, emit_dir(rng), line.energy));
         }
         t.emitted += n as f64 * line.energy;
     }
@@ -366,7 +388,7 @@ fn transport_photon(p: &Problem, mut ph: Particle, rng: &mut impl Rng, t: &mut T
             match p.geometry.locate(ph.pos) {
                 Some(v) => ph.vol = v,
                 None => {
-                    t.escaped += ph.energy;
+                    t.escape(Kind::Photon, ph.energy);
                     return;
                 }
             }
@@ -438,7 +460,7 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
             match p.geometry.locate(e.pos) {
                 Some(v) => e.vol = v,
                 None => {
-                    t.escaped += e.energy;
+                    t.escape(e.kind, e.energy);
                     return;
                 }
             }

@@ -66,6 +66,8 @@ pub struct Source {
     /// Energy deposited at the decay point, MeV per decay.
     pub local_energy: f64,
     pub place: Where,
+    /// Beam direction; isotropic emission when `None`.
+    pub direction: Option<Vec3>,
     /// Relative weight used to choose the source of each decay.
     pub weight: f64,
 }
@@ -613,6 +615,7 @@ impl Problem {
                 electron_lines,
                 local_energy: local,
                 place,
+                direction: s.direction.map(Vec3::from_array),
                 weight,
             });
         }

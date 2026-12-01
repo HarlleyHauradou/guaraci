@@ -218,6 +218,8 @@ pub struct Source {
     pub duration: Option<f64>,
     /// What to do with β particles and conversion/Auger electrons.
     pub beta: BetaMode,
+    /// Unit vector of a beam (`direction`); isotropic emission when absent.
+    pub direction: Option<[f64; 3]>,
 }
 
 #[derive(Debug, Clone)]
@@ -876,6 +878,30 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
             None
         }
     };
+    let direction = match r.vec3("direction", Kind::Dimensionless, n) {
+        Some(q) => {
+            let v = [q[0].si, q[1].si, q[2].si];
+            let norm = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+            if norm == 0.0 || !norm.is_finite() {
+                n.error(
+                    Diagnostic::error("`direction` must not be zero")
+                        .at(r_span(&r, "direction"))
+                        .help("e.g. `direction = [0, 0, 1]` for a beam along +z"),
+                );
+                None
+            } else if matches!(emission, Some(Emission::Nuclide { .. })) {
+                n.error(
+                    Diagnostic::error("`direction` is for `energy` sources, not for a nuclide")
+                        .at(r_span(&r, "direction"))
+                        .help("a nuclide emits in every direction; use `energy = ...` for a beam"),
+                );
+                None
+            } else {
+                Some([v[0] / norm, v[1] / norm, v[2] / norm])
+            }
+        }
+        None => None,
+    };
     let beta = match r.choice("beta", &["transport", "local", "off"], "transport", n) {
         "local" => BetaMode::Local,
         "off" => BetaMode::Off,
@@ -895,6 +921,7 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
         activity,
         duration,
         beta,
+        direction,
     })
 }
 

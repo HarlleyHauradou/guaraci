@@ -262,6 +262,10 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
             Placement::In(v) => format!("uniform in {}", v.node),
             Placement::Point(p) => format!("point at {}", v3(*p)),
         };
+        let place = match s.direction {
+            Some(d) => format!("{place}, beam along [{}, {}, {}]", trim(d[0]), trim(d[1]), trim(d[2])),
+            None => format!("{place}, isotropic"),
+        };
         let act = match (s.activity, s.duration) {
             (Some(a), Some(t)) => format!(", {} for {} s ({:.4e} decays)", activity(a), trim(t), a * t),
             (Some(a), None) => format!(", {}", activity(a)),

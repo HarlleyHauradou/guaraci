@@ -44,6 +44,7 @@ Any nuclide of the decay library can be used (3821 in ENDF/B-VIII.0).
 |---|---|
 | `in = <volume>` | spread uniformly over the volume (its region: the solid minus its daughters) |
 | `position = [x, y, z]` | point source |
+| `direction = [x, y, z]` | beam: every particle leaves along this direction (normalised; only with `energy`); without it, emission is isotropic |
 
 The material of the volume and the nuclide are independent: the volume says
 where the activity is, and the material says what the medium is made of.
