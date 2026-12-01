@@ -1,8 +1,8 @@
 //! The history loop: sample a decay, follow every photon, score the probes.
 
 use crate::electron::{
-    brem_photon_direction, compton_electron_direction, delta_directions, sample_delta_energy,
-    sample_multiple_scattering, sample_sauter,
+    brem_photon_direction, compton_electron_direction, delta_directions, sample_delta_energy, sample_sauter,
+    sample_soft_scattering,
 };
 use crate::geometry::PUSH;
 use crate::physics::{interact, Interaction, ELECTRON_MASS};
@@ -398,12 +398,22 @@ fn transport_photon(p: &Problem, mut ph: Particle, rng: &mut impl Rng, t: &mut T
 
 /// Largest fraction of its energy a charged particle may lose in one step.
 const MAX_ENERGY_LOSS: f64 = 0.15;
-/// Largest step in units of the elastic transport mean free path.
-const MAX_STEP_LAMBDA: f64 = 0.3;
+/// Largest step in units of the elastic transport mean free path λ₁. The
+/// angular deflection is carried mostly by the hard elastic collisions (one
+/// per λ₁ on average) and the soft part keeps its first two moments, so the
+/// results do not depend on this limit (see the backscatter tests).
+const MAX_STEP_LAMBDA: f64 = 1.0;
 
-/// Condensed-history transport of an electron or positron (class I, CSDA):
-/// continuous energy loss from the range table, deflection at the end of
-/// each step, energy deposited at a uniformly sampled point of the step.
+/// Condensed-history transport of an electron or positron (mixed, class II).
+///
+/// Each step of path length `s` uses the random-hinge scheme (as PENELOPE):
+/// the particle moves a random fraction `ξ s` along its direction, is deflected
+/// by the multiple-scattering angle of the whole step, and moves the rest of the
+/// step along the new direction. This reproduces the path-length correction and
+/// the lateral displacement of the step without separate models for them. A
+/// boundary met on either segment ends the step there; the energy lost along
+/// the path actually travelled is deposited at the hinge (or at a uniform point
+/// of the segment, if the boundary is met before the hinge).
 fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<Particle>) {
     let positron = e.kind == Kind::Positron;
     let push = push_distance(p);
@@ -426,8 +436,11 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
         // the step (the energy changes by at most MAX_ENERGY_LOSS); the event is
         // then accepted with probability Σ(E at the end) / Σ_max
         let (d0, b0) = em.hard(g, e.energy, positron);
-        let (d1, b1) = em.hard(g, e_low.max(p.electron_cut), positron);
-        let sigma_max = (d0 + b0).max(d1 + b1);
+        let el0 = em.hard_elastic(g, e.energy);
+        let e_low_c = e_low.max(p.electron_cut);
+        let (d1, b1) = em.hard(g, e_low_c, positron);
+        let el1 = em.hard_elastic(g, e_low_c);
+        let sigma_max = (d0 + b0 + el0).max(d1 + b1 + el1);
         let s_hard = if sigma_max > 0.0 {
             -(1.0 - rng.uniform()).ln() / sigma_max
         } else {
@@ -438,23 +451,47 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
         if hard_step {
             s = s_hard;
         }
-        let d = p.geometry.distance(e.vol, e.pos, e.dir);
-        let crosses = d < s;
-        if crosses {
-            s = d;
-        }
-        let e1 = if r0 - s <= r_cut {
-            p.electron_cut
-        } else {
-            em.energy_after(g, r0 - s, positron)
+        let energy_after = |path: f64| {
+            if r0 - path <= r_cut {
+                p.electron_cut
+            } else {
+                em.energy_after(g, r0 - path, positron)
+            }
         };
-        let lost = (e.energy - e1).max(0.0);
-        if lost > 0.0 {
-            let at = e.pos + e.dir * (s * rng.uniform());
-            t.deposit(p, at, e.vol, lost);
-        }
-        e.pos = e.pos + e.dir * s;
-        e.energy = e1;
+
+        // first segment, up to the hinge
+        let tau = s * rng.uniform();
+        let d = p.geometry.distance(e.vol, e.pos, e.dir);
+        let crosses = if d < tau {
+            // boundary before the hinge: no deflection on this step
+            let e1 = energy_after(d);
+            t.deposit(p, e.pos + e.dir * (d * rng.uniform()), e.vol, (e.energy - e1).max(0.0));
+            e.pos = e.pos + e.dir * d;
+            e.energy = e1;
+            true
+        } else {
+            e.pos = e.pos + e.dir * tau;
+            let hinge = e.pos;
+            // multiple scattering over the whole step, with 1/λ₁ averaged over
+            // the energies at its two ends
+            let e_end = energy_after(s);
+            // soft elastic collisions only: the hard ones are simulated one by one
+            let inv_l = 0.5 * (em.inv_transport_soft(g, e.energy) + em.inv_transport_soft(g, e_end));
+            let inv_l2 = 0.5 * (em.inv_transport2_soft(g, e.energy) + em.inv_transport2_soft(g, e_end));
+            if inv_l > 0.0 {
+                let cos = sample_soft_scattering(s * inv_l, s * inv_l2, rng);
+                e.dir = e.dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
+            }
+            // second segment, after the hinge
+            let rest = s - tau;
+            let d2 = p.geometry.distance(e.vol, e.pos, e.dir);
+            let (path, crosses) = if d2 < rest { (tau + d2, true) } else { (s, false) };
+            e.pos = e.pos + e.dir * (path - tau);
+            let e1 = if crosses { energy_after(path) } else { e_end };
+            t.deposit(p, hinge, e.vol, (e.energy - e1).max(0.0));
+            e.energy = e1;
+            crosses
+        };
         if crosses {
             e.pos = e.pos + e.dir * push;
             match p.geometry.locate(e.pos) {
@@ -465,13 +502,19 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
                 }
             }
         }
-        if s > 0.0 {
-            let cos = sample_multiple_scattering(s, lambda1, rng);
-            e.dir = e.dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
-        }
         if hard_step && !crosses && e.energy > p.electron_cut {
             let (sd, sb) = em.hard(g, e.energy, positron);
+            let sel = em.hard_elastic(g, e.energy);
             let u = rng.uniform() * sigma_max;
+            if u < sel {
+                // hard elastic collision
+                let x = em.sample_elastic(g, e.energy, rng);
+                e.dir = e
+                    .dir
+                    .rotate((1.0 - x).clamp(-1.0, 1.0), 2.0 * std::f64::consts::PI * rng.uniform());
+                continue;
+            }
+            let u = u - sel;
             if u < sd {
                 // knock-on electron (δ-ray)
                 let w = sample_delta_energy(e.energy, em.delta_cut, positron, rng);
