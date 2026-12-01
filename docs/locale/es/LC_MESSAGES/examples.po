@@ -15,8 +15,14 @@ msgstr "I-131 en la tiroides"
 msgid "[`examples/thyroid_i131.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/thyroid_i131.gci): an ellipsoidal thyroid inside a cylindrical neck of soft tissue, with 3.7 GBq of I-131."
 msgstr "[`examples/thyroid_i131.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/thyroid_i131.gci): una tiroides elipsoidal dentro de un cuello cilíndrico de tejido blando, con 3,7 GBq de I-131."
 
-msgid "Result with 10⁷ decays: mean dose rate in the thyroid of 7.756×10⁻³ Gy/s, which is what the hand calculation gives: 3.7 GBq × 0.2055 MeV per decay ÷ 15.7 g."
-msgstr "Resultado con 10⁷ decaimientos: tasa de dosis media en la tiroides de 7,756×10⁻³ Gy/s, que es lo que da el cálculo a mano: 3,7 GBq × 0,2055 MeV por decaimiento ÷ 15,7 g."
+msgid "Result with 2×10⁶ decays: mean dose rate in the thyroid of 7.43×10⁻³ Gy/s. If all the β energy and part of the photon energy stayed in the thyroid, the hand calculation would give 3.7 GBq × 0.2055 MeV per decay ÷ 15.7 g = 7.76×10⁻³ Gy/s, which is also what Guaraci gives with `list = photon_local`. With electron transport, the β particles emitted near the surface leave the thyroid and the result is about 4 % lower."
+msgstr "Resultado con 2×10⁶ decaimientos: tasa de dosis media en la tiroides de 7,43×10⁻³ Gy/s. Si toda la energía β y parte de la energía de los fotones se quedaran en la tiroides, el cálculo a mano daría 3,7 GBq × 0,2055 MeV por decaimiento ÷ 15,7 g = 7,76×10⁻³ Gy/s, que es también lo que da Guaraci con `list = photon_local`. Con el transporte de electrones, las partículas β emitidas cerca de la superficie salen de la tiroides y el resultado es cerca de un 4 % menor."
+
+msgid "Y-90 microspheres in a liver tumour"
+msgstr "Microesferas de Y-90 en un tumor hepático"
+
+msgid "[`examples/y90_microspheres.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/y90_microspheres.gci): 1 GBq of Y-90, a pure β⁻ emitter, for 1 h in a tumour of 15 mm radius inside the liver, as in radioembolisation. The dose comes almost entirely from electrons with a range of up to 11 mm, so electron transport is essential. Result with 10⁵ decays: 33.2 Gy in the tumour, 91 % of the 36.6 Gy that full absorption would give."
+msgstr "[`examples/y90_microspheres.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/y90_microspheres.gci): 1 GBq de Y-90, un emisor β⁻ puro, durante 1 h en un tumor de 15 mm de radio dentro del hígado, como en la radioembolización. La dosis viene casi por completo de electrones con un alcance de hasta 11 mm, así que el transporte de electrones es imprescindible. Resultado con 10⁵ decaimientos: 33,2 Gy en el tumor, el 91 % de los 36,6 Gy que daría la absorción total."
 
 msgid "Tc-99m lesion in a water phantom"
 msgstr "Lesión de Tc-99m en un maniquí de agua"
@@ -24,9 +30,12 @@ msgstr "Lesión de Tc-99m en un maniquí de agua"
 msgid "[`examples/tc99m_lesion.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/tc99m_lesion.gci): a sphere of 15 mm radius in a water cylinder, with results per decay. It includes a fluence spectrum showing the 140.5 keV peak and the Compton continuum."
 msgstr "[`examples/tc99m_lesion.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/tc99m_lesion.gci): una esfera de 15 mm de radio en un cilindro de agua, con resultados por decaimiento. Incluye un espectro de fluencia que muestra el pico de 140,5 keV y el continuo Compton."
 
-msgid "I-131 vial: Guaraci vs GATE 10 vs MCNPX"
-msgstr "Vial con I-131: Guaraci frente a GATE 10 y MCNPX"
+msgid "I-131 vial: Guaraci vs GATE 10 vs EGSnrc vs FLUKA"
+msgstr "Vial con I-131: Guaraci frente a GATE 10, EGSnrc y FLUKA"
 
-msgid "[`validation/vial_i131/`](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/vial_i131): a 10 mL vial of water with I-131, photon transport only. A generator writes three equivalent inputs (Guaraci, GATE 10 and MCNPX), and a script compares the results."
-msgstr "[`validation/vial_i131/`](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/vial_i131): un vial de 10 mL de agua con I-131, solo transporte de fotones. Un generador escribe tres entradas equivalentes (Guaraci, GATE 10 y MCNPX), y un script compara los resultados."
+msgid "[`validation/vial_i131/`](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/vial_i131): a 10 mL vial of water with I-131, photon transport only. A generator writes equivalent inputs for Guaraci, GATE 10, EGSnrc and FLUKA, a script runs and times them all on the same machine, and another one compares the results and draws the plots. With `--beta`, the same vial holds a β⁻ emitter such as Y-90 and the four codes transport the electrons: `python3 make_inputs.py --nuclide Y-90 --beta --out inputs_y90`."
+msgstr "[`validation/vial_i131/`](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/vial_i131): un vial de 10 mL de agua con I-131, solo transporte de fotones. Un generador escribe entradas equivalentes para Guaraci, GATE 10, EGSnrc y FLUKA, un script los ejecuta y cronometra todos en la misma máquina, y otro compara los resultados y dibuja los gráficos. Con `--beta`, el mismo vial contiene un emisor β⁻, como el Y-90, y los cuatro códigos transportan los electrones: `python3 make_inputs.py --nuclide Y-90 --beta --out inputs_y90`."
+
+msgid "The four codes agree within 0.4 % (I-131) and 0.7 % (Y-90) in the energy deposited in the water and in the glass; the results and the timing are in [chapter 9 of Volume I](volume-1/09-validation.md#comparison-with-other-codes)."
+msgstr "Los cuatro códigos concuerdan dentro del 0,4 % (I-131) y del 0,7 % (Y-90) en la energía depositada en el agua y en el vidrio; los resultados y los tiempos están en el [capítulo 9 del Volumen I](volume-1/09-validation.md#comparison-with-other-codes)."
 

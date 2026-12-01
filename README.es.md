@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://guaraci.readthedocs.io/es/latest/"><b>Documentación</b></a> ·
   <a href="docs/volume-2/03-first-simulation.md">Primera simulación</a> ·
-  <a href="docs/volume-1/08-validation.md">Validación</a> ·
+  <a href="docs/volume-1/09-validation.md">Validación</a> ·
   <a href="examples/">Ejemplos</a>
 </p>
 
@@ -56,13 +56,14 @@ guaraci run thyroid      # mapa de dosis, incertidumbres y un informe legible
 ## Características
 
 - **Transporte de fotones** en CPU multinúcleo: efecto fotoeléctrico, Compton (Klein-Nishina con S(x,Z)), Rayleigh (factores de forma), producción de pares.
+- **Transporte de electrones y positrones** (historia condensada mixta): poder de frenado de Bethe con las energías medias de excitación de ICRU 37, rayos δ, bremsstrahlung, dispersión múltiple, espectros β según la teoría de Fermi, aniquilación.
 - **Fuentes radiactivas** a partir de los datos de decaimiento de ENDF/B-VIII.0 (3821 nucleidos), descargados de la fuente oficial en el primer uso; no se redistribuye ningún dato de terceros.
 - **Entrada legible** con unidades (`15 mm`, `3.7 GBq`), inclusión de archivos y mensajes de error que señalan la línea y sugieren la corrección.
 - **372 materiales** del PNNL-15870 Rev. 1.
 - **Probes:** mapas de dosis 3D (MetaImage), dosis en volúmenes y espectros de fluencia, todos con incertidumbre estadística.
-- **Validación:** μ/ρ dentro del 0,4 % de NIST XCOM; fracciones absorbidas en 231 esferas comparadas con Stabin & Konijnenberg (2000); conservación exacta de la energía; resultados independientes del número de hilos.
+- **Validación:** μ/ρ dentro del 0,4 % de NIST XCOM; poder de frenado y alcance dentro del 1,1 % de NIST ESTAR; fracciones absorbidas de fotones y electrones en esferas comparadas con Stabin & Konijnenberg (2000); conservación exacta de la energía; resultados independientes del número de hilos.
 
-En desarrollo: fantomas vóxel (CT/DICOM), transporte de electrones, backend CUDA e interfaz gráfica.
+En desarrollo: fantomas vóxel (CT/DICOM), backend CUDA e interfaz gráfica.
 
 ## Instalación
 
@@ -93,7 +94,44 @@ El programa, sus mensajes y sus salidas están en inglés, el idioma de la comun
 | `data/` | base de datos de materiales |
 | `docs/` | fuentes de la documentación (Sphinx + tema PyData, Markdown con MyST), publicada en Read the Docs |
 | `examples/` | archivos de entrada |
-| `validation/` | benchmarks y comparaciones con GATE y MCNPX |
+| `validation/` | benchmarks y comparaciones con GATE, EGSnrc y FLUKA |
 | `tools/` | generadores |
 
 Vea también la [filosofía](PHILOSOPHY.md) del proyecto.
+
+
+## Autor
+
+**Harlley Hauradou** · [ORCID 0000-0003-3560-9708](https://orcid.org/0000-0003-3560-9708) · <hhauradou@gmail.com>
+
+## Cómo citar
+
+Si usa Guaraci en su trabajo, por favor cítelo. El botón **Cite this
+repository** de GitHub (generado a partir de [`CITATION.cff`](CITATION.cff)) da
+la referencia en APA y BibTeX:
+
+```bibtex
+@software{guaraci,
+  author  = {Hauradou, Harlley},
+  title   = {Guaraci: Monte Carlo radiation transport on CPU and GPU},
+  version = {0.2.0},
+  year    = {2026},
+  url     = {https://github.com/HarlleyHauradou/guaraci}
+}
+```
+
+## Licencia
+
+Guaraci se distribuye, a su elección, bajo
+
+- la Apache License, versión 2.0 ([LICENSE-APACHE](LICENSE-APACHE)), o
+- la licencia MIT ([LICENSE-MIT](LICENSE-MIT)).
+
+Salvo que usted indique explícitamente lo contrario, cualquier contribución
+enviada intencionalmente para su inclusión en Guaraci, tal como se define en la
+licencia Apache-2.0, se licenciará bajo ambas licencias, sin términos ni
+condiciones adicionales.
+
+El nombre, los logotipos y el símbolo del sol de Guaraci no están cubiertos por
+estas licencias ([términos de la marca](docs/_static/brand/LICENSE.md)). Los
+datos de otros orígenes se enumeran en [NOTICE](NOTICE).

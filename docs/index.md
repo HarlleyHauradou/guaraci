@@ -94,16 +94,16 @@ guaraci run thyroid       # runs and writes dose, uncertainties and a report
 
 | | |
 |---|---|
-| **Physics** | photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production |
-| **Sources** | 3821 nuclides of ENDF/B-VIII.0, user-defined lines, activity and duration |
+| **Physics** | photons: photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production; electrons and positrons: mixed condensed history with δ-rays, bremsstrahlung, multiple scattering and annihilation |
+| **Sources** | 3821 nuclides of ENDF/B-VIII.0 (γ, X, β⁻, β⁺, conversion and Auger electrons), user-defined photon, electron and positron lines, activity and duration |
 | **Geometry** | nested boxes, spheres, cylinders and ellipsoids, with overlap checks |
 | **Materials** | 372 materials of PNNL-15870 Rev. 1, chemical formulas and custom compositions |
 | **Probes** | 3D dose maps (`.mhd`), dose in volumes and fluence spectra, all with uncertainties |
 | **Performance** | millions of histories per second on multi-core CPUs; identical results with any number of threads |
-| **Validation** | μ/ρ within 0.4 % of NIST XCOM; absorbed fractions in 231 spheres compared with Stabin & Konijnenberg (2000) |
+| **Validation** | μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000) |
 
-In development: voxelised phantoms (CT/DICOM), electron transport, CUDA
-backend and the graphical interface ([Volume III](volume-3/index.md)).
+In development: voxelised phantoms (CT/DICOM), CUDA backend and the graphical
+interface ([Volume III](volume-3/index.md)).
 
 ## The three volumes
 
@@ -112,6 +112,18 @@ backend and the graphical interface ([Volume III](volume-3/index.md)).
 | [**I — Technical Manual**](volume-1/index.md) | those who want to know *how* Guaraci computes: theory, data, methods and validation |
 | [**II — User Manual**](volume-2/index.md) | those who set up and run simulations; this is where to learn |
 | [**III — Graphical Interface**](volume-3/index.md) | users of the desktop program (editor, geometry and results viewers) |
+
+## Author, citation and license
+
+**Harlley Hauradou** · [ORCID 0000-0003-3560-9708](https://orcid.org/0000-0003-3560-9708) · <hhauradou@gmail.com>
+
+If you use Guaraci in your work, please cite it: the [`CITATION.cff`](https://github.com/HarlleyHauradou/guaraci/blob/main/CITATION.cff)
+file gives the reference, and GitHub shows it in APA and BibTeX with the
+**Cite this repository** button.
+
+Guaraci is licensed under either of the [Apache License 2.0](https://github.com/HarlleyHauradou/guaraci/blob/main/LICENSE-APACHE)
+or the [MIT license](https://github.com/HarlleyHauradou/guaraci/blob/main/LICENSE-MIT), at your option. The name, logos and sun
+symbol are not covered by these licenses ([brand terms](https://github.com/HarlleyHauradou/guaraci/blob/main/docs/_static/brand/LICENSE.md)).
 
 ```{toctree}
 :hidden:
