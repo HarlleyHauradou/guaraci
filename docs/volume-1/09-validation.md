@@ -223,7 +223,51 @@ GATE 10, EGSnrc (DOSRZnrc) and FLUKA, and times every run on the same machine
   transported in the four codes. The same histogram, exported by
   `guaraci info nuclide Y-90 --beta-csv`, is the source of the other codes.
 
+### Results
+
+The runs used 10⁷ histories each. Versions: Guaraci 0.2.0, GATE 10.1.1
+(Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with
+an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory,
+running Linux.
+
+Energy deposited per emitted particle. Δ is the deviation from the mean of the
+other three codes; the statistical uncertainty is below 0.2 % in every code.
+
+| | Guaraci | GATE 10 | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| I-131, water (keV per photon) | 11.227 (−0.16 %) | 11.242 (+0.02 %) | 11.252 (+0.14 %) | 11.240 (0.00 %) |
+| I-131, glass | 3.818 (−0.22 %) | 3.835 (+0.38 %) | 3.813 (−0.38 %) | 3.830 (+0.22 %) |
+| Y-90, water (keV per electron) | 786.25 (−0.33 %) | 788.98 (+0.13 %) | 787.96 (−0.04 %) | 789.71 (+0.25 %) |
+| Y-90, glass | 114.09 (+0.54 %) | 113.22 (−0.48 %) | 114.12 (+0.58 %) | 113.10 (−0.63 %) |
+
+**Agreement:**
+- The four codes agree within 0.4 % for photons and 0.7 % for electrons.
+- **Photon fluence in the water:** Guaraci and FLUKA agree within 0.11 %.
+- **Axial dose profile:**
+  - Y-90: the four codes agree within about 1 %;
+  - I-131: the slices scatter by a few per cent in every code, which is statistical noise.
+
+Histories per second (wall clock, initialisation included). With 16, Guaraci
+and GATE run 16 threads, and EGSnrc and FLUKA run 16 independent processes.
+
+| | Guaraci | GATE 10 | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| I-131, 1 thread | 1.88 × 10⁶ | 2.8 × 10⁵ | 1.78 × 10⁶ | 5.4 × 10⁵ |
+| I-131, 16 | 1.20 × 10⁷ | 3.3 × 10⁵ | 6.1 × 10⁶ | 1.44 × 10⁶ |
+| Y-90, 1 thread | 9.9 × 10³ | 2.16 × 10⁴ | 4.27 × 10⁴ | 1.17 × 10⁴ |
+| Y-90, 16 | 1.04 × 10⁵ | 2.45 × 10⁴ | 3.65 × 10⁵ | 8.7 × 10⁴ |
+
+- **Photons:** Guaraci is the fastest code.
+- **Electrons:**
+  - Guaraci is the slowest per core, because each condensed-history step solves the multiple-scattering distribution by bisection;
+  - with 16 threads it is faster than FLUKA and GATE.
+- **GATE barely gains from threads:** its dose actor adds every deposit under one lock shared by all threads.
+
+![Vial with I-131: energy, axial dose profile, photon fluence and speed](../_static/validation/vial_i131.png)
+
+![Vial with Y-90: energy, axial dose profile and speed](../_static/validation/vial_y90.png)
+
 ## Pending
 
-- Results of the comparison with GATE 10, EGSnrc and FLUKA, and the timing.
+- Faster electron transport: tabulated multiple-scattering distribution.
 - Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter).

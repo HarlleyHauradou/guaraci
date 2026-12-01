@@ -50,3 +50,7 @@ python3 make_inputs.py
 python3 run_all.py
 python3 compare.py
 ```
+
+The four codes agree within 0.4 % (I-131) and 0.7 % (Y-90) in the energy
+deposited in the water and in the glass; the results and the timing are in
+[chapter 9 of Volume I](volume-1/09-validation.md#comparison-with-other-codes).

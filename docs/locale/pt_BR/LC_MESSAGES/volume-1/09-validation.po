@@ -666,11 +666,197 @@ msgstr "**fótons:** as linhas de fótons do I-131 (ou de qualquer nuclídeo), s
 msgid "**beta:** the β⁻ spectrum of Y-90 (or any β⁻ emitter), electrons and photons transported in the four codes. The same histogram, exported by `guaraci info nuclide Y-90 --beta-csv`, is the source of the other codes."
 msgstr "**beta:** o espectro β⁻ do Y-90 (ou de qualquer emissor β⁻), com elétrons e fótons transportados nos quatro códigos. O mesmo histograma, exportado por `guaraci info nuclide Y-90 --beta-csv`, é a fonte dos outros códigos."
 
+msgid "Results"
+msgstr "Resultados"
+
+msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.0, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux."
+msgstr "Cada execução usou 10⁷ histórias. Versões: Guaraci 0.2.0, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) e FLUKA 4.5.2. A máquina foi um notebook com um Intel Core i5-13450HX (10 núcleos, 16 CPUs lógicas) e 16 GB de memória, com Linux."
+
+msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
+msgstr "Energia depositada por partícula emitida. Δ é o desvio em relação à média dos outros três códigos; a incerteza estatística fica abaixo de 0,2 % em todos os códigos."
+
+msgid "GATE 10"
+msgstr ""
+
+msgid "EGSnrc"
+msgstr ""
+
+msgid "FLUKA"
+msgstr ""
+
+msgid "I-131, water (keV per photon)"
+msgstr "I-131, água (keV por fóton)"
+
+msgid "11.227 (−0.16 %)"
+msgstr "11,227 (−0,16 %)"
+
+msgid "11.242 (+0.02 %)"
+msgstr "11,242 (+0,02 %)"
+
+msgid "11.252 (+0.14 %)"
+msgstr "11,252 (+0,14 %)"
+
+msgid "11.240 (0.00 %)"
+msgstr "11,240 (0,00 %)"
+
+msgid "I-131, glass"
+msgstr "I-131, vidro"
+
+msgid "3.818 (−0.22 %)"
+msgstr "3,818 (−0,22 %)"
+
+msgid "3.835 (+0.38 %)"
+msgstr "3,835 (+0,38 %)"
+
+msgid "3.813 (−0.38 %)"
+msgstr "3,813 (−0,38 %)"
+
+msgid "3.830 (+0.22 %)"
+msgstr "3,830 (+0,22 %)"
+
+msgid "Y-90, water (keV per electron)"
+msgstr "Y-90, água (keV por elétron)"
+
+msgid "786.25 (−0.33 %)"
+msgstr "786,25 (−0,33 %)"
+
+msgid "788.98 (+0.13 %)"
+msgstr "788,98 (+0,13 %)"
+
+msgid "787.96 (−0.04 %)"
+msgstr "787,96 (−0,04 %)"
+
+msgid "789.71 (+0.25 %)"
+msgstr "789,71 (+0,25 %)"
+
+msgid "Y-90, glass"
+msgstr "Y-90, vidro"
+
+msgid "114.09 (+0.54 %)"
+msgstr "114,09 (+0,54 %)"
+
+msgid "113.22 (−0.48 %)"
+msgstr "113,22 (−0,48 %)"
+
+msgid "114.12 (+0.58 %)"
+msgstr "114,12 (+0,58 %)"
+
+msgid "113.10 (−0.63 %)"
+msgstr "113,10 (−0,63 %)"
+
+msgid "**Agreement:**"
+msgstr "**Concordância:**"
+
+msgid "The four codes agree within 0.4 % for photons and 0.7 % for electrons."
+msgstr "Os quatro códigos concordam dentro de 0,4 % para fótons e de 0,7 % para elétrons."
+
+msgid "**Photon fluence in the water:** Guaraci and FLUKA agree within 0.11 %."
+msgstr "**Fluência de fótons na água:** o Guaraci e o FLUKA concordam dentro de 0,11 %."
+
+msgid "**Axial dose profile:**"
+msgstr "**Perfil axial de dose:**"
+
+msgid "Y-90: the four codes agree within about 1 %;"
+msgstr "Y-90: os quatro códigos concordam dentro de cerca de 1 %;"
+
+msgid "I-131: the slices scatter by a few per cent in every code, which is statistical noise."
+msgstr "I-131: as fatias variam alguns por cento em todos os códigos, o que é ruído estatístico."
+
+msgid "Histories per second (wall clock, initialisation included). With 16, Guaraci and GATE run 16 threads, and EGSnrc and FLUKA run 16 independent processes."
+msgstr "Histórias por segundo (tempo de parede, com a inicialização). Com 16, o Guaraci e o GATE rodam 16 threads, e o EGSnrc e o FLUKA rodam 16 processos independentes."
+
+msgid "I-131, 1 thread"
+msgstr ""
+
+msgid "1.88 × 10⁶"
+msgstr "1,88 × 10⁶"
+
+msgid "2.8 × 10⁵"
+msgstr "2,8 × 10⁵"
+
+msgid "1.78 × 10⁶"
+msgstr "1,78 × 10⁶"
+
+msgid "5.4 × 10⁵"
+msgstr "5,4 × 10⁵"
+
+msgid "I-131, 16"
+msgstr ""
+
+msgid "1.20 × 10⁷"
+msgstr "1,20 × 10⁷"
+
+msgid "3.3 × 10⁵"
+msgstr "3,3 × 10⁵"
+
+msgid "6.1 × 10⁶"
+msgstr "6,1 × 10⁶"
+
+msgid "1.44 × 10⁶"
+msgstr "1,44 × 10⁶"
+
+msgid "Y-90, 1 thread"
+msgstr ""
+
+msgid "9.9 × 10³"
+msgstr "9,9 × 10³"
+
+msgid "2.16 × 10⁴"
+msgstr "2,16 × 10⁴"
+
+msgid "4.27 × 10⁴"
+msgstr "4,27 × 10⁴"
+
+msgid "1.17 × 10⁴"
+msgstr "1,17 × 10⁴"
+
+msgid "Y-90, 16"
+msgstr ""
+
+msgid "1.04 × 10⁵"
+msgstr "1,04 × 10⁵"
+
+msgid "2.45 × 10⁴"
+msgstr "2,45 × 10⁴"
+
+msgid "3.65 × 10⁵"
+msgstr "3,65 × 10⁵"
+
+msgid "8.7 × 10⁴"
+msgstr "8,7 × 10⁴"
+
+msgid "**Photons:** Guaraci is the fastest code."
+msgstr "**Fótons:** o Guaraci é o código mais rápido."
+
+msgid "**Electrons:**"
+msgstr "**Elétrons:**"
+
+msgid "Guaraci is the slowest per core, because each condensed-history step solves the multiple-scattering distribution by bisection;"
+msgstr "o Guaraci é o mais lento por núcleo, porque cada passo da história condensada resolve a distribuição do espalhamento múltiplo por bisseção;"
+
+msgid "with 16 threads it is faster than FLUKA and GATE."
+msgstr "com 16 threads, ele é mais rápido que o FLUKA e o GATE."
+
+msgid "**GATE barely gains from threads:** its dose actor adds every deposit under one lock shared by all threads."
+msgstr "**O GATE quase não ganha com threads:** o actor de dose dele soma cada depósito sob uma única trava, compartilhada por todas as threads."
+
+msgid "![Vial with I-131: energy, axial dose profile, photon fluence and speed](../_static/validation/vial_i131.png)"
+msgstr "![Frasco com I-131: energia, perfil axial de dose, fluência de fótons e velocidade](../_static/validation/vial_i131.png)"
+
+msgid "Vial with I-131: energy, axial dose profile, photon fluence and speed"
+msgstr "Frasco com I-131: energia, perfil axial de dose, fluência de fótons e velocidade"
+
+msgid "![Vial with Y-90: energy, axial dose profile and speed](../_static/validation/vial_y90.png)"
+msgstr "![Frasco com Y-90: energia, perfil axial de dose e velocidade](../_static/validation/vial_y90.png)"
+
+msgid "Vial with Y-90: energy, axial dose profile and speed"
+msgstr "Frasco com Y-90: energia, perfil axial de dose e velocidade"
+
 msgid "Pending"
 msgstr "Pendências"
 
-msgid "Results of the comparison with GATE 10, EGSnrc and FLUKA, and the timing."
-msgstr "Resultados da comparação com GATE 10, EGSnrc e FLUKA, e os tempos."
+msgid "Faster electron transport: tabulated multiple-scattering distribution."
+msgstr "Transporte de elétrons mais rápido: distribuição do espalhamento múltiplo tabelada."
 
 msgid "Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter)."
 msgstr "Benchmarks de elétrons em geometrias heterogêneas (curvas de dose em profundidade, retroespalhamento)."
