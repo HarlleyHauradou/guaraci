@@ -41,6 +41,15 @@ def read_mhd(path):
     return dims, struct.unpack(f"<{n}{kind}", open(raw, "rb").read(n * struct.calcsize(kind)))
 
 
+def fit(values, n):
+    """Exactly n slices: a grid with an extra, almost empty slice (rounding of
+    the slab thickness) has it added to the last one."""
+    values = list(values)
+    if len(values) > n:
+        values = values[: n - 1] + [sum(values[n - 1:])]
+    return values + [0.0] * (n - len(values))
+
+
 def runs_of(results, code):
     """The run folder of `code` with the most threads (e.g. results/case/gate_t16)."""
     best = None
@@ -58,6 +67,7 @@ def guaraci(path, c):
     _, dose = read_mhd(f)
     mass = c["density"] * (2 * c["half_width_cm"]) ** 2 * c["slice_cm"] * 1e-3      # kg
     edep = [d * mass * KEV_PER_J for d in dose]                                    # keV per electron
+    edep = fit(edep, c["slices"])
     back = None
     rep = os.path.join(path, "report.txt")
     if os.path.exists(rep):
@@ -74,12 +84,15 @@ def gate(path, c):
         return None
     events = float(open(ev).read().split()[0])
     _, data = read_mhd(f[0])
-    return [x * 1e3 / events for x in data], None                                # MeV -> keV
+    return fit([x * 1e3 / events for x in data], c["slices"]), None              # MeV -> keV
 
 
 def egsnrc(path, c):
+    """DOSRZnrc listings. With a beam source (SOURCE NUMBER= 0) the dose is
+    normalised per incident fluence (Gy cm2), so the energy of a slice is the
+    dose times its mass per unit area."""
     row = re.compile(r"^\s*\d+\s+(\d+)\s+(\d+)\s+(\d\.\d+E[-+]\d+)\s*\+/-\s*([\d.]+)\s*%")
-    mass = c["density"] * math.pi * c["half_width_cm"] ** 2 * c["slice_cm"] * 1e-3
+    mass = c["density"] * c["slice_cm"] * 1e-3      # kg per cm2
     acc, runs = [0.0] * c["slices"], 0
     for lst in sorted(glob.glob(os.path.join(path, "*.egslst"))):
         found = 0

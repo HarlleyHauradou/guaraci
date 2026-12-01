@@ -133,7 +133,12 @@ The path length s of a step is the smallest of:
 2. λ₁;
 3. the residual range down to the cut-off;
 4. the distance to the next hard event, s_h = −ln ξ / Σ_max, where Σ_max is
-   the largest Σ_δ + Σ_b + Σ_el over the energies of the step.
+   the largest Σ_δ + Σ_b + Σ_el over the energies of the step;
+5. 0.3 times the distance to the nearest boundary (the *safety* distance), but
+   not less than 0.01 λ₁: near the surface of a medium the steps are short, so
+   that the first collisions of an entering electron and the end of its track
+   are sampled as with very short steps. Without this limit, the energy
+   deposited at the end of the electron range in aluminium was 15 % too high.
 
 **Random hinge.** The step is travelled as in PENELOPE:
 

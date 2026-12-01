@@ -101,7 +101,7 @@ direction = [0, 0, 1]
 [probe depth]
 type = dose_grid
 in = slab
-voxel = [{2 * L}, {2 * L}, {fnum(dz)}] cm
+voxel = [{2 * L}, {2 * L}, {dz * (1 + 1e-9):.12g}] cm
 """
 
 

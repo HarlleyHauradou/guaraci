@@ -171,8 +171,11 @@ msgstr ""
 msgid "the residual range down to the cut-off;"
 msgstr "el alcance restante hasta el corte;"
 
-msgid "the distance to the next hard event, s_h = −ln ξ / Σ_max, where Σ_max is the largest Σ_δ + Σ_b + Σ_el over the energies of the step."
-msgstr "la distancia hasta el próximo evento duro, s_h = −ln ξ / Σ_max, donde Σ_max es el mayor Σ_δ + Σ_b + Σ_el en las energías del paso."
+msgid "the distance to the next hard event, s_h = −ln ξ / Σ_max, where Σ_max is the largest Σ_δ + Σ_b + Σ_el over the energies of the step;"
+msgstr "la distancia hasta el próximo evento duro, s_h = −ln ξ / Σ_max, donde Σ_max es el mayor Σ_δ + Σ_b + Σ_el en las energías del paso;"
+
+msgid "0.3 times the distance to the nearest boundary (the *safety* distance), but not less than 0.01 λ₁: near the surface of a medium the steps are short, so that the first collisions of an entering electron and the end of its track are sampled as with very short steps. Without this limit, the energy deposited at the end of the electron range in aluminium was 15 % too high."
+msgstr "0,3 veces la distancia a la frontera más cercana (la distancia de *seguridad*), pero no menos de 0,01 λ₁: cerca de la superficie de un medio los pasos son cortos, para que las primeras colisiones de un electrón que entra y el final de su trayectoria se muestreen como con pasos muy cortos. Sin este límite, la energía depositada al final del alcance de los electrones en el aluminio quedaba un 15 % demasiado alta."
 
 msgid "**Random hinge.** The step is travelled as in PENELOPE:"
 msgstr "**Bisagra aleatoria.** El paso se recorre como en PENELOPE:"

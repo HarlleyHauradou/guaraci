@@ -403,6 +403,10 @@ const MAX_ENERGY_LOSS: f64 = 0.15;
 /// per λ₁ on average) and the soft part keeps its first two moments, so the
 /// results do not depend on this limit (see the backscatter tests).
 const MAX_STEP_LAMBDA: f64 = 1.0;
+/// Largest step as a fraction of the distance to the nearest boundary.
+const SAFETY_FRACTION: f64 = 0.3;
+/// The steps near a boundary are not shorter than this, in units of λ₁.
+const MIN_STEP_LAMBDA: f64 = 0.01;
 
 /// Condensed-history transport of an electron or positron (mixed, class II).
 ///
@@ -446,7 +450,15 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
         } else {
             f64::INFINITY
         };
-        let mut s = s_energy.min(MAX_STEP_LAMBDA * lambda1).min(r0 - r_cut).max(1e-12);
+        // near a boundary the steps shrink with the distance to it (but not
+        // below a small fraction of λ₁): the depth of the first collisions and
+        // the end of the tracks are then sampled as with very short steps
+        let s_geom = (SAFETY_FRACTION * p.geometry.safety(e.vol, e.pos)).max(MIN_STEP_LAMBDA * lambda1);
+        let mut s = s_energy
+            .min(MAX_STEP_LAMBDA * lambda1)
+            .min(s_geom)
+            .min(r0 - r_cut)
+            .max(1e-12);
         let hard_step = s_hard < s;
         if hard_step {
             s = s_hard;

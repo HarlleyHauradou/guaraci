@@ -651,8 +651,10 @@ impl Problem {
                     let vol = &geometry.volumes[v];
                     let half = vol.solid.half_extent();
                     let spacing = Vec3::from_array(*voxel);
-                    // ceil with a tolerance: 2.2 / 0.1 = 22.000000000000004 must give 22 voxels
-                    let count = |len: f64, step: f64| (((len / step) - 1e-9).ceil() as usize).max(1);
+                    // ceil with a relative tolerance: 2.2 / 0.1 = 22.000000000000004, or a
+                    // voxel written with 6 digits (0.005597 for 0.0055967), must not add
+                    // an almost empty voxel, which would shift the grid by half a voxel
+                    let count = |len: f64, step: f64| (((len / step) * (1.0 - 1e-4)).ceil() as usize).max(1);
                     let dims = [
                         count(2.0 * half.x, spacing.x),
                         count(2.0 * half.y, spacing.y),
