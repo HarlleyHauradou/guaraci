@@ -259,7 +259,7 @@ and GATE run 16 threads, and EGSnrc and FLUKA run 16 independent processes.
 
 - **Photons:** Guaraci is the fastest code.
 - **Electrons:**
-  - Guaraci is the slowest per core, because each condensed-history step solves the multiple-scattering distribution by bisection;
+  - Guaraci 0.2.0 is the slowest per core, because each condensed-history step solved the multiple-scattering distribution by bisection. The distribution is now tabulated, which makes electron transport about 9× faster (Y-90 vial, 1 thread, same results); this table will be updated with the new timing;
   - with 16 threads it is faster than FLUKA and GATE.
 - **GATE barely gains from threads:** its dose actor adds every deposit under one lock shared by all threads.
 
@@ -269,5 +269,4 @@ and GATE run 16 threads, and EGSnrc and FLUKA run 16 independent processes.
 
 ## Pending
 
-- Faster electron transport: tabulated multiple-scattering distribution.
 - Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter).

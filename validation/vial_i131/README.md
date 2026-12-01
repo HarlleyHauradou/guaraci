@@ -193,10 +193,10 @@ and GATE run 16 threads; EGSnrc and FLUKA run 16 independent processes.
 
 - **Photons:** Guaraci is the fastest code, both per core and on the whole machine.
 - **Electrons:**
-  - Guaraci is the slowest per core: each condensed-history step solves the multiple-scattering distribution by bisection;
+  - Guaraci 0.2.0 is the slowest per core: each condensed-history step solved the multiple-scattering distribution by bisection;
   - with 16 threads it passes FLUKA and GATE;
   - EGSnrc is about 4× faster per core;
-  - a faster electron step is planned.
+  - the distribution is now tabulated, which makes electron transport about 9× faster with the same results (Y-90, 1 thread); this table will be updated with the new timing.
 - **GATE barely gains from threads:** in this geometry the dose grid is the bottleneck. GATE's `DoseActor` adds every deposit under one lock shared by all threads, so the 16 threads wait for each other. This is a property of GATE 10.1.1, not of the input. GATE's run log confirms that 16 threads were started.
 - **EGSnrc and FLUKA with 16 processes:** the gain is below 16× because each process has its own initialisation, and the 16 logical CPUs are only 10 physical cores.
 
