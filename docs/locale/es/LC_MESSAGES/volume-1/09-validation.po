@@ -831,8 +831,8 @@ msgstr "**Fotones:** Guaraci es el código más rápido."
 msgid "**Electrons:**"
 msgstr "**Electrones:**"
 
-msgid "Guaraci is the slowest per core, because each condensed-history step solves the multiple-scattering distribution by bisection;"
-msgstr "Guaraci es el más lento por núcleo, porque cada paso de la historia condensada resuelve la distribución de la dispersión múltiple por bisección;"
+msgid "Guaraci 0.2.0 is the slowest per core, because each condensed-history step solved the multiple-scattering distribution by bisection. The distribution is now tabulated, which makes electron transport about 9× faster (Y-90 vial, 1 thread, same results); this table will be updated with the new timing;"
+msgstr "Guaraci 0.2.0 es el más lento por núcleo, porque cada paso de la historia condensada resolvía la distribución de la dispersión múltiple por bisección. La distribución ahora está tabulada, lo que hace el transporte de electrones unas 9× más rápido (vial con Y-90, 1 hilo, mismos resultados); esta tabla se actualizará con los nuevos tiempos;"
 
 msgid "with 16 threads it is faster than FLUKA and GATE."
 msgstr "con 16 hilos es más rápido que FLUKA y GATE."
@@ -854,9 +854,6 @@ msgstr "Vial con Y-90: energía, perfil axial de dosis y velocidad"
 
 msgid "Pending"
 msgstr "Pendiente"
-
-msgid "Faster electron transport: tabulated multiple-scattering distribution."
-msgstr "Transporte de electrones más rápido: distribución de la dispersión múltiple tabulada."
 
 msgid "Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter)."
 msgstr "Benchmarks de electrones en geometrías heterogéneas (curvas de dosis en profundidad, retrodispersión)."

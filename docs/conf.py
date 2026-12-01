@@ -15,7 +15,12 @@ project = "Guaraci"
 author = "Harlley Hauradou"
 copyright = "2026, Harlley Hauradou"
 release = "0.2"
-language = "en"
+
+# Read the Docs sets READTHEDOCS_LANGUAGE in each project (en, pt-br, es) and
+# no longer edits conf.py, so the language of the build comes from there.
+# `-D language=...` on the command line still wins; without either, English.
+_RTD_LANGUAGES = {"en": "en", "pt-br": "pt_BR", "pt_br": "pt_BR", "es": "es"}
+language = _RTD_LANGUAGES.get(os.environ.get("READTHEDOCS_LANGUAGE", "en").lower(), "en")
 
 # Translations (gettext): docs/locale/<lang>/LC_MESSAGES/*.po
 locale_dirs = ["locale/"]

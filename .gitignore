@@ -12,3 +12,6 @@ validation/**/__pycache__/
 docs/_build/
 __pycache__/
 *.pyc
+
+# compiled translations: Sphinx builds them from the .po files
+docs/locale/**/*.mo
