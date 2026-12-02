@@ -69,6 +69,11 @@ pub struct Physics {
     pub electrons: bool,
     /// Electrons and positrons below this energy deposit locally (MeV).
     pub electron_cut: f64,
+    /// Photoelectric absorption and Compton scattering leave a vacancy in a
+    /// subshell, filled by the cascade of X-rays and Auger electrons.
+    pub fluorescence: bool,
+    /// Hard electron and positron collisions also leave subshell vacancies.
+    pub electron_impact_ionisation: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -515,6 +520,15 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
             }
         }
     }
+    let fluorescence = r.bool_or("fluorescence", list == "photon_electron", n);
+    let electron_impact_ionisation = r.bool_or("electron_impact_ionisation", false, n);
+    if electron_impact_ionisation && !(fluorescence && electrons) {
+        n.error(
+            Diagnostic::error("`electron_impact_ionisation` needs electron transport and `fluorescence = on`")
+                .at(s.header_span)
+                .help("use `list = photon_electron` and `fluorescence = on`, or remove the key"),
+        );
+    }
     if electron_cut < 1e-3 {
         n.error(
             Diagnostic::error("`electron_cut` must be at least 1 keV")
@@ -534,6 +548,8 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
         photon_cut,
         electrons,
         electron_cut,
+        fluorescence,
+        electron_impact_ionisation,
     }
 }
 

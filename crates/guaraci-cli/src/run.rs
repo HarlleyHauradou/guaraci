@@ -4,7 +4,7 @@ use crate::data::ensure;
 use crate::{check, report, BUILTINS};
 use guaraci_core::problem::{Normalization, Probe, Problem, MEV_TO_J};
 use guaraci_cpu::{Options, Results, RngChoice};
-use guaraci_data::library::{data_dir, load_decay, load_electron, load_photon, Kind, Provenance};
+use guaraci_data::library::{data_dir, load_decay, load_electron, load_photon, load_relaxation, Kind, Provenance};
 use guaraci_input::config::{Backend, Emission, RngKind};
 use guaraci_input::{load, Config, Diagnostic};
 use std::fmt::Write as _;
@@ -51,10 +51,18 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
     if config.physics.electrons {
         ensure("endfb8", Kind::Electron, offline)?;
     }
+    if config.physics.fluorescence {
+        ensure("endfb8", Kind::Relaxation, offline)?;
+    }
     let dir = data_dir();
     let (photon_prov, photon) = load_photon(&dir, &lib).map_err(|e| eprintln!("error: {e}"))?;
     let electron = if config.physics.electrons {
         Some(load_electron(&dir, "endfb8").map_err(|e| eprintln!("error: {e}"))?)
+    } else {
+        None
+    };
+    let relaxation = if config.physics.fluorescence {
+        Some(load_relaxation(&dir, "endfb8").map_err(|e| eprintln!("error: {e}"))?)
     } else {
         None
     };
@@ -71,6 +79,7 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
         &photon,
         decay.as_ref().map(|d| &d.1),
         electron.as_ref().map(|d| &d.1),
+        relaxation.as_ref().map(|d| &d.1),
     )
     .map_err(|d: Vec<Diagnostic>| report(&d, &prog.sources))?;
     drop(photon);
@@ -149,6 +158,7 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
         &photon_prov,
         decay.as_ref().map(|d| &d.0),
         electron.as_ref().map(|d| &d.0),
+        relaxation.as_ref().map(|d| &d.0),
         &files,
         &args.input,
     );
@@ -479,6 +489,7 @@ fn report_text(
     photon: &Provenance,
     decay: Option<&Provenance>,
     electron: Option<&Provenance>,
+    relaxation: Option<&Provenance>,
     files: &[String],
     input: &Path,
 ) -> String {
@@ -530,6 +541,14 @@ fn report_text(
         let _ = writeln!(
             o,
             "  mean excitation      ICRU Report 37 (Bragg rule, condensed-phase values)"
+        );
+    }
+    if let Some(e) = relaxation {
+        let _ = writeln!(o, "  atomic relaxation    {} — {}", e.title, e.source);
+        let _ = writeln!(
+            o,
+            "                       sha256 {}, installed {}",
+            e.sha256, e.installed
         );
     }
     let _ = writeln!(

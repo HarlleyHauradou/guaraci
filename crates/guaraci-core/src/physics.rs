@@ -136,6 +136,7 @@ pub struct Material {
     /// used to choose the target atom.
     pub comp_incoh: Vec<Vec<f64>>,
     pub comp_coh: Vec<Vec<f64>>,
+    pub comp_photo: Vec<Vec<f64>>,
 }
 
 impl Material {
@@ -159,6 +160,7 @@ impl Material {
             mu_total: vec![0.0; n],
             comp_incoh: vec![vec![0.0; n]; components.len()],
             comp_coh: vec![vec![0.0; n]; components.len()],
+            comp_photo: vec![vec![0.0; n]; components.len()],
             components,
         };
         for (k, c) in m.components.iter().enumerate() {
@@ -166,7 +168,9 @@ impl Material {
             for (i, &e) in grid.energies.iter().enumerate() {
                 let nb = c.atom_density * BARN;
                 if p.photoelectric {
-                    m.mu_photo[i] += nb * el.photoelectric.eval(e);
+                    let s = nb * el.photoelectric.eval(e);
+                    m.mu_photo[i] += s;
+                    m.comp_photo[k][i] = s;
                 }
                 if p.compton {
                     let s = nb * el.incoherent.eval(e);
@@ -199,6 +203,16 @@ impl Material {
         self.mu(grid.locate(e)) / self.density
     }
 
+    /// Element (index into the problem's elements) of a photoelectric
+    /// absorption at grid position `at`.
+    pub fn photo_element(&self, at: (usize, f64), rng: &mut impl Rng) -> usize {
+        if self.components.len() == 1 {
+            return self.components[0].element;
+        }
+        let total = lerp(&self.mu_photo, at);
+        self.components[self.pick_component(&self.comp_photo, at, total, rng)].element
+    }
+
     fn pick_component(&self, table: &[Vec<f64>], at: (usize, f64), total: f64, rng: &mut impl Rng) -> usize {
         let target = rng.uniform() * total;
         let mut acc = 0.0;
@@ -215,13 +229,15 @@ impl Material {
 /// Outcome of one interaction.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Interaction {
-    /// Photon absorbed; all energy deposited.
+    /// Photon absorbed (the atom is chosen by `Material::photo_element`).
     Photoelectric,
-    /// Photon continues with new energy and direction; `deposit` goes to the electron.
+    /// Photon continues with new energy and direction; `deposit` goes to the
+    /// electron of an atom of `element`.
     Compton {
         energy: f64,
         dir: Vec3,
         deposit: f64,
+        element: usize,
     },
     Rayleigh {
         dir: Vec3,
@@ -252,13 +268,14 @@ pub fn interact(
         Interaction::Photoelectric
     } else if r < photo + incoh {
         let k = m.pick_component(&m.comp_incoh, at, incoh, rng);
-        let el = &elements[m.components[k].element];
-        let (cos, e1) = sample_compton(e, el, use_sf, rng);
+        let element = m.components[k].element;
+        let (cos, e1) = sample_compton(e, &elements[element], use_sf, rng);
         let phi = 2.0 * std::f64::consts::PI * rng.uniform();
         Interaction::Compton {
             energy: e1,
             dir: dir.rotate(cos, phi),
             deposit: e - e1,
+            element,
         }
     } else if r < photo + incoh + coh {
         let k = m.pick_component(&m.comp_coh, at, coh, rng);

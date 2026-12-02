@@ -1,13 +1,14 @@
 //! A complete, validated simulation: geometry, materials, physics tables,
 //! sources and probes, built from a [`Config`] and the nuclear data.
 
+use crate::atom::{Atom, ImpactIonisation};
 use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
 use crate::physics::{Component, ElementSampling, Grid, Material, Processes, AVOGADRO};
 use crate::vec3::Vec3;
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
-use guaraci_data::library::{DecayData, ElectronData, PhotonData};
+use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
 use guaraci_data::{NuclideId, PhotonKind};
 use guaraci_input::config::{
     BetaMode, Composition, Config, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
@@ -157,6 +158,16 @@ pub struct Problem {
     pub egrid: Grid,
     /// Electron tables, one per entry of `materials` (empty without electron transport).
     pub emats: Vec<ElectronMaterial>,
+    /// Subshells and relaxation data, one per entry of `elements`.
+    pub atoms: Vec<Atom>,
+    /// Subshell vacancies and atomic relaxation are simulated.
+    pub fluorescence: bool,
+    /// Subshell vacancies of hard electron collisions, one per material
+    /// (empty when electron impact ionisation is off).
+    pub impact: Vec<ImpactIonisation>,
+    /// Vacancies in subshells bound by less than this are not followed: their
+    /// binding energy is deposited on the spot (MeV).
+    pub relax_cut: f64,
 }
 
 /// Mass fractions by Z from a material definition.
@@ -300,6 +311,7 @@ impl Problem {
         photon: &PhotonData,
         decay: Option<&DecayData>,
         electron: Option<&ElectronData>,
+        relaxation: Option<&RelaxationData>,
     ) -> Result<Problem, Vec<Diagnostic>> {
         let mut errs = Vec::new();
         let electrons_on = c.physics.electrons && electron.is_some();
@@ -471,6 +483,11 @@ impl Problem {
             materials.push(Material::new(name, density, comps, &element_data, &grid, processes));
         }
         let elements: Vec<ElementSampling> = element_data.iter().map(|e| ElementSampling::new(e)).collect();
+        let fluorescence = c.physics.fluorescence && relaxation.is_some();
+        let atoms: Vec<Atom> = element_data
+            .iter()
+            .map(|e| Atom::new(e, relaxation.and_then(|r| r.get(&e.z))))
+            .collect();
 
         // ---- electron tables
         let electron_cut = c.physics.electron_cut;
@@ -507,6 +524,24 @@ impl Problem {
                     electron_cut,
                     brem_cut,
                 ));
+            }
+        }
+        let relax_cut = if electrons_on {
+            c.physics.photon_cut.min(electron_cut)
+        } else {
+            c.physics.photon_cut
+        }
+        .max(1e-6);
+        let mut impact = Vec::new();
+        if electrons_on && fluorescence && c.physics.electron_impact_ionisation {
+            let edata = electron.expect("checked");
+            for m in &materials {
+                let comps: Vec<_> = m
+                    .components
+                    .iter()
+                    .filter_map(|comp| edata.get(&comp.z).map(|el| (comp.element, comp.atom_density, el)))
+                    .collect();
+                impact.push(ImpactIonisation::new(&egrid, &atoms, &comps, relax_cut));
             }
         }
         let mat_index = |name: &str| materials.iter().position(|m: &Material| m.name == name).unwrap_or(0);
@@ -763,6 +798,10 @@ impl Problem {
             electron_cut,
             egrid,
             emats,
+            atoms,
+            fluorescence,
+            impact,
+            relax_cut,
         })
     }
 

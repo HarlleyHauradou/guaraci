@@ -98,13 +98,49 @@ fn atomic_relaxation_data() {
     }
 }
 
+/// The cascade of a K vacancy emits K X-rays with the fluorescence yield of
+/// the EADL, and conserves energy (emitted + deposited − created = binding).
+#[test]
+fn k_vacancy_cascade() {
+    use guaraci_core::atom::Atom;
+    use guaraci_core::rng::{Philox, StreamRng};
+    let (Some((photon, _)), Some(relax)) = (data(), relaxation_data()) else {
+        return;
+    };
+    for z in [29, 53, 82] {
+        let atom = Atom::new(&photon[&z], relax.get(&z));
+        let k = &relax[&z].subshells[0];
+        let l1 = relax[&z].subshell(2).unwrap().binding;
+        let mut rng = Philox::stream(1, z as u64);
+        let n = 200_000;
+        let mut k_xrays = 0u64;
+        for _ in 0..n {
+            let mut emitted = 0.0;
+            let (local, created) = atom.relax(0, 1e-6, &mut rng, |em| {
+                emitted += em.energy;
+                if em.photon && em.energy > l1 {
+                    k_xrays += 1;
+                }
+            });
+            assert!((emitted + local - created - k.binding).abs() < 1e-12, "Z {z}");
+        }
+        let omega = k_xrays as f64 / n as f64;
+        let sigma = (k.fluorescence_yield() * (1.0 - k.fluorescence_yield()) / n as f64).sqrt();
+        assert!(
+            (omega - k.fluorescence_yield()).abs() < 4.0 * sigma,
+            "Z {z}: ω_K sampled {omega}, EADL {}",
+            k.fluorescence_yield()
+        );
+    }
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])
         .map_err(|(_, d)| d)
         .expect("input");
     let c = Config::from_program(&prog).expect("config");
-    Some(Problem::build(&c, photon, Some(decay), electron_data()).expect("problem"))
+    Some(Problem::build(&c, photon, Some(decay), electron_data(), relaxation_data()).expect("problem"))
 }
 
 fn options(histories: u64, threads: usize) -> Options {

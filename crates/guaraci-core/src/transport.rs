@@ -1,5 +1,6 @@
 //! The history loop: sample a decay, follow every photon, score the probes.
 
+use crate::atom::{Atom, Emitted};
 use crate::electron::{
     brem_photon_direction, compton_electron_direction, delta_directions, sample_delta_energy, sample_sauter,
     sample_soft_scattering,
@@ -267,6 +268,103 @@ fn emit_electron(p: &Problem, pos: Vec3, dir: Vec3, energy: f64, vol: usize, t: 
     }
 }
 
+/// The photoelectron of an absorption at the photon's position, with kinetic energy `te`.
+fn photoelectron(p: &Problem, ph: &Particle, te: f64, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<Particle>) {
+    if p.electrons && te > p.electron_cut {
+        let cos = sample_sauter(te, rng);
+        let dir = ph.dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
+        stack.push(Particle {
+            kind: Kind::Electron,
+            pos: ph.pos,
+            dir,
+            energy: te,
+            vol: ph.vol,
+        });
+    } else {
+        t.deposit(p, ph.pos, ph.vol, te);
+    }
+}
+
+/// Relaxation of an atom with a vacancy in subshell `shell`: X-rays and Auger
+/// electrons above the cut-offs are added to the stack, the rest is deposited.
+#[allow(clippy::too_many_arguments)]
+fn vacancy(
+    p: &Problem,
+    atom: &Atom,
+    shell: usize,
+    pos: Vec3,
+    vol: usize,
+    rng: &mut impl Rng,
+    t: &mut Tally,
+    stack: &mut Vec<Particle>,
+) {
+    let mut below_cut = 0.0;
+    let (local, created) = atom.relax(shell, p.relax_cut, rng, |em: Emitted| {
+        let follow = if em.photon {
+            em.energy >= p.photon_cut
+        } else {
+            p.electrons && em.energy > p.electron_cut
+        };
+        if follow {
+            stack.push(Particle {
+                kind: if em.photon { Kind::Photon } else { Kind::Electron },
+                pos,
+                dir: em.dir,
+                energy: em.energy,
+                vol,
+            });
+        } else {
+            below_cut += em.energy;
+        }
+    });
+    t.deposit(p, pos, vol, local + below_cut);
+    t.emitted += created;
+}
+
+/// Inner-shell vacancies created by an electron or positron along a step of
+/// length `path`, in which it lost `lost` and kept `after`; the cascades start
+/// at `pos`. Their energy (the binding energies) is taken from `lost`, and
+/// from `after` when `lost` is not enough (keeping the particle above the
+/// cut-off); an ionisation with no room left is not simulated. Returns what is
+/// left of `lost` and the energy taken from the particle.
+#[allow(clippy::too_many_arguments)]
+fn impact_ionisation(
+    p: &Problem,
+    e: &Particle,
+    path: f64,
+    lost: f64,
+    after: f64,
+    pos: Vec3,
+    rng: &mut impl Rng,
+    t: &mut Tally,
+    stack: &mut Vec<Particle>,
+) -> (f64, f64) {
+    let Some(ii) = p.impact.get(p.geometry.volumes[e.vol].material) else {
+        return (lost, 0.0);
+    };
+    if ii.is_empty() || path <= 0.0 {
+        return (lost, 0.0);
+    }
+    let mut left = lost;
+    let mut borrowed = 0.0;
+    let spare = (after - p.electron_cut).max(0.0);
+    let mut vacancies = [(0usize, 0usize); 8];
+    let mut n = 0;
+    ii.sample(&p.egrid, e.energy, path, rng, |el, s, b| {
+        if n < vacancies.len() && b <= left + spare - borrowed {
+            let from_lost = b.min(left);
+            left -= from_lost;
+            borrowed += b - from_lost;
+            vacancies[n] = (el, s);
+            n += 1;
+        }
+    });
+    for &(el, s) in &vacancies[..n] {
+        vacancy(p, &p.atoms[el], s, pos, e.vol, rng, t, stack);
+    }
+    (left, borrowed)
+}
+
 /// Positron at rest: two back-to-back 511 keV photons. Their rest-mass
 /// energy enters the energy balance here.
 fn annihilate_with(pos: Vec3, vol: usize, t: &mut Tally, stack: &mut Vec<Particle>, rng: &mut impl Rng) {
@@ -310,24 +408,42 @@ fn transport_photon(p: &Problem, mut ph: Particle, rng: &mut impl Rng, t: &mut T
             ph.pos = ph.pos + ph.dir * s;
             match interact(mat, &p.elements, &p.grid, ph.energy, ph.dir, p.compton_sf, rng) {
                 Interaction::Photoelectric => {
-                    if p.electrons && ph.energy > p.electron_cut {
-                        let cos = sample_sauter(ph.energy, rng);
-                        let dir = ph.dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
-                        stack.push(Particle {
-                            kind: Kind::Electron,
-                            pos: ph.pos,
-                            dir,
-                            energy: ph.energy,
-                            vol: ph.vol,
-                        });
-                    } else {
-                        t.deposit(p, ph.pos, ph.vol, ph.energy);
+                    if p.fluorescence {
+                        let atom = &p.atoms[mat.photo_element(at, rng)];
+                        if let Some(i) = atom.sample_photo(ph.energy, rng) {
+                            let b = atom.photo_binding(i).min(ph.energy);
+                            photoelectron(p, &ph, ph.energy - b, rng, t, stack);
+                            match atom.photo[i].shell {
+                                Some(shell) => vacancy(p, atom, shell, ph.pos, ph.vol, rng, t, stack),
+                                None => t.deposit(p, ph.pos, ph.vol, b),
+                            }
+                            return;
+                        }
                     }
+                    photoelectron(p, &ph, ph.energy, rng, t, stack);
                     return;
                 }
-                Interaction::Compton { energy, dir, deposit } => {
+                Interaction::Compton {
+                    energy,
+                    dir,
+                    deposit,
+                    element,
+                } => {
                     let edir = compton_electron_direction(ph.energy, ph.dir, energy, dir);
-                    emit_electron(p, ph.pos, edir, deposit, ph.vol, t, stack);
+                    let atom = &p.atoms[element];
+                    // bound electron: only atoms with a vacancy worth following
+                    let shell = if p.fluorescence && atom.k_binding() >= p.relax_cut {
+                        atom.sample_compton(deposit, rng)
+                    } else {
+                        None
+                    };
+                    match shell {
+                        Some(s) => {
+                            emit_electron(p, ph.pos, edir, deposit - atom.shells[s].binding, ph.vol, t, stack);
+                            vacancy(p, atom, s, ph.pos, ph.vol, rng, t, stack);
+                        }
+                        None => emit_electron(p, ph.pos, edir, deposit, ph.vol, t, stack),
+                    }
                     ph.energy = energy;
                     ph.dir = dir;
                 }
@@ -477,9 +593,12 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
         let crosses = if d < tau {
             // boundary before the hinge: no deflection on this step
             let e1 = energy_after(d);
-            t.deposit(p, e.pos + e.dir * (d * rng.uniform()), e.vol, (e.energy - e1).max(0.0));
+            let at = e.pos + e.dir * (d * rng.uniform());
+            let lost = (e.energy - e1).max(0.0);
+            let (lost, borrowed) = impact_ionisation(p, &e, d, lost, e1, at, rng, t, stack);
+            t.deposit(p, at, e.vol, lost);
             e.pos = e.pos + e.dir * d;
-            e.energy = e1;
+            e.energy = e1 - borrowed;
             true
         } else {
             e.pos = e.pos + e.dir * tau;
@@ -500,8 +619,10 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
             let (path, crosses) = if d2 < rest { (tau + d2, true) } else { (s, false) };
             e.pos = e.pos + e.dir * (path - tau);
             let e1 = if crosses { energy_after(path) } else { e_end };
-            t.deposit(p, hinge, e.vol, (e.energy - e1).max(0.0));
-            e.energy = e1;
+            let lost = (e.energy - e1).max(0.0);
+            let (lost, borrowed) = impact_ionisation(p, &e, path, lost, e1, hinge, rng, t, stack);
+            t.deposit(p, hinge, e.vol, lost);
+            e.energy = e1 - borrowed;
             crosses
         };
         if crosses {
