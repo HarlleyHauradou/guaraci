@@ -185,6 +185,8 @@ seed = 2026
 # electrons and photons transported (mixed condensed history), as in the GATE and MCNPX inputs
 list = photon_electron
 electron_cut = 10 keV
+# no fluorescence, as in the GATE inputs
+fluorescence = off
 
 {guaraci_geometry()}[source]
 # the nuclide's decay: its β⁻ spectrum (the same histogram as beta.csv); its

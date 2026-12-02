@@ -507,7 +507,7 @@ fn summary(p: &Problem, r: &Results) -> String {
                      {:.4} deposit nothing",
                     1.0 - zero,
                     above,
-                    emax * 1e3,
+                    (emax * 1e6).round() / 1e3,
                     zero
                 );
             }

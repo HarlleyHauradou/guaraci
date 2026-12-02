@@ -128,7 +128,7 @@ def egsnrc(a, n, procs, out):
     wall, ok = run_parallel(jobs)
     for k in range(procs):
         name = f"guaraci_{a.name}_{tag}_{k}"
-        for ext in (".egslst", ".egsinp"):
+        for ext in (".egslst", ".egsinp", ".egseff"):
             src = os.path.join(work, name + ext)
             if os.path.exists(src):
                 shutil.copy(src, os.path.join(out, name + ext))

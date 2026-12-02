@@ -71,6 +71,8 @@ seed = 2026
 [physics]
 list = photon_electron
 electron_cut = 10 keV
+# no fluorescence, as in the other codes
+fluorescence = off
 
 [material Slab]
 density = {rho} g/cm3
