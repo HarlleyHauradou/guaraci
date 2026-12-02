@@ -34,6 +34,19 @@ pub struct ElementElectron {
     pub brem_cross_section: Vec<f64>,
     /// Bremsstrahlung photon spectra at the incident energies of the library.
     pub brem_spectra: Vec<BremSpectrum>,
+    /// Electro-ionisation cross section of each subshell, on `energy`.
+    pub ionisation: Vec<IonisationSubshell>,
+}
+
+/// Electro-ionisation cross section of one subshell (MT 534 and up).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IonisationSubshell {
+    /// ENDF subshell designator (1 = K, 2 = L1, ...).
+    pub designator: u32,
+    /// Binding energy, MeV.
+    pub binding: f64,
+    /// Cross section on the energy grid of the element, barn.
+    pub cross_section: Vec<f64>,
 }
 
 /// Normalised angular distribution of elastic scattering at one incident
@@ -285,6 +298,7 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
 
     // --- ionisation per subshell: cross section, binding energy, mean recoil energy
     struct Shell {
+        mt: u32,
         binding: f64,
         xs: Tab1,
         rec_e: Vec<f64>,
@@ -309,6 +323,7 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
             }
         }
         shells.push(Shell {
+            mt,
             binding,
             xs,
             rec_e,
@@ -327,6 +342,14 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
         elastic_angular,
         brem_cross_section: Vec::with_capacity(grid.len()),
         brem_spectra,
+        ionisation: shells
+            .iter()
+            .map(|sh| IonisationSubshell {
+                designator: sh.mt - 533,
+                binding: sh.binding * EV,
+                cross_section: grid.iter().map(|&e| interp(&sh.xs.x, &sh.xs.y, e)).collect(),
+            })
+            .collect(),
     };
     for &e in &grid {
         // collision: excitation + ionisation (binding + mean recoil energy)

@@ -13,7 +13,7 @@ pub enum DataCommand {
     Install {
         /// Library id (see `guaraci data list`).
         library: String,
-        /// Only this part: `photoatomic` or `decay`.
+        /// Only this part: `photoatomic`, `decay`, `electron` or `relaxation`.
         #[arg(long)]
         kind: Option<String>,
         /// Use a file already downloaded (zip archive or directory of ENDF files).
@@ -64,6 +64,7 @@ fn parse_kind(s: &str) -> Option<Kind> {
         "photoatomic" | "photon" => Some(Kind::Photoatomic),
         "decay" => Some(Kind::Decay),
         "electron" | "electrons" => Some(Kind::Electron),
+        "relaxation" | "atomic_relax" => Some(Kind::Relaxation),
         _ => None,
     }
 }
@@ -109,14 +110,14 @@ pub fn run(cmd: DataCommand) -> Result<(), ()> {
                 Some(k) => match parse_kind(k) {
                     Some(k) => vec![k],
                     None => {
-                        eprintln!("error: unknown kind `{k}` (use `photoatomic`, `decay` or `electron`)");
+                        eprintln!("error: unknown kind `{k}` (use `photoatomic`, `decay`, `electron` or `relaxation`)");
                         return Err(());
                     }
                 },
             };
             if from.is_some() && kinds.len() > 1 {
                 eprintln!(
-                    "error: with --from, say which part the file contains: --kind photoatomic, decay or electron"
+                    "error: with --from, say which part the file contains: --kind photoatomic, decay, electron or relaxation"
                 );
                 return Err(());
             }

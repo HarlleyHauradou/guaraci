@@ -7,7 +7,9 @@
 use guaraci_core::physics::{Grid, Material};
 use guaraci_core::problem::{Probe, Problem};
 use guaraci_cpu::{run, Options, RngChoice};
-use guaraci_data::library::{load_decay, load_electron, load_photon, DecayData, ElectronData, PhotonData};
+use guaraci_data::library::{
+    load_decay, load_electron, load_photon, load_relaxation, DecayData, ElectronData, PhotonData, RelaxationData,
+};
 use guaraci_input::{load_str, Builtin, Config};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64};
@@ -34,6 +36,66 @@ fn electron_data() -> Option<&'static ElectronData> {
         Some(load_electron(&dir, "endfb8").ok()?.1)
     })
     .as_ref()
+}
+
+fn relaxation_data() -> Option<&'static RelaxationData> {
+    static DATA: OnceLock<Option<RelaxationData>> = OnceLock::new();
+    DATA.get_or_init(|| {
+        let dir = PathBuf::from(std::env::var_os("GUARACI_TEST_DATA")?);
+        Some(load_relaxation(&dir, "endfb8").ok()?.1)
+    })
+    .as_ref()
+}
+
+/// The converted atomic data is consistent: K binding energies, K
+/// fluorescence yields (EADL; Hubbell et al. 1994 give 0.163, 0.441, 0.884,
+/// 0.963), transition probabilities that add up to one, and subshell
+/// photoelectric cross sections that add up to the total.
+#[test]
+fn atomic_relaxation_data() {
+    let (Some((photon, _)), Some(relax)) = (data(), relaxation_data()) else {
+        return;
+    };
+    for (z, binding_kev, omega_k) in [
+        (20, 4.04, 0.163),
+        (29, 8.98, 0.441),
+        (53, 33.17, 0.884),
+        (82, 88.0, 0.963),
+    ] {
+        let k = relax[&z].subshell(1).unwrap();
+        assert!(
+            (k.binding * 1e3 / binding_kev - 1.0).abs() < 0.01,
+            "Z {z}: K binding {}",
+            k.binding
+        );
+        assert!(
+            (k.fluorescence_yield() - omega_k).abs() < 0.02,
+            "Z {z}: ω_K {}",
+            k.fluorescence_yield()
+        );
+        assert_eq!(k.electrons, 2.0);
+    }
+    for (z, el) in relax {
+        let electrons: f64 = el.subshells.iter().map(|s| s.electrons).sum();
+        assert!((electrons - *z as f64).abs() < 1e-6, "Z {z}: {electrons} electrons");
+        for s in &el.subshells {
+            let p: f64 = s.transitions.iter().map(|t| t.probability).sum();
+            assert!(
+                s.transitions.is_empty() || (p - 1.0).abs() < 1e-3,
+                "Z {z} subshell {}: Σp = {p}",
+                s.designator
+            );
+        }
+    }
+    for z in [1, 8, 11, 53, 82] {
+        let el = &photon[&z];
+        assert!(!el.photo_subshells.is_empty());
+        for e in [0.03, 0.1, 0.364, 1.0] {
+            let sum: f64 = el.photo_subshells.iter().map(|s| s.eval(e)).sum();
+            let total = el.photoelectric.eval(e);
+            assert!((sum / total - 1.0).abs() < 1e-3, "Z {z} at {e} MeV: {sum} vs {total}");
+        }
+    }
 }
 
 fn problem(text: &str) -> Option<Problem> {

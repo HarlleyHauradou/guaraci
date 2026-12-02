@@ -6,6 +6,7 @@ use crate::decay::{read_decay, NuclideDecay};
 use crate::electron::{read_electron, ElementElectron};
 use crate::elements::NuclideId;
 use crate::photon::{read_photoatomic, ElementPhoton};
+use crate::relaxation::{read_relaxation, ElementRelaxation};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -16,9 +17,10 @@ use std::path::{Path, PathBuf};
 /// structs of that kind change (the data is then converted again).
 pub fn format_version(kind: Kind) -> u32 {
     match kind {
-        Kind::Photoatomic => 1,
+        Kind::Photoatomic => 2,
         Kind::Decay => 3,
-        Kind::Electron => 4,
+        Kind::Electron => 5,
+        Kind::Relaxation => 1,
     }
 }
 
@@ -27,6 +29,7 @@ pub enum Kind {
     Photoatomic,
     Decay,
     Electron,
+    Relaxation,
 }
 
 impl Kind {
@@ -35,6 +38,7 @@ impl Kind {
             Kind::Photoatomic => "photoatomic",
             Kind::Decay => "decay",
             Kind::Electron => "electron",
+            Kind::Relaxation => "relaxation",
         }
     }
 }
@@ -86,6 +90,13 @@ pub static CATALOG: &[LibraryInfo] = &[
                 page: "https://www.nndc.bnl.gov/endf-b8.0/download.html",
                 sha256: Some("98f5ce1eaa3115cb73a8d23bae2fef659380974b15b023d987d20b13e694c5d4"),
                 size: 9_060_819,
+            },
+            Component {
+                kind: Kind::Relaxation,
+                url: Some("https://www.nndc.bnl.gov/endf-b8.0/zips/ENDF-B-VIII.0_atomic_relax.zip"),
+                page: "https://www.nndc.bnl.gov/endf-b8.0/download.html",
+                sha256: Some("e8a30b411eda0b8454ebb80011c7d4707f924b99bed5df652086cce388b86fc6"),
+                size: 2_851_827,
             },
         ],
     },
@@ -193,6 +204,7 @@ struct Stored<T> {
 pub type PhotonData = BTreeMap<u32, ElementPhoton>;
 pub type DecayData = BTreeMap<NuclideId, NuclideDecay>;
 pub type ElectronData = BTreeMap<u32, ElementElectron>;
+pub type RelaxationData = BTreeMap<u32, ElementRelaxation>;
 
 fn cache_file(dir: &Path, lib: &str, kind: Kind) -> PathBuf {
     dir.join(lib).join(format!("{}.bin", kind.name()))
@@ -334,6 +346,23 @@ fn convert_and_store(
             )?;
             prov
         }
+        Kind::Relaxation => {
+            let data: RelaxationData = convert_archive(&archive, |name, text| {
+                if !name.ends_with(".endf") {
+                    return Ok(None);
+                }
+                read_relaxation(name, text).map(|e| Some((e.z, e)))
+            })?;
+            let prov = provenance(info, kind, source, sha, &installed_at, data.len());
+            store(
+                &cache_file(dir, info.id, kind),
+                &Stored {
+                    provenance: prov.clone(),
+                    data,
+                },
+            )?;
+            prov
+        }
         Kind::Decay => {
             let data: DecayData = convert_archive(&archive, |name, text| {
                 if !name.ends_with(".endf") {
@@ -413,6 +442,14 @@ pub fn load_electron(dir: &Path, lib: &str) -> Result<(Provenance, ElectronData)
         dir,
         library_info(lib).ok_or_else(|| DataError::UnknownLibrary(lib.into()))?,
         Kind::Electron,
+    )
+}
+
+pub fn load_relaxation(dir: &Path, lib: &str) -> Result<(Provenance, RelaxationData), DataError> {
+    load(
+        dir,
+        library_info(lib).ok_or_else(|| DataError::UnknownLibrary(lib.into()))?,
+        Kind::Relaxation,
     )
 }
 

@@ -56,6 +56,30 @@ pub struct ElementPhoton {
     pub form_factor: Table,
     /// Incoherent scattering function S(x, Z); x in 1/cm.
     pub scattering_function: Table,
+    /// Photoelectric cross section of each subshell (MT 534 and up); empty
+    /// when the library has no subshell data.
+    pub photo_subshells: Vec<PhotoSubshell>,
+}
+
+/// Photoelectric cross section of one subshell.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PhotoSubshell {
+    /// ENDF subshell designator (1 = K, 2 = L1, 3 = L2, 4 = L3, 5 = M1, ...).
+    pub designator: u32,
+    /// Absorption edge (binding energy), MeV.
+    pub edge: f64,
+    /// MeV -> barn; zero below the edge.
+    pub cross_section: Table,
+}
+
+impl PhotoSubshell {
+    pub fn eval(&self, e: f64) -> f64 {
+        if e < self.edge {
+            0.0
+        } else {
+            self.cross_section.eval(e)
+        }
+    }
 }
 
 fn tab(
@@ -100,6 +124,19 @@ pub fn read_photoatomic(file: &str, text: &str) -> Result<ElementPhoton, EndfErr
         y: t.y,
     };
     let plain = |t: Tab1| Table { x: t.x, y: t.y };
+    // subshell photoelectric cross sections: MT = 533 + designator
+    let mut photo_subshells = Vec::new();
+    for mt in 534..=599 {
+        if !secs.contains_key(&(23, mt)) {
+            continue;
+        }
+        let t = tab(&secs, 23, mt, file)?;
+        photo_subshells.push(PhotoSubshell {
+            designator: mt - 533,
+            edge: t.cont.c1 * 1e-6,
+            cross_section: ev_to_mev(t),
+        });
+    }
     Ok(ElementPhoton {
         z,
         atomic_mass: head.c2 * NEUTRON_MASS_U,
@@ -109,5 +146,6 @@ pub fn read_photoatomic(file: &str, text: &str) -> Result<ElementPhoton, EndfErr
         photoelectric: ev_to_mev(tab(&secs, 23, 522, file)?),
         form_factor: plain(tab(&secs, 27, 502, file)?),
         scattering_function: plain(tab(&secs, 27, 504, file)?),
+        photo_subshells,
     })
 }
