@@ -108,19 +108,33 @@ pub enum Probe {
         bins: usize,
         volume_cm3: f64,
     },
+    /// Energy deposited per history in `volumes` (together), in `bins` bins
+    /// from 0 to `emax`. The two extra cells count the histories that
+    /// deposit nothing and those above `emax`.
+    PulseHeight {
+        name: String,
+        output: String,
+        volumes: Vec<usize>,
+        emax: f64,
+        bins: usize,
+    },
 }
 
 impl Probe {
     pub fn name(&self) -> &str {
         match self {
-            Probe::DoseGrid { name, .. } | Probe::VolumeDose { name, .. } | Probe::Spectrum { name, .. } => name,
+            Probe::DoseGrid { name, .. }
+            | Probe::VolumeDose { name, .. }
+            | Probe::Spectrum { name, .. }
+            | Probe::PulseHeight { name, .. } => name,
         }
     }
     pub fn output(&self) -> &str {
         match self {
-            Probe::DoseGrid { output, .. } | Probe::VolumeDose { output, .. } | Probe::Spectrum { output, .. } => {
-                output
-            }
+            Probe::DoseGrid { output, .. }
+            | Probe::VolumeDose { output, .. }
+            | Probe::Spectrum { output, .. }
+            | Probe::PulseHeight { output, .. } => output,
         }
     }
     /// Number of accumulator cells.
@@ -129,6 +143,7 @@ impl Probe {
             Probe::DoseGrid { dims, .. } => dims[0] * dims[1] * dims[2],
             Probe::VolumeDose { volumes, .. } => volumes.len(),
             Probe::Spectrum { bins, .. } => *bins,
+            Probe::PulseHeight { bins, .. } => bins + 2,
         }
     }
 }
@@ -150,6 +165,9 @@ pub struct Problem {
     pub volume_slots: Vec<Vec<(usize, usize)>>,
     /// Per volume: spectrum probes scoring track length there.
     pub spectrum_slots: Vec<Vec<usize>>,
+    /// Per volume: pulse-height probes adding the energy deposited there.
+    pub pulse_slots: Vec<Vec<usize>>,
+    pub has_pulse_height: bool,
     pub max_energy: f64,
     /// Electrons and positrons are transported.
     pub electrons: bool,
@@ -676,6 +694,7 @@ impl Problem {
         let mut probes = Vec::new();
         let mut volume_slots = vec![Vec::new(); nvol];
         let mut spectrum_slots = vec![Vec::new(); nvol];
+        let mut pulse_slots = vec![Vec::new(); nvol];
         for p in &c.probes {
             let pi = probes.len();
             match &p.kind {
@@ -774,12 +793,30 @@ impl Problem {
                         volume_cm3: geometry.region_volume(v),
                     });
                 }
+                ProbeKind::PulseHeight { volumes, emax, bins } => {
+                    let mut ids = Vec::new();
+                    for v in volumes {
+                        let Some(i) = geometry.index(&v.node) else { continue };
+                        if !ids.contains(&i) {
+                            pulse_slots[i].push(pi);
+                            ids.push(i);
+                        }
+                    }
+                    probes.push(Probe::PulseHeight {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        volumes: ids,
+                        emax: *emax,
+                        bins: *bins,
+                    });
+                }
             }
         }
 
         if !errs.is_empty() {
             return Err(errs);
         }
+        let has_pulse_height = probes.iter().any(|p| matches!(p, Probe::PulseHeight { .. }));
         Ok(Problem {
             geometry,
             grid,
@@ -793,6 +830,8 @@ impl Problem {
             compton_sf: processes.compton_sf,
             volume_slots,
             spectrum_slots,
+            has_pulse_height,
+            pulse_slots,
             max_energy,
             electrons: electrons_on,
             electron_cut,

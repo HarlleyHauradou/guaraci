@@ -28,6 +28,9 @@ pub struct Tally {
     pub emitted: f64,
     pub histories: u64,
     pub photons: u64,
+    /// Energy deposited in the current history, per probe (pulse-height
+    /// probes only; scratch space, not part of the results).
+    event: Vec<f64>,
 }
 
 impl Tally {
@@ -41,6 +44,7 @@ impl Tally {
             emitted: 0.0,
             histories: 0,
             photons: 0,
+            event: vec![0.0; p.probes.len()],
         }
     }
 
@@ -88,6 +92,9 @@ impl Tally {
             return;
         }
         self.deposited += e;
+        for &pi in &p.pulse_slots[vol] {
+            self.event[pi] += e;
+        }
         for &(pi, cell) in &p.volume_slots[vol] {
             self.cells[pi][cell] += e;
         }
@@ -107,6 +114,26 @@ impl Tally {
         }
     }
 
+    /// Score the pulse-height probes at the end of a history.
+    fn end_history(&mut self, p: &Problem) {
+        for (pi, probe) in p.probes.iter().enumerate() {
+            if let Probe::PulseHeight { emax, bins, .. } = probe {
+                let e = std::mem::take(&mut self.event[pi]);
+                let cell = if e < PULSE_ZERO {
+                    *bins
+                } else {
+                    let b = (e / emax * *bins as f64) as usize;
+                    if b < *bins {
+                        b
+                    } else {
+                        bins + 1
+                    }
+                };
+                self.cells[pi][cell] += 1.0;
+            }
+        }
+    }
+
     #[inline]
     fn track(&mut self, p: &Problem, vol: usize, e: f64, len: f64) {
         for &pi in &p.spectrum_slots[vol] {
@@ -119,6 +146,10 @@ impl Tally {
         }
     }
 }
+
+/// Histories that deposit less than this (MeV) in a pulse-height detector
+/// count as depositing nothing.
+pub const PULSE_ZERO: f64 = 1e-9;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -180,7 +211,12 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
         Where::Point(q) => q,
         Where::Region { volume } => sample_in_region(p, volume, rng),
     };
-    let Some(vol) = p.geometry.locate(pos) else { return };
+    let Some(vol) = p.geometry.locate(pos) else {
+        if p.has_pulse_height {
+            t.end_history(p);
+        }
+        return;
+    };
     // a beam source emits along its direction; otherwise isotropically
     let emit_dir = |rng: &mut _| src.direction.unwrap_or_else(|| isotropic(rng));
     let new = |kind, dir, energy| Particle {
@@ -245,6 +281,9 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
             Kind::Photon => transport_photon(p, part, rng, t, stack),
             Kind::Electron | Kind::Positron => transport_charged(p, part, rng, t, stack),
         }
+    }
+    if p.has_pulse_height {
+        t.end_history(p);
     }
 }
 

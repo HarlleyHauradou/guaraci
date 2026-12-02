@@ -134,6 +134,38 @@ fn k_vacancy_cascade() {
     }
 }
 
+/// Pulse-height spectrum in a NaI crystal: one entry per history, its mean
+/// equals the energy deposited in the crystal, and the iodine K escape peak
+/// appears only with fluorescence.
+#[test]
+fn pulse_height_in_nai() {
+    let input = |fluo: &str| {
+        format!(
+            "[physics]\nfluorescence = {fluo}\n[world]\nmaterial = Air\nsize = 30\n\
+             [volume crystal]\nshape = cylinder\nradius = 2.54 cm\nheight = 5.08 cm\nmaterial = NaI\n\
+             [source]\nenergy = 140.5 keV\nposition = [0, 0, 4] cm\ndirection = [0, 0, -1]\n\
+             [probe ph]\ntype = pulse_height\nin = crystal\nemax = 150 keV\nbins = 300\n\
+             [probe e]\ntype = volume_dose\nvolumes = [crystal]\n"
+        )
+    };
+    let mut escape = [0.0; 2];
+    for (k, fluo) in ["on", "off"].iter().enumerate() {
+        let Some(p) = problem(&input(fluo)) else { return };
+        let r = run(&p, &options(200_000, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+        let n = r.total.histories as f64;
+        let cells = &r.total.cells[0];
+        let count: f64 = cells.iter().sum();
+        assert_eq!(count, n, "one pulse per history");
+        let mean: f64 = (0..300).map(|b| cells[b] * (b as f64 + 0.5) * 0.5e-3).sum::<f64>() / n;
+        let deposited = r.total.cells[1][0] / n;
+        assert!((mean - deposited).abs() < 0.25e-3, "{mean} vs {deposited}");
+        // iodine K escape: 140.5 keV minus 28.3 to 33 keV
+        escape[k] = (215..226).map(|b| cells[b]).sum::<f64>() / n;
+    }
+    assert!(escape[0] > 0.005, "escape peak with fluorescence: {}", escape[0]);
+    assert!(escape[1] < 0.2 * escape[0], "without fluorescence: {}", escape[1]);
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])

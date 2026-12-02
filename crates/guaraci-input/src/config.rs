@@ -239,6 +239,13 @@ pub enum ProbeKind {
         emax: f64,
         bins: usize,
     },
+    /// Distribution of the energy deposited per history in a detector made of
+    /// one or more volumes (pulse-height spectrum).
+    PulseHeight {
+        volumes: Vec<Spanned<String>>,
+        emax: f64,
+        bins: usize,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -979,7 +986,7 @@ fn read_probe(s: &Section, n: &mut Notes) -> Option<Probe> {
     let name = s.name.clone()?;
     let mut r = Reader::new(s);
     let kind_word = r.require_text("type", "dose_grid", n)?;
-    let types = ["dose_grid", "volume_dose", "spectrum"];
+    let types = ["dose_grid", "volume_dose", "spectrum", "pulse_height"];
     let kind = match kind_word.node.as_str() {
         "dose_grid" => {
             let region = r.require_text("in", "phantom", n);
@@ -1011,6 +1018,24 @@ fn read_probe(s: &Section, n: &mut Notes) -> Option<Probe> {
             let bins = r.count_or("bins", 200, n).max(1) as usize;
             Some(ProbeKind::Spectrum {
                 region: region?,
+                emax,
+                bins,
+            })
+        }
+        "pulse_height" => {
+            // `in = crystal` or `volumes = [crystal, cladding]`
+            let vols = if r.has("volumes") {
+                r.text_list("volumes", n)
+            } else {
+                r.require_text("in", "crystal", n).map(|v| vec![v])
+            };
+            let emax = r.quantity_or("emax", Kind::Energy, 1000.0, n).to("MeV");
+            let bins = r.count_or("bins", 1000, n).max(1) as usize;
+            if emax <= 0.0 {
+                n.error(Diagnostic::error("`emax` must be greater than zero").at(r_span(&r, "emax")));
+            }
+            Some(ProbeKind::PulseHeight {
+                volumes: vols?,
                 emax,
                 bins,
             })
@@ -1137,7 +1162,9 @@ fn check_references(
         }
         match &p.kind {
             ProbeKind::DoseGrid { region, .. } | ProbeKind::Spectrum { region, .. } => check_vol(region, n, true),
-            ProbeKind::VolumeDose { volumes } => volumes.iter().for_each(|v| check_vol(v, n, true)),
+            ProbeKind::VolumeDose { volumes } | ProbeKind::PulseHeight { volumes, .. } => {
+                volumes.iter().for_each(|v| check_vol(v, n, true))
+            }
         }
     }
 }

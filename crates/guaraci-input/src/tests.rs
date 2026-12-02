@@ -279,3 +279,33 @@ fn beam_direction() {
     let nuclide = MAIN.replace("in = lesion", "in = lesion\ndirection = [1, 0, 0]");
     assert!(first_error(&nuclide).contains("not for a nuclide"));
 }
+
+#[test]
+fn pulse_height_probe_and_fluorescence() {
+    let text = format!(
+        "{MAIN}\n[probe det]\ntype = pulse_height\nvolumes = [lesion, phantom]\nemax = 200 keV\nbins = 400\n\n[probe one]\ntype = pulse_height\nin = lesion\n"
+    );
+    let c = config(&text).unwrap();
+    let ph: Vec<_> = c
+        .probes
+        .iter()
+        .filter_map(|p| match &p.kind {
+            ProbeKind::PulseHeight { volumes, emax, bins } => Some((volumes.len(), *emax, *bins, p.output.clone())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        ph,
+        vec![(2, 0.2, 400, "det.csv".into()), (1, 1.0, 1000, "one.csv".into())]
+    );
+    assert!(c.physics.fluorescence);
+    assert!(!c.physics.electron_impact_ionisation);
+
+    let local = MAIN.replace("[world]", "[physics]\nlist = photon_local\n\n[world]");
+    assert!(!config(&local).unwrap().physics.fluorescence);
+    let eii = MAIN.replace(
+        "[world]",
+        "[physics]\nfluorescence = off\nelectron_impact_ionisation = on\n\n[world]",
+    );
+    assert!(first_error(&eii).contains("needs electron transport"));
+}

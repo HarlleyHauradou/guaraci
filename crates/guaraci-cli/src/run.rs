@@ -361,6 +361,29 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
             std::fs::write(out.join(output), s)?;
             Ok(vec![output.clone()])
         }
+        Probe::PulseHeight { output, emax, bins, .. } => {
+            let (scale, unit) = match p.normalization {
+                Normalization::PerDecay => (1.0, "per history"),
+                Normalization::PerSecond { activity } => (activity, "s^-1"),
+                Normalization::Total { decays } => (decays, "counts"),
+            };
+            let mut s = "energy_low_keV,energy_high_keV,pulses,pulses_per_keV,unit,uncertainty_percent\n".to_string();
+            let w = emax / *bins as f64 * 1e3;
+            for b in 0..*bins {
+                let (m, e) = r.mean_and_error(pi, b);
+                let _ = writeln!(
+                    s,
+                    "{:.4},{:.4},{:.6e},{:.6e},{unit},{:.3}",
+                    b as f64 * w,
+                    (b + 1) as f64 * w,
+                    m * scale,
+                    m * scale / w,
+                    if m > 0.0 { 100.0 * e / m } else { f64::NAN }
+                );
+            }
+            std::fs::write(out.join(output), s)?;
+            Ok(vec![output.clone()])
+        }
     }
 }
 
@@ -473,6 +496,19 @@ fn summary(p: &Problem, r: &Results) -> String {
                     o,
                     "  probe {name}: total photon fluence {:.4e} cm^-2 per decay",
                     total / volume_cm3
+                );
+            }
+            Probe::PulseHeight { name, bins, emax, .. } => {
+                let (zero, _) = r.mean_and_error(pi, *bins);
+                let (above, _) = r.mean_and_error(pi, bins + 1);
+                let _ = writeln!(
+                    o,
+                    "  probe {name}: {:.4} of the histories deposit energy in the detector, {:.4} above {} keV; \
+                     {:.4} deposit nothing",
+                    1.0 - zero,
+                    above,
+                    emax * 1e3,
+                    zero
                 );
             }
         }

@@ -360,6 +360,11 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
             ProbeKind::Spectrum { region, emax, bins } => {
                 format!("photon spectrum in {}, 0–{} in {bins} bins", region.node, energy(*emax))
             }
+            ProbeKind::PulseHeight { volumes, emax, bins } => format!(
+                "pulse-height spectrum (energy deposited per history) in {}, 0–{} in {bins} bins",
+                volumes.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(" + "),
+                energy(*emax)
+            ),
         };
         let _ = writeln!(o, "  {}  {what}  -> {}", pr.name.node, pr.output);
     }
