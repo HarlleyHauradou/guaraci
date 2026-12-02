@@ -308,7 +308,7 @@ DELTAE= 0.005
 :start source inputs:
 INCIDENT PARTICLE= photon
 SOURCE NUMBER= 0                   # parallel beam along z on the front face
-SOURCE OPTIONS= 0.0, 0.0, 0.0, 1.0 # radius 0: a pencil beam
+SOURCE OPTIONS= 1e-4, 0.0, 0.0, 1.0 # radius 1 um: a pencil beam (radius 0 means the whole face)
 INCIDENT ENERGY= monoenergetic
 INCIDENT KINETIC ENERGY(MEV)= {e}
 :stop source inputs:
