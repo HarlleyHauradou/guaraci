@@ -43,7 +43,10 @@ the standard deviation of the mean between batches (1σ).
 - the origin of the data, with SHA-256 and installation date;
 - the normalisation used;
 - the **energy balance**: emitted = deposited + escaped; the difference should
-  be of the order of 10⁻¹⁰ % or less;
+  be of the order of 10⁻¹⁰ % or less. The escaped energy is also split by particle
+  (photons, electrons, positrons), with the number of particles leaving the world
+  per decay: with a thick target in vacuum, the electrons that leave are the
+  backscattered ones;
 - the results, the performance (histories/s) and the limitations of the version.
 
 ## Opening the `.mhd` maps

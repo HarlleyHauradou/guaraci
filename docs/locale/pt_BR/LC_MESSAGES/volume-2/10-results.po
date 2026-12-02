@@ -117,8 +117,8 @@ msgstr "a origem dos dados, com SHA-256 e data de instalação;"
 msgid "the normalisation used;"
 msgstr "a normalização usada;"
 
-msgid "the **energy balance**: emitted = deposited + escaped; the difference should be of the order of 10⁻¹⁰ % or less;"
-msgstr "o **balanço de energia**: emitida = depositada + escapada; a diferença deve ser da ordem de 10⁻¹⁰ % ou menor;"
+msgid "the **energy balance**: emitted = deposited + escaped; the difference should be of the order of 10⁻¹⁰ % or less. The escaped energy is also split by particle (photons, electrons, positrons), with the number of particles leaving the world per decay: with a thick target in vacuum, the electrons that leave are the backscattered ones;"
+msgstr "o **balanço de energia**: emitida = depositada + escapada; a diferença deve ser da ordem de 10⁻¹⁰ % ou menor. A energia escapada também é separada por partícula (fótons, elétrons, pósitrons), com o número de partículas que saem do mundo por decaimento: com um alvo espesso no vácuo, os elétrons que saem são os retroespalhados;"
 
 msgid "the results, the performance (histories/s) and the limitations of the version."
 msgstr "os resultados, o desempenho (histórias/s) e as limitações da versão."

@@ -63,6 +63,12 @@ msgstr ""
 msgid "point source"
 msgstr "fonte pontual"
 
+msgid "`direction = [x, y, z]`"
+msgstr ""
+
+msgid "beam: every particle leaves along this direction (normalised; only with `energy`); without it, emission is isotropic"
+msgstr "feixe: todas as partículas saem nessa direção (normalizada; só com `energy`); sem ela, a emissão é isotrópica"
+
 msgid "The material of the volume and the nuclide are independent: the volume says where the activity is, and the material says what the medium is made of."
 msgstr "O material do volume e o nuclídeo são independentes: o volume diz onde está a atividade, e o material diz do que é feito o meio."
 

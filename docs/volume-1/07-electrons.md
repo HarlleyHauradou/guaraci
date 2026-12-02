@@ -16,10 +16,13 @@ history*) and separates two kinds of events:
 - **Hard events** (above the threshold): simulated one by one, with their
   secondaries:
   - knock-on electrons (δ-rays) above `electron_cut`;
-  - bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV).
+  - bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV);
+  - elastic collisions with a deflection above a cut-off angle (one per transport
+    mean free path, on average).
 
-Elastic scattering is condensed: the direction changes at the end of each
-step, by an angle sampled so that the mean deflection is exact.
+Elastic scattering is mixed in the same way: the large deflections are
+simulated one by one, and the many small ones add up to one deflection per
+step.
 
 ## Tables per material
 
@@ -96,36 +99,73 @@ energy (for oxygen: 256 keV, then 10 MeV), and 1 − ⟨cos θ⟩ falls by a fac
 40 between them. It is therefore interpolated log-log in energy. A linear
 interpolation would make λ₁ 2.5 times too short at 1 MeV.
 
-At the end of a step of length s, the deflection is sampled from a screened
-Rutherford distribution,
+**Hard and soft elastic collisions.** In x = 1 − cos θ, a cut-off x_c splits
+the collisions:
 
-  p(μ) ∝ 1/(1 − μ + 2η)²,
+- **hard** (x > x_c): the cut-off is chosen so that their mean free path is λ₁.
+  Each one is simulated with the angular distribution of EEDL above x_c;
+- **soft** (x ≤ x_c): what is left of 1/λ₁, and the matching part of
+  1/λ₂ = Σᵢ nᵢ σ_el,i ⟨1 − P₂(cos θ)⟩ᵢ, make the deflection of each step.
 
-whose screening parameter η is chosen so that ⟨1 − cos θ⟩ = 1 − e^(−s/λ₁), the
-exact mean after a path s (Lewis, 1950).
+**Angular distributions between the tables.** EEDL has no angular table
+between 256 keV and 10 MeV. Each table is therefore written in the reduced
+variable of the screened Rutherford distribution with the same mean,
+
+  u = (1 + η) x / (x + 2η),
+
+and only its departure from screened Rutherford is interpolated in ln E. At
+energy E, u is mapped back with the η of the mean 1 − ⟨cos θ⟩ interpolated
+log-log (the one of λ₁). The tail of the distribution reaches 180° at every
+energy, which matters for backscattering.
+
+**Soft deflection of a step.** After a path s, the Goudsmit–Saunderson theory
+gives ⟨cos θ⟩ = e^(−s/λ₁) and ⟨P₂(cos θ)⟩ = e^(−s/λ₂) exactly. The deflection is
+sampled from a distribution with these two moments: no deflection, or 1 − cos θ
+uniform in [0, w], with the probability and w set by the two moments (the
+artificial distribution of PENELOPE's mixed simulation). Matching only the first
+moment made the backscatter depend on the step length.
 
 ## Step
 
-The step s is the smallest of:
+The path length s of a step is the smallest of:
 
 1. the path that loses 15 % of the energy (from the range table);
-2. 0.3 λ₁;
+2. λ₁;
 3. the residual range down to the cut-off;
 4. the distance to the next hard event, s_h = −ln ξ / Σ_max, where Σ_max is
-   the largest Σ_δ + Σ_b over the energies of the step;
-5. the distance to the next boundary.
+   the largest Σ_δ + Σ_b + Σ_el over the energies of the step;
+5. 0.3 times the distance to the nearest boundary (the *safety* distance), but
+   not less than 0.01 λ₁: near the surface of a medium the steps are short, so
+   that the first collisions of an entering electron and the end of its track
+   are sampled as with very short steps. Without this limit, the energy
+   deposited at the end of the electron range in aluminium was 15 % too high.
 
-Along the step:
+**Random hinge.** The step is travelled as in PENELOPE:
 
-- the energy after the step comes from the range: E₁ = R⁻¹(R(E₀) − s);
-- the loss E₀ − E₁ is deposited at a uniform point of the segment;
-- at a boundary, the particle crosses and continues with the tables of the new
-  material.
+1. the particle moves a random fraction τ = ξ s along its direction;
+2. it is deflected by the soft angle of the whole step;
+3. it moves the rest, s − τ, along the new direction.
 
-When the step ends on a hard event, the event happens with probability
-Σ(E₁)/Σ_max, and is then a δ-ray or a photon in proportion to Σ_δ and Σ_b.
-Otherwise it is a virtual event, and nothing happens: this keeps the sampling
-exact although Σ changes along the step.
+This reproduces both the shortening of the straight-line displacement (the
+path-length correction) and the lateral displacement, without separate models
+for them. A boundary met on either segment ends the step there, and the
+particle continues with the tables of the new material.
+
+**Energy.** The energy after a path s comes from the range:
+E₁ = R⁻¹(R(E₀) − s). The loss is deposited at the hinge, or at a uniform point
+of the first segment if the boundary comes before the hinge.
+
+**Hard events.** When the step ends on a hard event, the event happens with
+probability Σ(E₁)/Σ_max. It is then an elastic collision, a δ-ray or a photon,
+in proportion to Σ_el, Σ_δ and Σ_b. Otherwise it is a virtual event, and
+nothing happens: this keeps the sampling exact although Σ changes along the
+step.
+
+**Independence of the step length.** For a 1 MeV beam on thick slabs, the
+fraction of backscattered electrons is the same within the statistics when the
+limits of the step are changed by a factor of 30 (aluminium 0.115, gold 0.45).
+With the earlier scheme (deflection at the end of the step, first moment only),
+it fell by 15 to 40 % with the default steps.
 
 ## Cut-off and positrons
 

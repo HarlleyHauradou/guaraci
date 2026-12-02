@@ -669,8 +669,8 @@ msgstr "**beta:** o espectro β⁻ do Y-90 (ou de qualquer emissor β⁻), com e
 msgid "Results"
 msgstr "Resultados"
 
-msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux."
-msgstr "Cada execução usou 10⁷ histórias. Versões: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) e FLUKA 4.5.2. A máquina foi um notebook com um Intel Core i5-13450HX (10 núcleos, 16 CPUs lógicas) e 16 GB de memória, com Linux."
+msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux. The Y-90 rows of Guaraci come from the development version of 0.3.0, with the random hinge and the mixed elastic scattering of chapter 7."
+msgstr "Cada execução usou 10⁷ histórias. Versões: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) e FLUKA 4.5.2. A máquina foi um notebook com um Intel Core i5-13450HX (10 núcleos, 16 CPUs lógicas) e 16 GB de memória, com Linux. As linhas do Y-90 do Guaraci vêm da versão em desenvolvimento da 0.3.0, com a dobradiça aleatória e o espalhamento elástico misto do capítulo 7."
 
 msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
 msgstr "Energia depositada por partícula emitida. Δ é o desvio em relação à média dos outros três códigos; a incerteza estatística fica abaixo de 0,2 % em todos os códigos."
@@ -717,38 +717,38 @@ msgstr "3,830 (+0,22 %)"
 msgid "Y-90, water (keV per electron)"
 msgstr "Y-90, água (keV por elétron)"
 
-msgid "786.26 (−0.33 %)"
-msgstr "786,26 (−0,33 %)"
+msgid "789.73 (+0.11 %)"
+msgstr "789,73 (+0,11 %)"
 
-msgid "788.98 (+0.13 %)"
-msgstr "788,98 (+0,13 %)"
+msgid "788.98 (−0.02 %)"
+msgstr "788,98 (−0,02 %)"
 
-msgid "787.96 (−0.04 %)"
-msgstr "787,96 (−0,04 %)"
+msgid "787.96 (−0.19 %)"
+msgstr "787,96 (−0,19 %)"
 
-msgid "789.71 (+0.25 %)"
-msgstr "789,71 (+0,25 %)"
+msgid "789.71 (+0.10 %)"
+msgstr "789,71 (+0,10 %)"
 
 msgid "Y-90, glass"
 msgstr "Y-90, vidro"
 
-msgid "114.08 (+0.53 %)"
-msgstr "114,08 (+0,53 %)"
+msgid "113.09 (−0.34 %)"
+msgstr "113,09 (−0,34 %)"
 
-msgid "113.22 (−0.48 %)"
-msgstr "113,22 (−0,48 %)"
+msgid "113.22 (−0.19 %)"
+msgstr "113,22 (−0,19 %)"
 
-msgid "114.12 (+0.58 %)"
-msgstr "114,12 (+0,58 %)"
+msgid "114.12 (+0.87 %)"
+msgstr "114,12 (+0,87 %)"
 
-msgid "113.10 (−0.63 %)"
-msgstr "113,10 (−0,63 %)"
+msgid "113.10 (−0.33 %)"
+msgstr "113,10 (−0,33 %)"
 
 msgid "**Agreement:**"
 msgstr "**Concordância:**"
 
-msgid "The four codes agree within 0.4 % for photons and 0.7 % for electrons."
-msgstr "Os quatro códigos concordam dentro de 0,4 % para fótons e de 0,7 % para elétrons."
+msgid "The four codes agree within 0.4 % for photons and 0.9 % for electrons."
+msgstr "Os quatro códigos concordam dentro de 0,4 % para fótons e de 0,9 % para elétrons."
 
 msgid "**Photon fluence in the water:** Guaraci and FLUKA agree within 0.11 %."
 msgstr "**Fluência de fótons na água:** o Guaraci e o FLUKA concordam dentro de 0,11 %."
@@ -798,8 +798,8 @@ msgstr "1,44 × 10⁶"
 msgid "Y-90, 1 thread"
 msgstr ""
 
-msgid "8.97 × 10⁴"
-msgstr "8,97 × 10⁴"
+msgid "4.75 × 10⁴"
+msgstr "4,75 × 10⁴"
 
 msgid "2.16 × 10⁴"
 msgstr "2,16 × 10⁴"
@@ -813,8 +813,8 @@ msgstr "1,17 × 10⁴"
 msgid "Y-90, 16"
 msgstr ""
 
-msgid "7.01 × 10⁵"
-msgstr "7,01 × 10⁵"
+msgid "4.08 × 10⁵"
+msgstr "4,08 × 10⁵"
 
 msgid "2.45 × 10⁴"
 msgstr "2,45 × 10⁴"
@@ -825,8 +825,8 @@ msgstr "3,65 × 10⁵"
 msgid "8.7 × 10⁴"
 msgstr "8,7 × 10⁴"
 
-msgid "**Guaraci is the fastest code, for photons and for electrons.** For Y-90 it is 2.1× faster than EGSnrc per core, and 1.9× faster with 16 threads."
-msgstr "**O Guaraci é o código mais rápido, para fótons e para elétrons.** No Y-90, ele é 2,1× mais rápido que o EGSnrc por núcleo e 1,9× mais rápido com 16 threads."
+msgid "**Guaraci is the fastest code, for photons and for electrons.** For Y-90 it is 1.1× faster than EGSnrc, per core and with 16 threads."
+msgstr "**O Guaraci é o código mais rápido, para fótons e para elétrons.** No Y-90, ele é 1,1× mais rápido que o EGSnrc, por núcleo e com 16 threads."
 
 msgid "**Electrons in 0.2.0:**"
 msgstr "**Elétrons na 0.2.0:**"
@@ -836,6 +836,9 @@ msgstr "cada passo da história condensada resolvia a distribuição do espalham
 
 msgid "version 0.2.1 tabulates this distribution, which makes electron transport 9× faster with the same results."
 msgstr "a versão 0.2.1 tabela essa distribuição, o que deixa o transporte de elétrons 9× mais rápido, com os mesmos resultados."
+
+msgid "**Electrons in 0.3.0:** the hard elastic collisions and the steps limited by the distance to the nearest boundary make Y-90 1.9× slower than in 0.2.1 (8.97 × 10⁴ histories per second per core), and the energy in the water moves closer to the other codes (from −0.33 % to +0.11 %)."
+msgstr "**Elétrons na 0.3.0:** as colisões elásticas duras e os passos limitados pela distância até a fronteira mais próxima deixam o Y-90 1,9× mais lento que na 0.2.1 (8,97 × 10⁴ histórias por segundo por núcleo), e a energia na água se aproxima dos outros códigos (de −0,33 % para +0,11 %)."
 
 msgid "**GATE barely gains from threads:** its dose actor adds every deposit under one lock shared by all threads."
 msgstr "**O GATE quase não ganha com threads:** o actor de dose dele soma cada depósito sob uma única trava, compartilhada por todas as threads."
@@ -852,9 +855,99 @@ msgstr "![Frasco com Y-90: energia, perfil axial de dose e velocidade](../_stati
 msgid "Vial with Y-90: energy, axial dose profile and speed"
 msgstr "Frasco com Y-90: energia, perfil axial de dose e velocidade"
 
-msgid "Pending"
-msgstr "Pendências"
+msgid "Electron beam on thick slabs"
+msgstr "Feixe de elétrons em placas espessas"
 
-msgid "Electron benchmarks in heterogeneous geometries (depth-dose curves, backscatter)."
-msgstr "Benchmarks de elétrons em geometrias heterogêneas (curvas de dose em profundidade, retroespalhamento)."
+msgid "The [slab benchmark](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/electron_slab) sends a pencil beam of electrons, at normal incidence and in vacuum, onto a slab thicker than their range. It provides equivalent inputs for Guaraci, GATE 10, EGSnrc and FLUKA, and compares the energy absorbed in the slab and the depth-dose curve. What the slab does not absorb is carried back out, mostly by backscattered electrons, so this is the most sensitive simple test of electron transport."
+msgstr "O [benchmark da placa](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/electron_slab) lança um feixe fino de elétrons, em incidência normal e no vácuo, sobre uma placa mais espessa que o alcance deles. Ele traz entradas equivalentes para o Guaraci, o GATE 10, o EGSnrc e o FLUKA, e compara a energia absorvida na placa e a curva de dose em profundidade. O que a placa não absorve sai de volta, principalmente com os elétrons retroespalhados; por isso, este é o teste simples mais sensível do transporte de elétrons."
+
+msgid "At 1 MeV (10⁶ electrons), the fraction of the beam energy absorbed in the slab (deviation from the mean of the other three codes) is:"
+msgstr "A 1 MeV (10⁶ elétrons), a fração da energia do feixe absorvida na placa (desvio em relação à média dos outros três códigos) é:"
+
+msgid "Slab"
+msgstr "Placa"
+
+msgid "water"
+msgstr "água"
+
+msgid "0.983 (+0.05 %)"
+msgstr "0,983 (+0,05 %)"
+
+msgid "0.987 (+0.61 %)"
+msgstr "0,987 (+0,61 %)"
+
+msgid "0.979 (−0.51 %)"
+msgstr "0,979 (−0,51 %)"
+
+msgid "0.981 (−0.15 %)"
+msgstr "0,981 (−0,15 %)"
+
+msgid "aluminium"
+msgstr "alumínio"
+
+msgid "0.944 (−0.40 %)"
+msgstr "0,944 (−0,40 %)"
+
+msgid "0.952 (+0.67 %)"
+msgstr "0,952 (+0,67 %)"
+
+msgid "0.948 (+0.14 %)"
+msgstr "0,948 (+0,14 %)"
+
+msgid "0.944 (−0.41 %)"
+msgstr "0,944 (−0,41 %)"
+
+msgid "gold"
+msgstr "ouro"
+
+msgid "0.657 (−0.17 %)"
+msgstr "0,657 (−0,17 %)"
+
+msgid "0.642 (−3.3 %)"
+msgstr "0,642 (−3,3 %)"
+
+msgid "0.645 (−2.7 %)"
+msgstr "0,645 (−2,7 %)"
+
+msgid "0.689 (+6.3 %)"
+msgstr "0,689 (+6,3 %)"
+
+msgid "Root-mean-square deviation of each depth-dose curve from the mean of the other three codes, over the slices above 10 % of the maximum:"
+msgstr "Desvio quadrático médio de cada curva de dose em profundidade em relação à média dos outros três códigos, nas fatias acima de 10 % do máximo:"
+
+msgid "3.0 %"
+msgstr "3,0 %"
+
+msgid "6.7 %"
+msgstr "6,7 %"
+
+msgid "5.2 %"
+msgstr "5,2 %"
+
+msgid "1.7 %"
+msgstr "1,7 %"
+
+msgid "2.2 %"
+msgstr "2,2 %"
+
+msgid "2.9 %"
+msgstr "2,9 %"
+
+msgid "2.6 %"
+msgstr "2,6 %"
+
+msgid "3.3 %"
+msgstr "3,3 %"
+
+msgid "1.6 %"
+msgstr "1,6 %"
+
+msgid "9.5 %"
+msgstr "9,5 %"
+
+msgid "21 %"
+msgstr ""
+
+msgid "In the three slabs, Guaraci is the closest or among the closest to the other codes. In gold, the reference codes themselves differ by up to 50 % beyond the maximum, and Guaraci lies between them."
+msgstr "Nas três placas, o Guaraci é o código mais próximo, ou um dos mais próximos, dos outros. No ouro, os próprios códigos de referência diferem em até 50 % além do máximo, e o Guaraci fica entre eles."
 

@@ -105,6 +105,49 @@ impl Solid {
         }
     }
 
+    /// Lower bound of the distance from an inside point to the surface in any
+    /// direction (exact for the box, sphere and cylinder).
+    pub fn safety_out(&self, p: Vec3) -> f64 {
+        match *self {
+            Solid::Box { half } => (half.x - p.x.abs())
+                .min(half.y - p.y.abs())
+                .min(half.z - p.z.abs())
+                .max(0.0),
+            Solid::Sphere { r } => (r - p.dot(p).sqrt()).max(0.0),
+            Solid::Cylinder { r, half_h } => {
+                let rho = (p.x * p.x + p.y * p.y).sqrt();
+                (r - rho).min(half_h - p.z.abs()).max(0.0)
+            }
+            Solid::Ellipsoid { a } => {
+                // a ball of radius min(a)(1 − q) around p stays inside
+                let q = (p.div_elem(a)).dot(p.div_elem(a)).sqrt();
+                (a.x.min(a.y).min(a.z) * (1.0 - q)).max(0.0)
+            }
+        }
+    }
+
+    /// Lower bound of the distance from an outside point to the solid.
+    pub fn safety_in(&self, p: Vec3) -> f64 {
+        match *self {
+            Solid::Box { half } => {
+                let dx = (p.x.abs() - half.x).max(0.0);
+                let dy = (p.y.abs() - half.y).max(0.0);
+                let dz = (p.z.abs() - half.z).max(0.0);
+                (dx * dx + dy * dy + dz * dz).sqrt()
+            }
+            Solid::Sphere { r } => (p.dot(p).sqrt() - r).max(0.0),
+            Solid::Cylinder { r, half_h } => {
+                let dr = ((p.x * p.x + p.y * p.y).sqrt() - r).max(0.0);
+                let dz = (p.z.abs() - half_h).max(0.0);
+                (dr * dr + dz * dz).sqrt()
+            }
+            Solid::Ellipsoid { a } => {
+                let q = (p.div_elem(a)).dot(p.div_elem(a)).sqrt();
+                (a.x.min(a.y).min(a.z) * (q - 1.0)).max(0.0)
+            }
+        }
+    }
+
     /// Distance from an outside point to the surface along `d` (∞ if missed).
     pub fn dist_in(&self, p: Vec3, d: Vec3) -> f64 {
         match interval(self, p, d) {
@@ -236,6 +279,19 @@ impl Geometry {
         s
     }
 
+    /// Lower bound of the distance from `p` to the nearest boundary of the
+    /// region of volume `v`, in any direction: a step shorter than this cannot
+    /// leave the region, whatever its deflections.
+    pub fn safety(&self, v: usize, p: Vec3) -> f64 {
+        let vol = &self.volumes[v];
+        let mut s = vol.solid.safety_out(vol.local(p));
+        for &c in &vol.children {
+            let cv = &self.volumes[c];
+            s = s.min(cv.solid.safety_in(cv.local(p)));
+        }
+        s
+    }
+
     /// Volume of the region that belongs to `v` (its solid minus its daughters), cm³.
     pub fn region_volume(&self, v: usize) -> f64 {
         let vol = &self.volumes[v];
@@ -308,6 +364,52 @@ mod tests {
 
     fn close(a: f64, b: f64) -> bool {
         (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn safety_bounds_distance() {
+        // the safety is never larger than the distance along any direction
+        let solids = [
+            Solid::Box {
+                half: Vec3::new(1.0, 2.0, 3.0),
+            },
+            Solid::Sphere { r: 2.0 },
+            Solid::Cylinder { r: 1.5, half_h: 2.5 },
+            Solid::Ellipsoid {
+                a: Vec3::new(1.0, 2.0, 3.0),
+            },
+        ];
+        use crate::rng::{Philox, Rng, StreamRng};
+        let mut rng = Philox::stream(9, 0);
+        for s in &solids {
+            for _ in 0..2000 {
+                let p = Vec3::new(
+                    4.0 * rng.uniform() - 2.0,
+                    6.0 * rng.uniform() - 3.0,
+                    8.0 * rng.uniform() - 4.0,
+                );
+                let c: f64 = 2.0 * rng.uniform() - 1.0;
+                let ph = std::f64::consts::TAU * rng.uniform();
+                let st = (1.0 - c * c).sqrt();
+                let d = Vec3::new(st * ph.cos(), st * ph.sin(), c);
+                if s.inside(p) {
+                    assert!(s.safety_out(p) <= s.dist_out(p, d) + 1e-12, "{s:?} {p:?}");
+                } else {
+                    assert!(s.safety_in(p) <= s.dist_in(p, d) + 1e-12, "{s:?} {p:?}");
+                }
+            }
+        }
+        // exact cases
+        assert!((Solid::Sphere { r: 2.0 }.safety_out(Vec3::new(0.5, 0.0, 0.0)) - 1.5).abs() < 1e-12);
+        assert!(
+            (Solid::Box {
+                half: Vec3::new(1.0, 1.0, 1.0)
+            }
+            .safety_in(Vec3::new(2.0, 0.0, 0.0))
+                - 1.0)
+                .abs()
+                < 1e-12
+        );
     }
 
     #[test]

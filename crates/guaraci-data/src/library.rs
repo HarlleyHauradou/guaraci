@@ -18,7 +18,7 @@ pub fn format_version(kind: Kind) -> u32 {
     match kind {
         Kind::Photoatomic => 1,
         Kind::Decay => 3,
-        Kind::Electron => 3,
+        Kind::Electron => 4,
     }
 }
 

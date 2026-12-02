@@ -24,11 +24,14 @@ msgstr "**Eventos duros** (por encima del umbral): simulados uno a uno, con sus 
 msgid "knock-on electrons (δ-rays) above `electron_cut`;"
 msgstr "electrones de colisión (rayos δ) por encima de `electron_cut`;"
 
-msgid "bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV)."
-msgstr "fotones de bremsstrahlung por encima del umbral de fotones k_c = max(`photon_cut`, 1 keV)."
+msgid "bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV);"
+msgstr "fotones de bremsstrahlung por encima del umbral de fotones k_c = max(`photon_cut`, 1 keV);"
 
-msgid "Elastic scattering is condensed: the direction changes at the end of each step, by an angle sampled so that the mean deflection is exact."
-msgstr "La dispersión elástica es condensada: la dirección cambia al final de cada paso, con un ángulo muestreado de modo que la deflexión media sea exacta."
+msgid "elastic collisions with a deflection above a cut-off angle (one per transport mean free path, on average)."
+msgstr "colisiones elásticas con una deflexión por encima de un ángulo de corte (una por recorrido libre medio de transporte, en promedio)."
+
+msgid "Elastic scattering is mixed in the same way: the large deflections are simulated one by one, and the many small ones add up to one deflection per step."
+msgstr "La dispersión elástica es mixta de la misma forma: las deflexiones grandes se simulan una a una, y las muchas pequeñas se suman en una deflexión por paso."
 
 msgid "Tables per material"
 msgstr "Tablas por material"
@@ -132,50 +135,71 @@ msgstr ""
 msgid "with the large-angle elastic cross section (MT525) and the mean cosine of its angular distribution (MF26). The angular tables of EEDL are sparse at high energy (for oxygen: 256 keV, then 10 MeV), and 1 − ⟨cos θ⟩ falls by a factor of 40 between them. It is therefore interpolated log-log in energy. A linear interpolation would make λ₁ 2.5 times too short at 1 MeV."
 msgstr "con la sección eficaz elástica de grandes ángulos (MT525) y el coseno medio de su distribución angular (MF26). Las tablas angulares de EEDL son escasas a alta energía (para el oxígeno: 256 keV, luego 10 MeV), y 1 − ⟨cos θ⟩ cae en un factor 40 entre ellas. Por eso se interpola en log-log en la energía. Una interpolación lineal haría λ₁ 2,5 veces demasiado corto a 1 MeV."
 
-msgid "At the end of a step of length s, the deflection is sampled from a screened Rutherford distribution,"
-msgstr "Al final de un paso de longitud s, la deflexión se muestrea de una distribución de Rutherford apantallada,"
+msgid "**Hard and soft elastic collisions.** In x = 1 − cos θ, a cut-off x_c splits the collisions:"
+msgstr "**Colisiones elásticas duras y blandas.** En x = 1 − cos θ, un corte x_c divide las colisiones:"
 
-msgid "p(μ) ∝ 1/(1 − μ + 2η)²,"
+msgid "**hard** (x > x_c): the cut-off is chosen so that their mean free path is λ₁. Each one is simulated with the angular distribution of EEDL above x_c;"
+msgstr "**duras** (x > x_c): el corte se elige para que su recorrido libre medio sea λ₁. Cada una se simula con la distribución angular de EEDL por encima de x_c;"
+
+msgid "**soft** (x ≤ x_c): what is left of 1/λ₁, and the matching part of 1/λ₂ = Σᵢ nᵢ σ_el,i ⟨1 − P₂(cos θ)⟩ᵢ, make the deflection of each step."
+msgstr "**blandas** (x ≤ x_c): lo que queda de 1/λ₁, y la parte correspondiente de 1/λ₂ = Σᵢ nᵢ σ_el,i ⟨1 − P₂(cos θ)⟩ᵢ, forman la deflexión de cada paso."
+
+msgid "**Angular distributions between the tables.** EEDL has no angular table between 256 keV and 10 MeV. Each table is therefore written in the reduced variable of the screened Rutherford distribution with the same mean,"
+msgstr "**Distribuciones angulares entre las tablas.** EEDL no tiene tabla angular entre 256 keV y 10 MeV. Por eso, cada tabla se escribe en la variable reducida de la distribución de Rutherford apantallada con la misma media,"
+
+msgid "u = (1 + η) x / (x + 2η),"
 msgstr ""
 
-msgid "whose screening parameter η is chosen so that ⟨1 − cos θ⟩ = 1 − e^(−s/λ₁), the exact mean after a path s (Lewis, 1950)."
-msgstr "cuyo parámetro de apantallamiento η se elige para que ⟨1 − cos θ⟩ = 1 − e^(−s/λ₁), la media exacta tras un recorrido s (Lewis, 1950)."
+msgid "and only its departure from screened Rutherford is interpolated in ln E. At energy E, u is mapped back with the η of the mean 1 − ⟨cos θ⟩ interpolated log-log (the one of λ₁). The tail of the distribution reaches 180° at every energy, which matters for backscattering."
+msgstr "y solo su desviación respecto al Rutherford apantallado se interpola en ln E. A la energía E, u se convierte de vuelta con el η de la media 1 − ⟨cos θ⟩ interpolada en log-log (la de λ₁). La cola de la distribución llega a 180° a cualquier energía, lo que importa para la retrodispersión."
+
+msgid "**Soft deflection of a step.** After a path s, the Goudsmit–Saunderson theory gives ⟨cos θ⟩ = e^(−s/λ₁) and ⟨P₂(cos θ)⟩ = e^(−s/λ₂) exactly. The deflection is sampled from a distribution with these two moments: no deflection, or 1 − cos θ uniform in [0, w], with the probability and w set by the two moments (the artificial distribution of PENELOPE's mixed simulation). Matching only the first moment made the backscatter depend on the step length."
+msgstr "**Deflexión blanda de un paso.** Tras un recorrido s, la teoría de Goudsmit–Saunderson da exactamente ⟨cos θ⟩ = e^(−s/λ₁) y ⟨P₂(cos θ)⟩ = e^(−s/λ₂). La deflexión se muestrea de una distribución con esos dos momentos: ninguna deflexión, o 1 − cos θ uniforme en [0, w], con la probabilidad y w dados por los dos momentos (la distribución artificial de la simulación mixta de PENELOPE). Ajustar solo el primer momento hacía que la retrodispersión dependiera de la longitud del paso."
 
 msgid "Step"
 msgstr "Paso"
 
-msgid "The step s is the smallest of:"
-msgstr "El paso s es el menor de:"
+msgid "The path length s of a step is the smallest of:"
+msgstr "La longitud de recorrido s de un paso es la menor de:"
 
 msgid "the path that loses 15 % of the energy (from the range table);"
 msgstr "el recorrido que pierde el 15 % de la energía (según la tabla de alcances);"
 
-msgid "0.3 λ₁;"
-msgstr "0,3 λ₁;"
+msgid "λ₁;"
+msgstr ""
 
 msgid "the residual range down to the cut-off;"
 msgstr "el alcance restante hasta el corte;"
 
-msgid "the distance to the next hard event, s_h = −ln ξ / Σ_max, where Σ_max is the largest Σ_δ + Σ_b over the energies of the step;"
-msgstr "la distancia hasta el próximo evento duro, s_h = −ln ξ / Σ_max, donde Σ_max es el mayor Σ_δ + Σ_b en las energías del paso;"
+msgid "the distance to the next hard event, s_h = −ln ξ / Σ_max, where Σ_max is the largest Σ_δ + Σ_b + Σ_el over the energies of the step;"
+msgstr "la distancia hasta el próximo evento duro, s_h = −ln ξ / Σ_max, donde Σ_max es el mayor Σ_δ + Σ_b + Σ_el en las energías del paso;"
 
-msgid "the distance to the next boundary."
-msgstr "la distancia hasta la próxima frontera."
+msgid "0.3 times the distance to the nearest boundary (the *safety* distance), but not less than 0.01 λ₁: near the surface of a medium the steps are short, so that the first collisions of an entering electron and the end of its track are sampled as with very short steps. Without this limit, the energy deposited at the end of the electron range in aluminium was 15 % too high."
+msgstr "0,3 veces la distancia a la frontera más cercana (la distancia de *seguridad*), pero no menos de 0,01 λ₁: cerca de la superficie de un medio los pasos son cortos, para que las primeras colisiones de un electrón que entra y el final de su trayectoria se muestreen como con pasos muy cortos. Sin este límite, la energía depositada al final del alcance de los electrones en el aluminio quedaba un 15 % demasiado alta."
 
-msgid "Along the step:"
-msgstr "A lo largo del paso:"
+msgid "**Random hinge.** The step is travelled as in PENELOPE:"
+msgstr "**Bisagra aleatoria.** El paso se recorre como en PENELOPE:"
 
-msgid "the energy after the step comes from the range: E₁ = R⁻¹(R(E₀) − s);"
-msgstr "la energía tras el paso sale del alcance: E₁ = R⁻¹(R(E₀) − s);"
+msgid "the particle moves a random fraction τ = ξ s along its direction;"
+msgstr "la partícula avanza una fracción aleatoria τ = ξ s en su dirección;"
 
-msgid "the loss E₀ − E₁ is deposited at a uniform point of the segment;"
-msgstr "la pérdida E₀ − E₁ se deposita en un punto uniforme del segmento;"
+msgid "it is deflected by the soft angle of the whole step;"
+msgstr "se desvía con el ángulo blando de todo el paso;"
 
-msgid "at a boundary, the particle crosses and continues with the tables of the new material."
-msgstr "en una frontera, la partícula la cruza y sigue con las tablas del nuevo material."
+msgid "it moves the rest, s − τ, along the new direction."
+msgstr "avanza el resto, s − τ, en la nueva dirección."
 
-msgid "When the step ends on a hard event, the event happens with probability Σ(E₁)/Σ_max, and is then a δ-ray or a photon in proportion to Σ_δ and Σ_b. Otherwise it is a virtual event, and nothing happens: this keeps the sampling exact although Σ changes along the step."
-msgstr "Cuando el paso termina en un evento duro, el evento ocurre con probabilidad Σ(E₁)/Σ_max, y entonces es un rayo δ o un fotón, en proporción a Σ_δ y Σ_b. Si no, es un evento virtual y no ocurre nada: así el muestreo sigue siendo exacto aunque Σ cambie a lo largo del paso."
+msgid "This reproduces both the shortening of the straight-line displacement (the path-length correction) and the lateral displacement, without separate models for them. A boundary met on either segment ends the step there, and the particle continues with the tables of the new material."
+msgstr "Así se reproducen tanto el acortamiento del desplazamiento en línea recta (la corrección de la longitud de recorrido) como el desplazamiento lateral, sin modelos separados para ellos. Una frontera encontrada en cualquiera de los dos segmentos termina el paso allí, y la partícula sigue con las tablas del nuevo material."
+
+msgid "**Energy.** The energy after a path s comes from the range: E₁ = R⁻¹(R(E₀) − s). The loss is deposited at the hinge, or at a uniform point of the first segment if the boundary comes before the hinge."
+msgstr "**Energía.** La energía tras un recorrido s sale del alcance: E₁ = R⁻¹(R(E₀) − s). La pérdida se deposita en la bisagra, o en un punto uniforme del primer segmento si la frontera llega antes de la bisagra."
+
+msgid "**Hard events.** When the step ends on a hard event, the event happens with probability Σ(E₁)/Σ_max. It is then an elastic collision, a δ-ray or a photon, in proportion to Σ_el, Σ_δ and Σ_b. Otherwise it is a virtual event, and nothing happens: this keeps the sampling exact although Σ changes along the step."
+msgstr "**Eventos duros.** Cuando el paso termina en un evento duro, el evento ocurre con probabilidad Σ(E₁)/Σ_max. Es entonces una colisión elástica, un rayo δ o un fotón, en proporción a Σ_el, Σ_δ y Σ_b. Si no, es un evento virtual y no ocurre nada: así el muestreo sigue siendo exacto aunque Σ cambie a lo largo del paso."
+
+msgid "**Independence of the step length.** For a 1 MeV beam on thick slabs, the fraction of backscattered electrons is the same within the statistics when the limits of the step are changed by a factor of 30 (aluminium 0.115, gold 0.45). With the earlier scheme (deflection at the end of the step, first moment only), it fell by 15 to 40 % with the default steps."
+msgstr "**Independencia de la longitud del paso.** Para un haz de 1 MeV sobre placas gruesas, la fracción de electrones retrodispersados es la misma, dentro de la estadística, cuando los límites del paso cambian en un factor 30 (aluminio 0,115, oro 0,45). Con el esquema anterior (deflexión al final del paso, solo el primer momento), caía entre un 15 y un 40 % con los pasos por defecto."
 
 msgid "Cut-off and positrons"
 msgstr "Corte y positrones"

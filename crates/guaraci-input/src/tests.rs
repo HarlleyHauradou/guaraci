@@ -263,3 +263,19 @@ fn no_cascade_from_a_broken_volume() {
     let errors: Vec<_> = errs.iter().filter(|d| d.is_error()).collect();
     assert_eq!(errors.len(), 1, "{errors:#?}");
 }
+
+#[test]
+fn beam_direction() {
+    let beam = MAIN.replace(
+        "nuclide = Tc99m\nin = lesion",
+        "particle = electron\nenergy = 1 MeV\nposition = [0, 0, -5]\ndirection = [0, 0, 2]",
+    );
+    let c = config(&beam).unwrap();
+    assert_eq!(c.sources[0].direction, Some([0.0, 0.0, 1.0]));
+    assert_eq!(config(MAIN).unwrap().sources[0].direction, None);
+
+    let zero = beam.replace("direction = [0, 0, 2]", "direction = [0, 0, 0]");
+    assert!(first_error(&zero).contains("must not be zero"));
+    let nuclide = MAIN.replace("in = lesion", "in = lesion\ndirection = [1, 0, 0]");
+    assert!(first_error(&nuclide).contains("not for a nuclide"));
+}

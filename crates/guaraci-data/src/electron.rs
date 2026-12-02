@@ -24,10 +24,27 @@ pub struct ElementElectron {
     pub elastic_transport: Vec<f64>,
     /// Total elastic cross section, barn.
     pub elastic: Vec<f64>,
+    /// Large-angle elastic cross section (the part with an angular
+    /// distribution, μ < 0.999999), barn.
+    pub elastic_large: Vec<f64>,
+    /// Angular distributions of the large-angle elastic scattering at the
+    /// incident energies of the library, in x = 1 − cos θ.
+    pub elastic_angular: Vec<ElasticAngular>,
     /// Bremsstrahlung cross section (all photon energies), barn.
     pub brem_cross_section: Vec<f64>,
     /// Bremsstrahlung photon spectra at the incident energies of the library.
     pub brem_spectra: Vec<BremSpectrum>,
+}
+
+/// Normalised angular distribution of elastic scattering at one incident
+/// energy, in x = 1 − cos θ (0 < x ≤ 2); the density is linear between points.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ElasticAngular {
+    /// Incident electron kinetic energy, MeV.
+    pub energy: f64,
+    pub x: Vec<f64>,
+    /// Probability density in x.
+    pub density: Vec<f64>,
 }
 
 /// Normalised bremsstrahlung photon spectrum at one incident energy, in the
@@ -213,11 +230,23 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
     // 1 − ⟨μ⟩ of the large-angle distribution at the tabulated energies
     let mut mu_e = Vec::new();
     let mut one_minus_mu = Vec::new();
+    let mut elastic_angular = Vec::new();
     for (_, law) in mf26(&secs, 525)? {
         if let Law::Tables { energies, tables } = law {
             for (e, (mu, p)) in energies.iter().zip(&tables) {
                 mu_e.push(*e);
                 one_minus_mu.push(mean_one_minus_x(mu, p).max(1e-30));
+                // the same distribution in x = 1 − μ, increasing, normalised
+                let x: Vec<f64> = mu.iter().rev().map(|m| (1.0 - m).max(0.0)).collect();
+                let f: Vec<f64> = p.iter().rev().map(|v| v.max(0.0)).collect();
+                let norm: f64 = (1..x.len()).map(|i| 0.5 * (f[i] + f[i - 1]) * (x[i] - x[i - 1])).sum();
+                if x.len() >= 2 && norm > 0.0 {
+                    elastic_angular.push(ElasticAngular {
+                        energy: e * EV,
+                        x,
+                        density: f.iter().map(|v| v / norm).collect(),
+                    });
+                }
             }
         }
     }
@@ -294,6 +323,8 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
         stopping_radiative: Vec::with_capacity(grid.len()),
         elastic_transport: Vec::with_capacity(grid.len()),
         elastic: Vec::with_capacity(grid.len()),
+        elastic_large: Vec::with_capacity(grid.len()),
+        elastic_angular,
         brem_cross_section: Vec::with_capacity(grid.len()),
         brem_spectra,
     };
@@ -326,6 +357,7 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
         out.stopping_radiative.push(s_rad * EV);
         out.elastic_transport.push(tr);
         out.elastic.push(interp(&el_tot.x, &el_tot.y, e));
+        out.elastic_large.push(sig_large);
         out.brem_cross_section.push(sig_brem);
     }
     Ok(out)

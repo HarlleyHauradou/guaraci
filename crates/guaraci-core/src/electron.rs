@@ -13,7 +13,7 @@
 use crate::physics::{Grid, AVOGADRO, BARN, ELECTRON_MASS};
 use crate::rng::Rng;
 use crate::vec3::Vec3;
-use guaraci_data::electron::{BremSpectrum, ElementElectron};
+use guaraci_data::electron::{BremSpectrum, ElasticAngular, ElementElectron};
 use guaraci_data::Table;
 
 /// Mean excitation energies of the elements (eV), Z = 1..100, gas-phase values
@@ -355,6 +355,220 @@ impl BremTable {
     }
 }
 
+/// One elastic angular distribution in x = 1 − cos θ, with its cumulative
+/// distribution and first moment at the nodes (the density is linear between nodes).
+#[derive(Debug, Clone)]
+struct XTable {
+    ln_e: f64,
+    x: Vec<f64>,
+    f: Vec<f64>,
+    /// P(X ≤ x_i)
+    cdf: Vec<f64>,
+    /// ∫₀^{x_i} x f(x) dx
+    m1: Vec<f64>,
+}
+
+impl XTable {
+    fn new(a: &ElasticAngular) -> XTable {
+        let (x, f) = (a.x.clone(), a.density.clone());
+        let n = x.len();
+        let (mut cdf, mut m1) = (vec![0.0; n], vec![0.0; n]);
+        for i in 1..n {
+            let h = x[i] - x[i - 1];
+            cdf[i] = cdf[i - 1] + 0.5 * (f[i] + f[i - 1]) * h;
+            m1[i] = m1[i - 1] + h / 6.0 * (f[i - 1] * (2.0 * x[i - 1] + x[i]) + f[i] * (x[i - 1] + 2.0 * x[i]));
+        }
+        let norm = cdf[n - 1].max(1e-300);
+        cdf.iter_mut().for_each(|c| *c /= norm);
+        m1.iter_mut().for_each(|m| *m /= norm);
+        let f = f.iter().map(|v| v / norm).collect();
+        XTable {
+            ln_e: a.energy.ln(),
+            x,
+            f,
+            cdf,
+            m1,
+        }
+    }
+
+    fn mean(&self) -> f64 {
+        *self.m1.last().unwrap()
+    }
+
+    /// (P(X ≤ y), ∫₀^y x f dx)
+    fn below(&self, y: f64) -> (f64, f64) {
+        let n = self.x.len();
+        if y <= self.x[0] {
+            return (0.0, 0.0);
+        }
+        if y >= self.x[n - 1] {
+            return (1.0, self.mean());
+        }
+        let i = self.x.partition_point(|&v| v <= y) - 1;
+        let (x0, f0) = (self.x[i], self.f[i]);
+        let s = (self.f[i + 1] - f0) / (self.x[i + 1] - x0);
+        let u = y - x0;
+        let p = self.cdf[i] + f0 * u + 0.5 * s * u * u;
+        let m = self.m1[i] + x0 * f0 * u + (x0 * s + f0) * u * u / 2.0 + s * u * u * u / 3.0;
+        (p, m)
+    }
+
+    /// Sample X given X > y.
+    fn sample_above(&self, y: f64, rng: &mut impl Rng) -> f64 {
+        let (p0, _) = self.below(y);
+        let u = p0 + rng.uniform() * (1.0 - p0);
+        let n = self.x.len();
+        let i = (self.cdf.partition_point(|&c| c <= u).max(1) - 1).min(n - 2);
+        let (x0, f0) = (self.x[i], self.f[i]);
+        let h = self.x[i + 1] - x0;
+        let s = (self.f[i + 1] - f0) / h;
+        let r = (u - self.cdf[i]).max(0.0);
+        // solve f0 d + s d²/2 = r for d in [0, h]
+        let d = if s.abs() * h < 1e-9 * f0.max(1e-300) || s == 0.0 {
+            r / f0.max(1e-300)
+        } else {
+            let disc = (f0 * f0 + 2.0 * s * r).max(0.0);
+            (disc.sqrt() - f0) / s
+        };
+        (x0 + d.clamp(0.0, h)).max(y)
+    }
+}
+
+/// Screened-Rutherford cumulative distribution in x = 1 − cos θ, F(x) ∈ [0, 1].
+#[inline]
+fn sr_cdf(eta: f64, x: f64) -> f64 {
+    (1.0 + eta) * x / (x + 2.0 * eta)
+}
+
+/// Inverse of `sr_cdf`.
+#[inline]
+fn sr_inv(eta: f64, u: f64) -> f64 {
+    (2.0 * eta * u / ((1.0 + eta) - u).max(1e-300)).min(2.0)
+}
+
+/// Screening parameter of the screened-Rutherford distribution with mean `mean_x`.
+fn screening_of(mean_x: f64) -> f64 {
+    if mean_x >= MS_T_MAX {
+        1e6
+    } else {
+        screening_for_mean(mean_x.max(MS_T_MIN))
+    }
+}
+
+/// Large-angle elastic scattering of one element.
+///
+/// The library tabulates the angular distribution at sparse energies (none
+/// between 256 keV and 10 MeV). Each table is written in the reduced variable
+/// u = F_η(x) of the screened-Rutherford distribution with the same mean, so
+/// that only its departure from screened Rutherford is interpolated in ln E;
+/// at energy E, u is mapped back with the screening parameter of the mean
+/// 1 − ⟨cos θ⟩ interpolated log-log (the one that gives λ₁). The tail always
+/// reaches x = 2 (backscattering).
+#[derive(Debug, Clone)]
+pub struct ElasticSampler {
+    tables: Vec<XTable>,
+    /// Screening parameter of each table.
+    eta: Vec<f64>,
+}
+
+impl ElasticSampler {
+    pub fn new(a: &[ElasticAngular]) -> ElasticSampler {
+        let tables: Vec<XTable> = a.iter().filter(|t| t.x.len() >= 2).map(XTable::new).collect();
+        let eta = tables.iter().map(|t| screening_of(t.mean())).collect();
+        ElasticSampler { tables, eta }
+    }
+
+    fn bracket(&self, e: f64) -> (usize, usize, f64) {
+        let n = self.tables.len();
+        let le = e.ln();
+        if n <= 1 || le <= self.tables[0].ln_e {
+            return (0, 0, 0.0);
+        }
+        if le >= self.tables[n - 1].ln_e {
+            return (n - 1, n - 1, 0.0);
+        }
+        let i = self.tables.partition_point(|t| t.ln_e <= le) - 1;
+        let f = (le - self.tables[i].ln_e) / (self.tables[i + 1].ln_e - self.tables[i].ln_e);
+        (i, i + 1, f)
+    }
+
+    /// At energy `e`, with mean `mean_x` of x and cut-off `xc`: (fraction of
+    /// collisions with x > xc, ⟨x; x > xc⟩, ⟨x⟩ of the model,
+    /// ⟨(3/2) x (2 − x); x ≤ xc⟩, the soft part of 1 − ⟨P₂(cos θ)⟩).
+    pub fn split(&self, e: f64, mean_x: f64, xc: f64) -> (f64, f64, f64, f64) {
+        if self.tables.is_empty() {
+            return (0.0, 0.0, mean_x, 0.0);
+        }
+        let eta_e = screening_of(mean_x);
+        let uc = sr_cdf(eta_e, xc);
+        let (i, j, w) = self.bracket(e);
+        let (mut hard, mut hard_mean, mut mean, mut soft2) = (0.0, 0.0, 0.0, 0.0);
+        for (k, wk) in [(i, 1.0 - w), (j, w)] {
+            if wk == 0.0 {
+                continue;
+            }
+            let t = &self.tables[k];
+            let eta_t = self.eta[k];
+            let map = |y: f64| sr_inv(eta_e, sr_cdf(eta_t, y));
+            let yc = sr_inv(eta_t, uc);
+            let (p, _) = t.below(yc);
+            hard += wk * (1.0 - p);
+            // ∫ map(y) f(y) dy over each panel (Simpson), split at yc
+            let (mut above, mut all) = (0.0, 0.0);
+            let (mut above2, mut all2) = (0.0, 0.0);
+            let p2 = |y: f64| {
+                let x = map(y);
+                1.5 * x * (2.0 - x)
+            };
+            for n in 1..t.x.len() {
+                let (a, b) = (t.x[n - 1], t.x[n]);
+                let fa = t.f[n - 1];
+                let fb = t.f[n];
+                let simpson = |g: &dyn Fn(f64) -> f64, lo: f64, hi: f64| {
+                    let fl = fa + (fb - fa) * (lo - a) / (b - a);
+                    let fh = fa + (fb - fa) * (hi - a) / (b - a);
+                    let m = 0.5 * (lo + hi);
+                    let fm = 0.5 * (fl + fh);
+                    (hi - lo) / 6.0 * (g(lo) * fl + 4.0 * g(m) * fm + g(hi) * fh)
+                };
+                let whole = simpson(&map, a, b);
+                let whole2 = simpson(&p2, a, b);
+                all += whole;
+                all2 += whole2;
+                if yc <= a {
+                    above += whole;
+                    above2 += whole2;
+                } else if yc < b {
+                    above += simpson(&map, yc, b);
+                    above2 += simpson(&p2, yc, b);
+                }
+            }
+            hard_mean += wk * above;
+            mean += wk * all;
+            soft2 += wk * (all2 - above2);
+        }
+        (hard, hard_mean, mean, soft2.max(0.0))
+    }
+
+    /// Sample x = 1 − cos θ of a collision with x > xc.
+    pub fn sample(&self, e: f64, mean_x: f64, xc: f64, rng: &mut impl Rng) -> f64 {
+        if self.tables.is_empty() {
+            return xc;
+        }
+        let eta_e = screening_of(mean_x);
+        let uc = sr_cdf(eta_e, xc);
+        let (i, j, w) = self.bracket(e);
+        // each table contributes in proportion to its weight × its fraction of
+        // collisions above the cut-off
+        let above = |k: usize| 1.0 - self.tables[k].below(sr_inv(self.eta[k], uc)).0;
+        let (pi, pj) = ((1.0 - w) * above(i), w * above(j));
+        let k = if rng.uniform() * (pi + pj) < pj { j } else { i };
+        let eta_t = self.eta[k];
+        let y = self.tables[k].sample_above(sr_inv(eta_t, uc), rng);
+        sr_inv(eta_e, sr_cdf(eta_t, y)).clamp(xc, 2.0)
+    }
+}
+
 /// Bremsstrahlung spectra of one element.
 #[derive(Debug, Clone)]
 pub struct BremSampler {
@@ -456,7 +670,25 @@ pub struct ElectronMaterial {
     /// Hard bremsstrahlung cross section of each element, 1/cm.
     brem_partial: Vec<Vec<f64>>,
     brem: Vec<BremSampler>,
+    /// Mixed elastic scattering: collisions with x = 1 − cos θ above the
+    /// cut-off `elastic_cut` are simulated one by one (macroscopic cross
+    /// section `sigma_elastic`, 1/cm); the softer ones add up to the
+    /// multiple-scattering deflection of each step, with transport mean free
+    /// path 1/`inv_transport_soft`.
+    pub elastic_cut: Vec<f64>,
+    pub sigma_elastic: Vec<f64>,
+    pub inv_transport_soft: Vec<f64>,
+    /// 1/λ₂ of the soft collisions, 1/cm (second transport mean free path).
+    pub inv_transport2_soft: Vec<f64>,
+    /// Hard elastic cross section of each element (1/cm) and its mean x.
+    elastic_partial: Vec<Vec<f64>>,
+    elastic_mean: Vec<Vec<f64>>,
+    elastic: Vec<ElasticSampler>,
 }
+
+/// Mean free path between hard elastic collisions, in units of λ₁: the
+/// cut-off angle is chosen so that this holds (or every collision is hard).
+pub const ELASTIC_HARD_LAMBDA: f64 = 1.0;
 
 #[inline]
 fn lerp(v: &[f64], (i, f): (usize, f64)) -> f64 {
@@ -512,6 +744,16 @@ impl ElectronMaterial {
             sigma_brem: vec![0.0; n],
             brem_partial: vec![vec![0.0; n]; components.len()],
             brem: components.iter().map(|c| BremSampler::new(&c.4.brem_spectra)).collect(),
+            elastic_cut: vec![0.0; n],
+            sigma_elastic: vec![0.0; n],
+            inv_transport_soft: vec![0.0; n],
+            inv_transport2_soft: vec![0.0; n],
+            elastic_partial: vec![vec![0.0; n]; components.len()],
+            elastic_mean: vec![vec![0.0; n]; components.len()],
+            elastic: components
+                .iter()
+                .map(|c| ElasticSampler::new(&c.4.elastic_angular))
+                .collect(),
         };
         for (k, &e) in grid.energies.iter().enumerate() {
             let (mut s_rad, mut s_rad_soft, mut inv_tr, mut sig_brem) = (0.0, 0.0, 0.0, 0.0);
@@ -529,11 +771,16 @@ impl ElectronMaterial {
                 let sb = c.3 * BARN * tab(&el.brem_cross_section) * hard;
                 s_rad += rad;
                 s_rad_soft += rad * soft;
-                inv_tr += c.3 * BARN * tab(&el.elastic_transport);
+                let tr = c.3 * BARN * tab(&el.elastic_transport);
+                let large = c.3 * BARN * tab(&el.elastic_large);
+                inv_tr += tr;
+                m.elastic_partial[ci][k] = large;
+                m.elastic_mean[ci][k] = if large > 0.0 { (tr / large).min(2.0) } else { 0.0 };
                 m.brem_partial[ci][k] = sb;
                 sig_brem += sb;
             }
             m.inv_transport[k] = inv_tr.max(1e-30);
+            m.split_elastic(e, k);
             m.sigma_brem[k] = sig_brem;
             let col_minus = bethe_collision(e, i_ev, z_over_a, density, &de, false);
             let col_plus = bethe_collision(e, i_ev, z_over_a, density, &de, true);
@@ -557,6 +804,95 @@ impl ElectronMaterial {
             }
         }
         m
+    }
+
+    /// Choose the elastic cut-off at grid point `k` (energy `e`): on entry
+    /// `elastic_partial` holds the large-angle cross sections; on exit, their
+    /// hard parts.
+    fn split_elastic(&mut self, e: f64, k: usize) {
+        let nel = self.elastic.len();
+        let total: f64 = (0..nel).map(|i| self.elastic_partial[i][k]).sum();
+        let target = self.inv_transport[k] / ELASTIC_HARD_LAMBDA;
+        let eval = |m: &ElectronMaterial, xc: f64| -> (f64, f64, Vec<f64>, f64) {
+            let mut hard = 0.0;
+            let mut soft = 0.0;
+            let mut soft2 = 0.0;
+            let mut parts = vec![0.0; nel];
+            for (i, part) in parts.iter_mut().enumerate() {
+                let sig = m.elastic_partial[i][k];
+                if sig <= 0.0 {
+                    continue;
+                }
+                let (h, hm, _, s2) = m.elastic[i].split(e, m.elastic_mean[i][k], xc);
+                *part = sig * h;
+                hard += sig * h;
+                // transport of the hard collisions
+                soft += sig * hm;
+                soft2 += sig * s2;
+            }
+            (hard, soft, parts, soft2)
+        };
+        let xc = if total <= target {
+            0.0
+        } else {
+            // the hard cross section falls as the cut-off rises: bisection in ln x
+            let (mut lo, mut hi) = ((1e-12f64).ln(), (2.0f64).ln());
+            for _ in 0..60 {
+                let mid = 0.5 * (lo + hi);
+                if eval(self, mid.exp()).0 > target {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            (0.5 * (lo + hi)).exp()
+        };
+        let (hard, hard_tr, parts, soft2) = eval(self, xc);
+        self.inv_transport2_soft[k] = soft2;
+        self.elastic_cut[k] = xc;
+        self.sigma_elastic[k] = hard;
+        // the soft collisions carry the rest of the transport cross section,
+        // so that hard + soft give exactly λ₁
+        self.inv_transport_soft[k] = (self.inv_transport[k] - hard_tr).max(0.0);
+        for (i, v) in parts.into_iter().enumerate() {
+            self.elastic_partial[i][k] = v;
+        }
+    }
+
+    /// 1/λ₁ of the soft elastic collisions (multiple scattering), 1/cm.
+    #[inline]
+    pub fn inv_transport_soft(&self, grid: &Grid, e: f64) -> f64 {
+        lerp(&self.inv_transport_soft, grid.locate(e)).max(0.0)
+    }
+
+    /// 1/λ₂ of the soft elastic collisions, 1/cm.
+    #[inline]
+    pub fn inv_transport2_soft(&self, grid: &Grid, e: f64) -> f64 {
+        lerp(&self.inv_transport2_soft, grid.locate(e)).max(0.0)
+    }
+
+    /// Hard elastic cross section, 1/cm.
+    #[inline]
+    pub fn hard_elastic(&self, grid: &Grid, e: f64) -> f64 {
+        lerp(&self.sigma_elastic, grid.locate(e)).max(0.0)
+    }
+
+    /// x = 1 − cos θ of a hard elastic collision at energy `e`.
+    pub fn sample_elastic(&self, grid: &Grid, e: f64, rng: &mut impl Rng) -> f64 {
+        let at = grid.locate(e);
+        let xc = lerp(&self.elastic_cut, at);
+        let total: f64 = self.elastic_partial.iter().map(|v| lerp(v, at)).sum();
+        let mut u = rng.uniform() * total;
+        let mut pick = self.elastic.len() - 1;
+        for (i, v) in self.elastic_partial.iter().enumerate() {
+            u -= lerp(v, at);
+            if u <= 0.0 {
+                pick = i;
+                break;
+            }
+        }
+        let mean = lerp(&self.elastic_mean[pick], at);
+        self.elastic[pick].sample(e, mean, xc, rng)
     }
 
     #[inline]
@@ -656,6 +992,33 @@ pub fn sample_multiple_scattering(step: f64, lambda1: f64, rng: &mut impl Rng) -
     let eta = screening_for_mean(t);
     let xi = rng.uniform();
     (1.0 - 2.0 * eta * xi / (1.0 - xi + eta)).clamp(-1.0, 1.0)
+}
+
+/// Sample cos θ of the soft elastic deflection over a step, from a distribution
+/// with the first two moments of the Goudsmit–Saunderson solution:
+/// ⟨cos θ⟩ = exp(−s/λ₁) and ⟨P₂(cos θ)⟩ = exp(−s/λ₂) (`k1` = s/λ₁, `k2` = s/λ₂).
+/// The distribution is a mixture of no deflection and 1 − cos θ uniform in
+/// [0, w] (as in PENELOPE's mixed simulation); when the two moments cannot be
+/// met that way, the screened-Rutherford shape with the right mean is used.
+pub fn sample_soft_scattering(k1: f64, k2: f64, rng: &mut impl Rng) -> f64 {
+    let a1 = -(-k1).exp_m1(); // ⟨1 − μ⟩
+    if a1 <= 1e-14 {
+        return 1.0;
+    }
+    let e1 = 1.0 - a1;
+    let mu2 = (1.0 + 2.0 * (-k2).exp()) / 3.0; // ⟨μ²⟩
+    let a2 = 1.0 - 2.0 * e1 + mu2; // ⟨(1 − μ)²⟩
+    let a = 4.0 * a1 * a1 / (3.0 * a2);
+    let w = 1.5 * a2 / a1;
+    if a2 > 0.0 && a <= 1.0 && w <= 2.0 {
+        if rng.uniform() < a {
+            1.0 - w * rng.uniform()
+        } else {
+            1.0
+        }
+    } else {
+        sample_multiple_scattering(k1, 1.0, rng)
+    }
 }
 
 const MS_T_MIN: f64 = 1e-12;
@@ -871,6 +1234,66 @@ mod tests {
             let expect = (-ratio).exp();
             assert!((mean - expect).abs() < 0.005, "s/λ = {ratio}: {mean} vs {expect}");
         }
+    }
+
+    #[test]
+    fn soft_scattering_moments() {
+        // the soft deflection has ⟨μ⟩ = exp(−k1) and ⟨P₂(μ)⟩ = exp(−k2)
+        let mut rng = Philox::stream(5, 0);
+        for (k1, k2) in [(0.01, 0.029), (0.1, 0.28), (0.3, 0.8)] {
+            let n = 400_000;
+            let (mut m1, mut m2) = (0.0, 0.0);
+            for _ in 0..n {
+                let mu = sample_soft_scattering(k1, k2, &mut rng);
+                m1 += mu;
+                m2 += 1.5 * mu * mu - 0.5;
+            }
+            let (m1, m2) = (m1 / n as f64, m2 / n as f64);
+            let (e1, e2): (f64, f64) = ((-k1).exp(), (-k2).exp());
+            assert!((m1 - e1).abs() < 0.003, "k1 {k1}: ⟨μ⟩ {m1} vs {e1}");
+            assert!((m2 - e2).abs() < 0.004, "k2 {k2}: ⟨P2⟩ {m2} vs {e2}");
+        }
+    }
+
+    /// A screened-Rutherford angular table with screening η, in x = 1 − μ.
+    fn sr_table(energy: f64, eta: f64) -> ElasticAngular {
+        let x: Vec<f64> = (0..400).map(|i| 2.0 * (i as f64 / 399.0).powi(4)).collect();
+        let density = x
+            .iter()
+            .map(|&x| 2.0 * eta * (1.0 + eta) / (x + 2.0 * eta).powi(2))
+            .collect();
+        ElasticAngular { energy, x, density }
+    }
+
+    #[test]
+    fn elastic_split_and_sampling_agree() {
+        let s = ElasticSampler::new(&[sr_table(0.1, 1e-2), sr_table(10.0, 1e-4)]);
+        let e = 1.0;
+        let mean = screened_rutherford_mean(1e-3);
+        // without a cut-off every collision is hard and the model keeps the mean
+        let (h0, hm0, m0, s20) = s.split(e, mean, 0.0);
+        assert!((h0 - 1.0).abs() < 1e-9 && s20 < 1e-12);
+        assert!(
+            ((hm0 - mean) / mean).abs() < 0.02 && ((m0 - mean) / mean).abs() < 0.02,
+            "{hm0} {m0} {mean}"
+        );
+        // with a cut-off, the sampled hard collisions have the predicted mean
+        let xc = 0.05;
+        let (h, hm, _, _) = s.split(e, mean, xc);
+        let mut rng = Philox::stream(6, 0);
+        let n = 200_000;
+        let mut sum = 0.0;
+        for _ in 0..n {
+            let x = s.sample(e, mean, xc, &mut rng);
+            assert!(x >= xc && x <= 2.0);
+            sum += x;
+        }
+        let sampled = sum / n as f64;
+        let predicted = hm / h;
+        assert!(
+            ((sampled - predicted) / predicted).abs() < 0.02,
+            "{sampled} vs {predicted}"
+        );
     }
 
     #[test]

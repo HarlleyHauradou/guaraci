@@ -566,6 +566,16 @@ fn report_text(
         t.escaped / n,
         100.0 * t.escaped / t.emitted.max(1e-300)
     );
+    for (k, name) in ["photons", "electrons", "positrons"].iter().enumerate() {
+        if t.escaped_count[k] > 0 {
+            let _ = writeln!(
+                o,
+                "    {name:<10}{:.6e} MeV, {:.6e} particles",
+                t.escaped_energy[k] / n,
+                t.escaped_count[k] as f64 / n
+            );
+        }
+    }
     let _ = writeln!(
         o,
         "  difference  {:.3e} %  (should be ~0)",

@@ -155,21 +155,23 @@ with the versions listed under Results.
 Run on a laptop: 13th Gen Intel Core i5-13450HX (10 cores, 16 logical CPUs),
 16 GB of memory, Linux; Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc
 (DOSRZnrc), FLUKA 4.5.2. 10⁷ histories per run. No code used the GPU.
+The Y-90 rows of Guaraci come from the development version of 0.3.0 (random
+hinge and mixed elastic scattering).
 
 ### Energy deposited
 
 Δ is the deviation from the mean of the other three codes. The statistical
 uncertainty of every value is below 0.2 % (Guaraci: water 0.09 %, glass 0.16 %
-for I-131; 0.02 % and 0.04 % for Y-90).
+for I-131; 0.02 % and 0.06 % for Y-90).
 
 | | Guaraci | GATE 10 | EGSnrc | FLUKA |
 |---|---|---|---|---|
 | **I-131**, water (keV per photon) | 11.227 (−0.16 %) | 11.242 (+0.02 %) | 11.252 (+0.14 %) | 11.240 (0.00 %) |
 | **I-131**, glass | 3.818 (−0.22 %) | 3.835 (+0.38 %) | 3.813 (−0.38 %) | 3.830 (+0.22 %) |
-| **Y-90**, water (keV per electron) | 786.26 (−0.33 %) | 788.98 (+0.13 %) | 787.96 (−0.04 %) | 789.71 (+0.25 %) |
-| **Y-90**, glass | 114.08 (+0.53 %) | 113.22 (−0.48 %) | 114.12 (+0.58 %) | 113.10 (−0.63 %) |
+| **Y-90**, water (keV per electron) | 789.73 (+0.11 %) | 788.98 (−0.02 %) | 787.96 (−0.19 %) | 789.71 (+0.10 %) |
+| **Y-90**, glass | 113.09 (−0.34 %) | 113.22 (−0.19 %) | 114.12 (+0.87 %) | 113.10 (−0.33 %) |
 
-The four codes agree within 0.4 % for photons and 0.7 % for electrons.
+The four codes agree within 0.4 % for photons and 0.9 % for electrons.
 
 - **Photon fluence in the water (I-131):** Guaraci 9.595 × 10⁻² and FLUKA
   9.605 × 10⁻² cm⁻² per photon (+0.11 %); in the 364 keV bin 6.765 and
@@ -188,13 +190,14 @@ and GATE run 16 threads; EGSnrc and FLUKA run 16 independent processes.
 |---|---|---|---|---|
 | I-131, 1 thread | 1.88 × 10⁶ | 2.8 × 10⁵ | 1.78 × 10⁶ | 5.4 × 10⁵ |
 | I-131, 16 | 1.20 × 10⁷ | 3.3 × 10⁵ | 6.1 × 10⁶ | 1.44 × 10⁶ |
-| Y-90, 1 thread | 8.97 × 10⁴ | 2.16 × 10⁴ | 4.27 × 10⁴ | 1.17 × 10⁴ |
-| Y-90, 16 | 7.01 × 10⁵ | 2.45 × 10⁴ | 3.65 × 10⁵ | 8.7 × 10⁴ |
+| Y-90, 1 thread | 4.75 × 10⁴ | 2.16 × 10⁴ | 4.27 × 10⁴ | 1.17 × 10⁴ |
+| Y-90, 16 | 4.08 × 10⁵ | 2.45 × 10⁴ | 3.65 × 10⁵ | 8.7 × 10⁴ |
 
-- **Guaraci is the fastest code, for photons and for electrons,** both per core and on the whole machine. For Y-90 it is 2.1× faster than EGSnrc per core, and 1.9× faster with 16 threads.
+- **Guaraci is the fastest code, for photons and for electrons,** both per core and on the whole machine. For Y-90 it is 1.1× faster than EGSnrc, per core and with 16 threads.
 - **Electrons in 0.2.0:**
   - each condensed-history step solved the multiple-scattering distribution by bisection, and Guaraci was the slowest code per core (9.9 × 10³ histories per second, 1.04 × 10⁵ with 16 threads);
   - version 0.2.1 tabulates this distribution: electron transport is 9× faster, with the same results.
+- **Electrons in 0.3.0:** the hard elastic collisions and the steps limited by the distance to the nearest boundary make Y-90 1.9× slower than in 0.2.1 (8.97 × 10⁴ histories per second per core, 7.01 × 10⁵ with 16 threads), and the energy in the water moves closer to the other codes (from −0.33 % to +0.11 %).
 - **GATE barely gains from threads:** in this geometry the dose grid is the bottleneck. GATE's `DoseActor` adds every deposit under one lock shared by all threads, so the 16 threads wait for each other. This is a property of GATE 10.1.1, not of the input. GATE's run log confirms that 16 threads were started.
 - **EGSnrc and FLUKA with 16 processes:** the gain is below 16× because each process has its own initialisation, and the 16 logical CPUs are only 10 physical cores.
 
