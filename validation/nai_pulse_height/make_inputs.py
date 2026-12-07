@@ -406,6 +406,8 @@ def fluka_input(case, p, histories):
         *regions,
         "END",
         card("GEOEND"),
+        "* iodine is not one of FLUKA's pre-defined elements",
+        card("MATERIAL", 53.0, None, 4.93, sdum="IODINE"),
         card("MATERIAL", None, None, NAI[0], sdum="NAICRYST"),
         card("COMPOUND", -NAI[1][0][2], "SODIUM", -NAI[1][1][2], "IODINE", sdum="NAICRYST"),
         card("ASSIGNMA", "BLCKHOLE", "BLKHOLE"),
