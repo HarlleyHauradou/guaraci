@@ -19,7 +19,8 @@ history*) and separates two kinds of events:
   - knock-on electrons (δ-rays) above `electron_cut`;
   - bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV);
   - elastic collisions with a deflection above a cut-off angle (one per transport
-    mean free path, on average).
+    mean free path, on average);
+  - for positrons, annihilation in flight.
 
 Elastic scattering is mixed in the same way: the large deflections are
 simulated one by one, and the many small ones add up to one deflection per
@@ -33,7 +34,8 @@ cut-off up to the highest energy of the problem, holds:
 - the restricted stopping power L(E) for electrons and for positrons;
 - the unrestricted stopping power S(E) and the CSDA range (for reports and checks);
 - the range R(E) = ∫ dE / L(E), from the cut-off;
-- the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E);
+- the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E), and
+  of annihilation in flight, Σ_an(E);
 - the inverse transport mean free path, 1/λ₁(E);
 - the variance of the soft collision loss per unit path, Ω²(E) (straggling).
 
@@ -243,13 +245,36 @@ For a 500 keV electron beam on lead, it adds about 25 % to the lead K X-rays,
 which otherwise come only from the photoelectric absorption of bremsstrahlung
 photons.
 
+## Annihilation in flight
+
+A positron of kinetic energy T can annihilate with an atomic electron (taken
+as free and at rest) before it stops. Guaraci uses the Heitler cross section
+for two-photon annihilation, per electron:
+
+  σ = π r_e² / (γ + 1) · [ (γ² + 4γ + 1)/(γ² − 1) · ln(γ + √(γ² − 1)) − (γ + 3)/√(γ² − 1) ]
+
+with γ = T/mₑc² + 1, and Σ_an = N_A ρ (Z/A) σ.
+
+- **In the step:** annihilation is one more hard event, sampled with the
+  δ-rays, bremsstrahlung and elastic collisions under the same bound Σ_max.
+- **Photons:** the fraction ζ of the total energy T + 2mₑc² taken by one
+  photon follows the Heitler differential, ∝ S(ζ) + S(1 − ζ) with
+  S(ζ) = −(γ + 1)² + (γ² + 4γ + 1)/ζ − 1/ζ², between
+  ζ_min,max = (1 ∓ √((γ − 1)/(γ + 1)))/2. The sampling is that of Geant4
+  (`G4eeToTwoGammaModel`): the angle of the first photon follows from ζ, and
+  the second one takes the rest of the energy and momentum, so both are
+  conserved exactly.
+- **Size:** for 1 MeV positrons in water about 3.4 % annihilate in flight,
+  and the fraction grows with the energy. The 511 keV
+  peak of a PET source loses those photons to a continuum that extends up to
+  T + mₑc².
+
 ## Cut-off and positrons
 
 - Below `electron_cut` (default 10 keV, minimum 1 keV), the particle deposits
   its energy on the spot.
 - A positron below the cut-off, or at the end of its range, annihilates at
   rest: two photons of 511 keV leave in opposite, isotropic directions.
-  Annihilation in flight is not simulated.
 
 ## Electrons created by photons
 
@@ -291,4 +316,6 @@ Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %).
 - δ-rays are produced on free electrons (atomic binding is neglected).
   Inner-shell vacancies of electron collisions are simulated only with
   `electron_impact_ionisation = on`, separately from the δ-rays.
-- Annihilation in flight is not simulated.
+- Annihilation in flight and at rest gives two photons only (the three-photon
+  annihilation, about 0.3 %, is neglected), with the atomic electron at rest
+  (the small angular spread from its motion, about 0.5°, is neglected).

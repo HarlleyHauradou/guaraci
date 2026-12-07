@@ -85,7 +85,7 @@ The photon keeps its energy.
 ## Pair production
 
 - **`photon_electron`:** the electron and the positron share E − 2mₑc² and are
-  transported. The positron annihilates when it stops (chapter 7).
+  transported. The positron annihilates in flight or when it stops (chapter 7).
 - **`photon_local`:** the kinetic energy of the pair, E − 2mₑc², is deposited
   on the spot, and two photons of mₑc² leave in opposite, isotropic directions.
 

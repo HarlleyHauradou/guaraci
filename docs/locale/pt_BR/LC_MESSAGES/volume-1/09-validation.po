@@ -372,6 +372,18 @@ msgstr "**Sorteio:** a perda mole sorteada tem a média (1 %) e a variância (2�
 msgid "**Independence of the cut-off** (test `straggling_restores_the_fall_off`): for a 1 MeV beam on water, the fall-off of the depth-dose computed with `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with straggling and by 10.6 % without it."
 msgstr "**Independência do corte** (teste `straggling_restores_the_fall_off`): para um feixe de 1 MeV em água, a queda da dose em profundidade calculada com `electron_cut = 100 keV` difere da curva de 10 keV em 3,5 % (rms) com straggling e em 10,6 % sem ele."
 
+msgid "Positron annihilation in flight"
+msgstr "Aniquilação de pósitrons em voo"
+
+msgid "**Cross section** (test `annihilation_in_flight`): the closed-form Heitler cross section equals the integral of its differential within 0.1 % from 10 keV to 5 MeV, and σβ tends to π r_e² at low energy (Dirac limit)."
+msgstr "**Seção de choque** (teste `annihilation_in_flight`): a seção de choque de Heitler em forma fechada é igual à integral da sua diferencial dentro de 0,1 % de 10 keV a 5 MeV, e σβ tende a π r_e² em baixa energia (limite de Dirac)."
+
+msgid "**Photons:** energy and momentum are conserved for each annihilation, and the energies of both photons follow S(ζ) + S(1 − ζ) (χ² test)."
+msgstr "**Fótons:** energia e momento se conservam em cada aniquilação, e as energias dos dois fótons seguem S(ζ) + S(1 − ζ) (teste de χ²)."
+
+msgid "**Fraction in flight** (test `positron_annihilation_in_flight`): 1 MeV positrons in water, with the 511 keV photons counted far away. 3.35 % of the positrons annihilate in flight, against 3.55 % from the CSDA estimate 1 − exp(−∫ Σ_an/S dE). The simulation is a little lower, as expected: the δ-rays shorten the path of the positron."
+msgstr "**Fração em voo** (teste `positron_annihilation_in_flight`): pósitrons de 1 MeV em água, com os fótons de 511 keV contados longe. 3,35 % dos pósitrons aniquilam em voo, contra 3,55 % da estimativa CSDA 1 − exp(−∫ Σ_an/S dE). A simulação fica um pouco abaixo, como esperado: os raios δ encurtam o caminho do pósitron."
+
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Amostragem Compton × Klein-Nishina"
 

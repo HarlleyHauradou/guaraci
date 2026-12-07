@@ -96,8 +96,8 @@ msgstr "O fóton mantém a sua energia."
 msgid "Pair production"
 msgstr "Produção de pares"
 
-msgid "**`photon_electron`:** the electron and the positron share E − 2mₑc² and are transported. The positron annihilates when it stops (chapter 7)."
-msgstr "**`photon_electron`:** o elétron e o pósitron dividem E − 2mₑc² e são transportados. O pósitron aniquila quando para (capítulo 7)."
+msgid "**`photon_electron`:** the electron and the positron share E − 2mₑc² and are transported. The positron annihilates in flight or when it stops (chapter 7)."
+msgstr "**`photon_electron`:** o elétron e o pósitron dividem E − 2mₑc² e são transportados. O pósitron aniquila em voo ou quando para (capítulo 7)."
 
 msgid "**`photon_local`:** the kinetic energy of the pair, E − 2mₑc², is deposited on the spot, and two photons of mₑc² leave in opposite, isotropic directions."
 msgstr "**`photon_local`:** a energia cinética do par, E − 2mₑc², é depositada no local, e dois fótons de mₑc² saem em direções opostas e isotrópicas."

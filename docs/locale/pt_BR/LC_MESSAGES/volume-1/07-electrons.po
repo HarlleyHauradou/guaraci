@@ -27,8 +27,11 @@ msgstr "elétrons de colisão (raios δ) acima de `electron_cut`;"
 msgid "bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV);"
 msgstr "fótons de bremsstrahlung acima do limiar de fótons k_c = max(`photon_cut`, 1 keV);"
 
-msgid "elastic collisions with a deflection above a cut-off angle (one per transport mean free path, on average)."
-msgstr "colisões elásticas com deflexão acima de um ângulo de corte (uma por livre caminho médio de transporte, em média)."
+msgid "elastic collisions with a deflection above a cut-off angle (one per transport mean free path, on average);"
+msgstr "colisões elásticas com deflexão acima de um ângulo de corte (uma por livre caminho médio de transporte, em média);"
+
+msgid "for positrons, annihilation in flight."
+msgstr "para pósitrons, a aniquilação em voo."
 
 msgid "Elastic scattering is mixed in the same way: the large deflections are simulated one by one, and the many small ones add up to one deflection per step."
 msgstr "O espalhamento elástico é misto da mesma forma: as deflexões grandes são simuladas uma a uma, e as muitas pequenas se somam numa deflexão por passo."
@@ -48,8 +51,8 @@ msgstr "o poder de freamento sem restrição S(E) e o alcance CSDA (para relató
 msgid "the range R(E) = ∫ dE / L(E), from the cut-off;"
 msgstr "o alcance R(E) = ∫ dE / L(E), a partir do corte;"
 
-msgid "the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E);"
-msgstr "as seções de choque macroscópicas dos eventos duros, Σ_δ(E) e Σ_b(E);"
+msgid "the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E), and of annihilation in flight, Σ_an(E);"
+msgstr "as seções de choque macroscópicas dos eventos duros, Σ_δ(E) e Σ_b(E), e da aniquilação em voo, Σ_an(E);"
 
 msgid "the inverse transport mean free path, 1/λ₁(E);"
 msgstr "o inverso do livre caminho médio de transporte, 1/λ₁(E);"
@@ -270,14 +273,35 @@ msgstr "Os raios δ continuam sendo produzidos em elétrons livres, e a perda co
 msgid "For a 500 keV electron beam on lead, it adds about 25 % to the lead K X-rays, which otherwise come only from the photoelectric absorption of bremsstrahlung photons."
 msgstr "Num feixe de elétrons de 500 keV sobre chumbo, ela acrescenta cerca de 25 % aos raios X K do chumbo, que de outro modo vêm só da absorção fotoelétrica dos fótons de bremsstrahlung."
 
+msgid "Annihilation in flight"
+msgstr "Aniquilação em voo"
+
+msgid "A positron of kinetic energy T can annihilate with an atomic electron (taken as free and at rest) before it stops. Guaraci uses the Heitler cross section for two-photon annihilation, per electron:"
+msgstr "Um pósitron de energia cinética T pode aniquilar com um elétron atômico (tomado como livre e em repouso) antes de parar. O Guaraci usa a seção de choque de Heitler para a aniquilação em dois fótons, por elétron:"
+
+msgid "σ = π r_e² / (γ + 1) · [ (γ² + 4γ + 1)/(γ² − 1) · ln(γ + √(γ² − 1)) − (γ + 3)/√(γ² − 1) ]"
+msgstr ""
+
+msgid "with γ = T/mₑc² + 1, and Σ_an = N_A ρ (Z/A) σ."
+msgstr "com γ = T/mₑc² + 1, e Σ_an = N_A ρ (Z/A) σ."
+
+msgid "**In the step:** annihilation is one more hard event, sampled with the δ-rays, bremsstrahlung and elastic collisions under the same bound Σ_max."
+msgstr "**No passo:** a aniquilação é mais um evento duro, sorteado junto com os raios δ, o bremsstrahlung e as colisões elásticas sob o mesmo limitante Σ_max."
+
+msgid "**Photons:** the fraction ζ of the total energy T + 2mₑc² taken by one photon follows the Heitler differential, ∝ S(ζ) + S(1 − ζ) with S(ζ) = −(γ + 1)² + (γ² + 4γ + 1)/ζ − 1/ζ², between ζ_min,max = (1 ∓ √((γ − 1)/(γ + 1)))/2. The sampling is that of Geant4 (`G4eeToTwoGammaModel`): the angle of the first photon follows from ζ, and the second one takes the rest of the energy and momentum, so both are conserved exactly."
+msgstr "**Fótons:** a fração ζ da energia total T + 2mₑc² levada por um fóton segue a diferencial de Heitler, ∝ S(ζ) + S(1 − ζ) com S(ζ) = −(γ + 1)² + (γ² + 4γ + 1)/ζ − 1/ζ², entre ζ_min,max = (1 ∓ √((γ − 1)/(γ + 1)))/2. O sorteio é o do Geant4 (`G4eeToTwoGammaModel`): o ângulo do primeiro fóton decorre de ζ, e o segundo leva o restante da energia e do momento, de modo que ambos se conservam exatamente."
+
+msgid "**Size:** for 1 MeV positrons in water about 3.4 % annihilate in flight, and the fraction grows with the energy. The 511 keV peak of a PET source loses those photons to a continuum that extends up to T + mₑc²."
+msgstr "**Magnitude:** para pósitrons de 1 MeV em água, cerca de 3,4 % aniquilam em voo, e a fração cresce com a energia. O pico de 511 keV de uma fonte de PET perde esses fótons para um contínuo que vai até T + mₑc²."
+
 msgid "Cut-off and positrons"
 msgstr "Corte e pósitrons"
 
 msgid "Below `electron_cut` (default 10 keV, minimum 1 keV), the particle deposits its energy on the spot."
 msgstr "Abaixo de `electron_cut` (padrão 10 keV, mínimo 1 keV), a partícula deposita sua energia no local."
 
-msgid "A positron below the cut-off, or at the end of its range, annihilates at rest: two photons of 511 keV leave in opposite, isotropic directions. Annihilation in flight is not simulated."
-msgstr "Um pósitron abaixo do corte, ou no fim do alcance, aniquila em repouso: dois fótons de 511 keV saem em direções opostas e isotrópicas. A aniquilação em voo não é simulada."
+msgid "A positron below the cut-off, or at the end of its range, annihilates at rest: two photons of 511 keV leave in opposite, isotropic directions."
+msgstr "Um pósitron abaixo do corte, ou no fim do seu alcance, aniquila em repouso: dois fótons de 511 keV saem em direções opostas e isotrópicas."
 
 msgid "Electrons created by photons"
 msgstr "Elétrons criados por fótons"
@@ -348,6 +372,6 @@ msgstr "As perdas moles por bremsstrahlung mantêm o valor médio (sem stragglin
 msgid "δ-rays are produced on free electrons (atomic binding is neglected). Inner-shell vacancies of electron collisions are simulated only with `electron_impact_ionisation = on`, separately from the δ-rays."
 msgstr "Os raios δ são produzidos em elétrons livres (a ligação atômica é desprezada). As vacâncias em camadas internas das colisões de elétrons só são simuladas com `electron_impact_ionisation = on`, à parte dos raios δ."
 
-msgid "Annihilation in flight is not simulated."
-msgstr "A aniquilação em voo não é simulada."
+msgid "Annihilation in flight and at rest gives two photons only (the three-photon annihilation, about 0.3 %, is neglected), with the atomic electron at rest (the small angular spread from its motion, about 0.5°, is neglected)."
+msgstr "As aniquilações em voo e em repouso dão apenas dois fótons (a aniquilação em três fótons, cerca de 0,3 %, é desprezada), com o elétron atômico em repouso (o pequeno espalhamento angular devido ao seu movimento, cerca de 0,5°, é desprezado)."
 
