@@ -93,6 +93,27 @@ itself 18 % above ELSEPA. With the earlier log-log interpolation of
   `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with
   straggling and by 10.6 % without it.
 
+## Pair production
+
+- **Energy sharing** (test `pair_sharing_follows_bethe_heitler`): χ² test of
+  the sampled ε against the Bethe–Heitler cross section written in its usual
+  form, at 5 MeV (Pb), 20 MeV (O), 100 MeV (Pb) and 1 GeV (Al).
+- **Angles** (test `pair_angles_and_energy`): energy conservation, opposite
+  azimuths and ⟨θ E±/mₑc²⟩ = 1.6 within 5 %.
+
+## Positron annihilation in flight
+
+- **Cross section** (test `annihilation_in_flight`): the closed-form Heitler
+  cross section equals the integral of its differential within 0.1 % from
+  10 keV to 5 MeV, and σβ tends to π r_e² at low energy (Dirac limit).
+- **Photons:** energy and momentum are conserved for each annihilation, and
+  the energies of both photons follow S(ζ) + S(1 − ζ) (χ² test).
+- **Fraction in flight** (test `positron_annihilation_in_flight`): 1 MeV
+  positrons in water, with the 511 keV photons counted far away. 3.35 % of
+  the positrons annihilate in flight, against 3.55 % from the CSDA estimate
+  1 − exp(−∫ Σ_an/S dE). The simulation is a little lower, as expected: the
+  δ-rays shorten the path of the positron.
+
 ## Compton sampling vs Klein-Nishina
 
 For S(x) = Z (free electrons), the distribution of cos θ in 20 bins is compared

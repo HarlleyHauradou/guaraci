@@ -96,8 +96,26 @@ msgstr "El fotón conserva su energía."
 msgid "Pair production"
 msgstr "Producción de pares"
 
-msgid "**`photon_electron`:** the electron and the positron share E − 2mₑc² and are transported. The positron annihilates when it stops (chapter 7)."
-msgstr "**`photon_electron`:** el electrón y el positrón se reparten E − 2mₑc² y se transportan. El positrón se aniquila cuando se detiene (capítulo 7)."
+msgid "The total cross section (nuclear and electron field) comes from the library; the atom is chosen by its share of it."
+msgstr "La sección eficaz total (campo nuclear y electrónico) viene de la biblioteca; el átomo se elige por su parte de ella."
+
+msgid "**Energy sharing:** the fraction ε of the photon energy carried by one lepton (total energy) follows the Bethe–Heitler cross section with the screening functions of Butcher and Messel,"
+msgstr "**Reparto de la energía:** la fracción ε de la energía del fotón que lleva un leptón (energía total) sigue la sección eficaz de Bethe–Heitler con las funciones de apantallamiento de Butcher y Messel,"
+
+msgid "dσ/dε ∝ [ε² + (1 − ε)²] (Φ₁(δ) − F) + ⅔ ε(1 − ε) (Φ₂(δ) − F), δ = 136 mₑc² / (Z^(1/3) E ε(1 − ε)),"
+msgstr ""
+
+msgid "with F = (4/3) ln Z, plus 4 f_c(Z) (Coulomb correction of Davies, Bethe and Maximon) above 50 MeV. The sampling is that of Geant4 (`G4BetheHeitlerModel`); below 2 MeV the sharing is uniform. Either lepton takes ε with equal probability."
+msgstr "con F = (4/3) ln Z, más 4 f_c(Z) (corrección coulombiana de Davies, Bethe y Maximon) por encima de 50 MeV. El muestreo es el de Geant4 (`G4BetheHeitlerModel`); por debajo de 2 MeV el reparto es uniforme. Cualquiera de los dos leptones toma ε con igual probabilidad."
+
+msgid "**Angles:** each lepton leaves at a polar angle from the modified Tsai distribution of Geant4 (θ ≈ u mₑc²/E±, ⟨u⟩ = 1.6), in opposite azimuths."
+msgstr "**Ángulos:** cada leptón sale con un ángulo polar de la distribución de Tsai modificada de Geant4 (θ ≈ u mₑc²/E±, ⟨u⟩ = 1,6), en azimuts opuestos."
+
+msgid "**Triplet production** (in the field of an atomic electron) is treated as pair production in the field of the nucleus: no recoil electron."
+msgstr "**La producción de tripletes** (en el campo de un electrón atómico) se trata como producción de pares en el campo del núcleo: sin electrón de retroceso."
+
+msgid "**`photon_electron`:** the electron and the positron are transported. The positron annihilates in flight or when it stops (chapter 7)."
+msgstr "**`photon_electron`:** el electrón y el positrón se transportan. El positrón se aniquila en vuelo o cuando se detiene (capítulo 7)."
 
 msgid "**`photon_local`:** the kinetic energy of the pair, E − 2mₑc², is deposited on the spot, and two photons of mₑc² leave in opposite, isotropic directions."
 msgstr "**`photon_local`:** la energía cinética del par, E − 2mₑc², se deposita en el lugar, y dos fotones de mₑc² salen en direcciones opuestas e isótropas."

@@ -27,8 +27,11 @@ msgstr "electrones de colisión (rayos δ) por encima de `electron_cut`;"
 msgid "bremsstrahlung photons above the photon threshold k_c = max(`photon_cut`, 1 keV);"
 msgstr "fotones de bremsstrahlung por encima del umbral de fotones k_c = max(`photon_cut`, 1 keV);"
 
-msgid "elastic collisions with a deflection above a cut-off angle (one per transport mean free path, on average)."
-msgstr "colisiones elásticas con una deflexión por encima de un ángulo de corte (una por recorrido libre medio de transporte, en promedio)."
+msgid "elastic collisions with a deflection above a cut-off angle (one per transport mean free path, on average);"
+msgstr "colisiones elásticas con una deflexión por encima de un ángulo de corte (una por recorrido libre medio de transporte, en promedio);"
+
+msgid "for positrons, annihilation in flight."
+msgstr "para positrones, la aniquilación en vuelo."
 
 msgid "Elastic scattering is mixed in the same way: the large deflections are simulated one by one, and the many small ones add up to one deflection per step."
 msgstr "La dispersión elástica es mixta de la misma forma: las deflexiones grandes se simulan una a una, y las muchas pequeñas se suman en una deflexión por paso."
@@ -48,8 +51,8 @@ msgstr "el poder de frenado sin restricción S(E) y el alcance CSDA (para inform
 msgid "the range R(E) = ∫ dE / L(E), from the cut-off;"
 msgstr "el alcance R(E) = ∫ dE / L(E), desde el corte;"
 
-msgid "the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E);"
-msgstr "las secciones eficaces macroscópicas de los eventos duros, Σ_δ(E) y Σ_b(E);"
+msgid "the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E), and of annihilation in flight, Σ_an(E);"
+msgstr "las secciones eficaces macroscópicas de los eventos duros, Σ_δ(E) y Σ_b(E), y de la aniquilación en vuelo, Σ_an(E);"
 
 msgid "the inverse transport mean free path, 1/λ₁(E);"
 msgstr "el inverso del recorrido libre medio de transporte, 1/λ₁(E);"
@@ -270,14 +273,35 @@ msgstr "Los rayos δ se siguen produciendo en electrones libres, y la pérdida c
 msgid "For a 500 keV electron beam on lead, it adds about 25 % to the lead K X-rays, which otherwise come only from the photoelectric absorption of bremsstrahlung photons."
 msgstr "En un haz de electrones de 500 keV sobre plomo, añade alrededor de un 25 % a los rayos X K del plomo, que de otro modo vienen solo de la absorción fotoeléctrica de los fotones de bremsstrahlung."
 
+msgid "Annihilation in flight"
+msgstr "Aniquilación en vuelo"
+
+msgid "A positron of kinetic energy T can annihilate with an atomic electron (taken as free and at rest) before it stops. Guaraci uses the Heitler cross section for two-photon annihilation, per electron:"
+msgstr "Un positrón de energía cinética T puede aniquilarse con un electrón atómico (tomado como libre y en reposo) antes de detenerse. Guaraci usa la sección eficaz de Heitler para la aniquilación en dos fotones, por electrón:"
+
+msgid "σ = π r_e² / (γ + 1) · [ (γ² + 4γ + 1)/(γ² − 1) · ln(γ + √(γ² − 1)) − (γ + 3)/√(γ² − 1) ]"
+msgstr ""
+
+msgid "with γ = T/mₑc² + 1, and Σ_an = N_A ρ (Z/A) σ."
+msgstr "con γ = T/mₑc² + 1, y Σ_an = N_A ρ (Z/A) σ."
+
+msgid "**In the step:** annihilation is one more hard event, sampled with the δ-rays, bremsstrahlung and elastic collisions under the same bound Σ_max."
+msgstr "**En el paso:** la aniquilación es un evento duro más, muestreado junto con los rayos δ, el bremsstrahlung y las colisiones elásticas bajo la misma cota Σ_max."
+
+msgid "**Photons:** the fraction ζ of the total energy T + 2mₑc² taken by one photon follows the Heitler differential, ∝ S(ζ) + S(1 − ζ) with S(ζ) = −(γ + 1)² + (γ² + 4γ + 1)/ζ − 1/ζ², between ζ_min,max = (1 ∓ √((γ − 1)/(γ + 1)))/2. The sampling is that of Geant4 (`G4eeToTwoGammaModel`): the angle of the first photon follows from ζ, and the second one takes the rest of the energy and momentum, so both are conserved exactly."
+msgstr "**Fotones:** la fracción ζ de la energía total T + 2mₑc² que lleva un fotón sigue la diferencial de Heitler, ∝ S(ζ) + S(1 − ζ) con S(ζ) = −(γ + 1)² + (γ² + 4γ + 1)/ζ − 1/ζ², entre ζ_min,max = (1 ∓ √((γ − 1)/(γ + 1)))/2. El muestreo es el de Geant4 (`G4eeToTwoGammaModel`): el ángulo del primer fotón se deduce de ζ, y el segundo se lleva el resto de la energía y del momento, de modo que ambos se conservan exactamente."
+
+msgid "**Size:** for 1 MeV positrons in water about 3.4 % annihilate in flight, and the fraction grows with the energy. The 511 keV peak of a PET source loses those photons to a continuum that extends up to T + mₑc²."
+msgstr "**Magnitud:** para positrones de 1 MeV en agua, cerca del 3,4 % se aniquila en vuelo, y la fracción crece con la energía. El pico de 511 keV de una fuente de PET pierde esos fotones en favor de un continuo que llega hasta T + mₑc²."
+
 msgid "Cut-off and positrons"
 msgstr "Corte y positrones"
 
 msgid "Below `electron_cut` (default 10 keV, minimum 1 keV), the particle deposits its energy on the spot."
 msgstr "Por debajo de `electron_cut` (10 keV por defecto, mínimo 1 keV), la partícula deposita su energía en el lugar."
 
-msgid "A positron below the cut-off, or at the end of its range, annihilates at rest: two photons of 511 keV leave in opposite, isotropic directions. Annihilation in flight is not simulated."
-msgstr "Un positrón por debajo del corte, o al final de su alcance, se aniquila en reposo: dos fotones de 511 keV salen en direcciones opuestas e isótropas. La aniquilación en vuelo no se simula."
+msgid "A positron below the cut-off, or at the end of its range, annihilates at rest: two photons of 511 keV leave in opposite, isotropic directions."
+msgstr "Un positrón por debajo del corte, o al final de su alcance, se aniquila en reposo: dos fotones de 511 keV salen en direcciones opuestas e isótropas."
 
 msgid "Electrons created by photons"
 msgstr "Electrones creados por fotones"
@@ -303,8 +327,8 @@ msgstr "E − E′ (menos la energía de enlace de la subcapa, con fluorescencia
 msgid "pair production"
 msgstr "producción de pares"
 
-msgid "E − 2mₑc² shared uniformly between the electron and the positron, both close to the photon direction (θ ≈ mₑc²/E)"
-msgstr "E − 2mₑc² repartida uniformemente entre el electrón y el positrón, ambos cerca de la dirección del fotón (θ ≈ mₑc²/E)"
+msgid "E − 2mₑc² shared by the Bethe–Heitler cross section, angles from the modified Tsai distribution (chapter 6)"
+msgstr "E − 2mₑc² repartida por la sección eficaz de Bethe–Heitler, ángulos de la distribución de Tsai modificada (capítulo 6)"
 
 msgid "Electrons from radioactive decay"
 msgstr "Electrones del decaimiento radiactivo"
@@ -348,6 +372,6 @@ msgstr "Las pérdidas blandas por bremsstrahlung mantienen su valor medio (sin s
 msgid "δ-rays are produced on free electrons (atomic binding is neglected). Inner-shell vacancies of electron collisions are simulated only with `electron_impact_ionisation = on`, separately from the δ-rays."
 msgstr "Los rayos δ se producen en electrones libres (se desprecia el enlace atómico). Las vacantes en capas internas de las colisiones de electrones solo se simulan con `electron_impact_ionisation = on`, aparte de los rayos δ."
 
-msgid "Annihilation in flight is not simulated."
-msgstr "La aniquilación en vuelo no se simula."
+msgid "Annihilation in flight and at rest gives two photons only (the three-photon annihilation, about 0.3 %, is neglected), with the atomic electron at rest (the small angular spread from its motion, about 0.5°, is neglected)."
+msgstr "Las aniquilaciones en vuelo y en reposo dan solo dos fotones (la aniquilación en tres fotones, cerca del 0,3 %, se desprecia), con el electrón atómico en reposo (la pequeña dispersión angular debida a su movimiento, cerca de 0,5°, se desprecia)."
 

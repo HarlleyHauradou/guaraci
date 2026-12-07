@@ -72,7 +72,7 @@ With the list `photon_local`, `beta = transport` falls back to `local`.
 |---|---|---|---|
 | gamma and X-rays | I-131 364 keV, Tc-99m 140 keV | transported | transported |
 | β⁻, Auger and conversion electrons | I-131, Lu-177, Y-90 | transported | energy deposited at the decay point |
-| β⁺ | F-18, Ga-68 | positrons transported; they annihilate where they stop | positron energy deposited at the decay point; 511 keV pairs from the decay point |
+| β⁺ | F-18, Ga-68 | positrons transported; they annihilate in flight or where they stop | positron energy deposited at the decay point; 511 keV pairs from the decay point |
 
 Local deposition is a good approximation when the voxel is much larger than
 the electron range: about 0.3 mm for C-14, 2–3 mm for I-131 and up to 11 mm

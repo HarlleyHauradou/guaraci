@@ -144,8 +144,8 @@ msgstr ""
 msgid "F-18, Ga-68"
 msgstr ""
 
-msgid "positrons transported; they annihilate where they stop"
-msgstr "pósitrons transportados; aniquilam onde param"
+msgid "positrons transported; they annihilate in flight or where they stop"
+msgstr "pósitrons transportados; aniquilam em voo ou onde param"
 
 msgid "positron energy deposited at the decay point; 511 keV pairs from the decay point"
 msgstr "energia do pósitron depositada no ponto de decaimento; pares de 511 keV a partir do ponto de decaimento"

@@ -137,6 +137,7 @@ pub struct Material {
     pub comp_incoh: Vec<Vec<f64>>,
     pub comp_coh: Vec<Vec<f64>>,
     pub comp_photo: Vec<Vec<f64>>,
+    pub comp_pair: Vec<Vec<f64>>,
 }
 
 impl Material {
@@ -161,6 +162,7 @@ impl Material {
             comp_incoh: vec![vec![0.0; n]; components.len()],
             comp_coh: vec![vec![0.0; n]; components.len()],
             comp_photo: vec![vec![0.0; n]; components.len()],
+            comp_pair: vec![vec![0.0; n]; components.len()],
             components,
         };
         for (k, c) in m.components.iter().enumerate() {
@@ -183,7 +185,9 @@ impl Material {
                     m.comp_coh[k][i] = s;
                 }
                 if p.pair && e > 2.0 * ELECTRON_MASS {
-                    m.mu_pair[i] += nb * el.pair.eval(e);
+                    let s = nb * el.pair.eval(e);
+                    m.mu_pair[i] += s;
+                    m.comp_pair[k][i] = s;
                 }
             }
         }
@@ -242,9 +246,11 @@ pub enum Interaction {
     Rayleigh {
         dir: Vec3,
     },
-    /// Photon absorbed; `deposit` = kinetic energy of the pair; two 511 keV photons follow.
+    /// Photon absorbed in the field of an atom of `element`; the electron and
+    /// the positron leave with (kinetic energy, direction).
     Pair {
-        deposit: f64,
+        electron: (f64, Vec3),
+        positron: (f64, Vec3),
     },
 }
 
@@ -285,10 +291,106 @@ pub fn interact(
             dir: dir.rotate(cos, phi),
         }
     } else {
-        Interaction::Pair {
-            deposit: e - 2.0 * ELECTRON_MASS,
+        let k = m.pick_component(&m.comp_pair, at, pair, rng);
+        let (electron, positron) = sample_pair(e, elements[m.components[k].element].z, dir, rng);
+        Interaction::Pair { electron, positron }
+    }
+}
+
+/// Screening functions of the Bethe–Heitler cross section (Butcher and Messel),
+/// as 4 Φ₁ and 4 Φ₂ minus the constant part, for screening variable `d`.
+fn screen1(d: f64) -> f64 {
+    if d > 1.0 {
+        42.24 - 8.368 * (d + 0.952).ln()
+    } else {
+        42.392 - d * (7.796 - 1.961 * d)
+    }
+}
+
+fn screen2(d: f64) -> f64 {
+    if d > 1.0 {
+        42.24 - 8.368 * (d + 0.952).ln()
+    } else {
+        41.405 - d * (5.828 - 0.8945 * d)
+    }
+}
+
+/// Coulomb correction f_c(Z) of Davies, Bethe and Maximon.
+pub fn coulomb_correction(z: u32) -> f64 {
+    let a2 = (z as f64 / 137.035_999).powi(2);
+    a2 * (1.0 / (1.0 + a2) + 0.20206 - 0.0369 * a2 + 0.0083 * a2 * a2 - 0.002 * a2 * a2 * a2)
+}
+
+/// Fraction ε of the photon energy taken by one lepton (total energy), from
+/// the Bethe–Heitler cross section with screening, and the Coulomb correction
+/// above 50 MeV (the method of Geant4's G4BetheHeitlerModel). Below 2 MeV
+/// the sharing is uniform.
+pub fn sample_pair_sharing(e: f64, z: u32, rng: &mut impl Rng) -> f64 {
+    let eps0 = ELECTRON_MASS / e;
+    if e < 2.0 {
+        return eps0 + (0.5 - eps0) * rng.uniform();
+    }
+    let zf = z as f64;
+    let z3 = zf.cbrt();
+    let mut fz = 8.0 * zf.ln() / 3.0;
+    if e > 50.0 {
+        fz += 8.0 * coulomb_correction(z);
+    }
+    let screenfac = 136.0 * eps0 / z3;
+    let screenmax = ((42.24 - fz) / 8.368).exp() - 0.952;
+    let screenmin = (4.0 * screenfac).min(screenmax);
+    let eps1 = 0.5 - 0.5 * (1.0 - screenmin / screenmax).sqrt();
+    let epsmin = eps0.max(eps1);
+    let range = 0.5 - epsmin;
+    let f10 = screen1(screenmin) - fz;
+    let f20 = screen2(screenmin) - fz;
+    let n1 = (f10 * range * range).max(0.0);
+    let n2 = (1.5 * f20).max(0.0);
+    loop {
+        let (eps, g) = if n1 / (n1 + n2) > rng.uniform() {
+            let eps = 0.5 - range * rng.uniform().cbrt();
+            (eps, (screen1(screenfac / (eps * (1.0 - eps))) - fz) / f10)
+        } else {
+            let eps = epsmin + range * rng.uniform();
+            (eps, (screen2(screenfac / (eps * (1.0 - eps))) - fz) / f20)
+        };
+        if g >= rng.uniform() {
+            return eps;
         }
     }
+}
+
+/// Polar angle of a pair lepton of kinetic energy `t` relative to the photon:
+/// the modified Tsai distribution of Geant4 (G4ModifiedTsai).
+pub fn sample_pair_cos(t: f64, rng: &mut impl Rng) -> f64 {
+    let umax = 2.0 * (1.0 + t / ELECTRON_MASS);
+    loop {
+        let uu = -(rng.uniform() * rng.uniform()).ln();
+        let u = if rng.uniform() < 0.25 { uu * 1.6 } else { uu * 1.6 / 3.0 };
+        if u <= umax {
+            return 1.0 - 2.0 * u * u / (umax * umax);
+        }
+    }
+}
+
+/// Pair production by a photon of energy `e` in the field of an atom of
+/// atomic number `z`: ((T₋, dir₋), (T₊, dir₊)). The leptons leave in
+/// opposite azimuths. Triplet production is treated as pair production in the
+/// field of the nucleus (no recoil electron).
+#[allow(clippy::type_complexity)]
+pub fn sample_pair(e: f64, z: u32, dir: Vec3, rng: &mut impl Rng) -> ((f64, Vec3), (f64, Vec3)) {
+    let eps = sample_pair_sharing(e, z, rng);
+    let (a, b) = if rng.uniform() > 0.5 {
+        (1.0 - eps, eps)
+    } else {
+        (eps, 1.0 - eps)
+    };
+    let te = (a * e - ELECTRON_MASS).max(0.0);
+    let tp = (b * e - ELECTRON_MASS).max(0.0);
+    let phi = 2.0 * std::f64::consts::PI * rng.uniform();
+    let de = dir.rotate(sample_pair_cos(te, rng), phi);
+    let dp = dir.rotate(sample_pair_cos(tp, rng), phi + std::f64::consts::PI);
+    ((te, de), (tp, dp))
 }
 
 /// Compton scattering: Klein-Nishina (method of Geant4's G4KleinNishinaCompton),
@@ -411,6 +513,93 @@ mod tests {
                 .sum();
             // 19 degrees of freedom; 99.9% quantile ≈ 43.8
             assert!(chi2 < 43.8, "E = {e}: chi2 = {chi2}");
+        }
+    }
+
+    /// Bethe–Heitler energy sharing with the Butcher–Messel screening
+    /// functions, written in the textbook form (not the sampler's split).
+    fn bethe_heitler(e: f64, z: u32, eps: f64) -> f64 {
+        let zf = z as f64;
+        let delta = 136.0 * ELECTRON_MASS / (zf.cbrt() * e * eps * (1.0 - eps));
+        let (phi1, phi2) = if delta <= 1.0 {
+            (
+                20.867 - 3.242 * delta + 0.625 * delta * delta,
+                20.209 - 1.930 * delta - 0.086 * delta * delta,
+            )
+        } else {
+            let p = 21.12 - 4.184 * (delta + 0.952).ln();
+            (p, p)
+        };
+        let fc = if e > 50.0 { coulomb_correction(z) } else { 0.0 };
+        let f = 4.0 / 3.0 * zf.ln() + 4.0 * fc;
+        let v = (eps * eps + (1.0 - eps) * (1.0 - eps)) * (phi1 - f) + 2.0 / 3.0 * eps * (1.0 - eps) * (phi2 - f);
+        v.max(0.0)
+    }
+
+    #[test]
+    fn pair_sharing_follows_bethe_heitler() {
+        let mut rng = Philox::stream(3, 0);
+        for (e, z) in [(5.0, 82), (20.0, 8), (100.0, 82), (1000.0, 13)] {
+            let eps0 = ELECTRON_MASS / e;
+            let bins = 25;
+            let n = 200_000;
+            let mut h = vec![0usize; bins];
+            for _ in 0..n {
+                let eps = sample_pair_sharing(e, z, &mut rng);
+                assert!((eps0..=0.5).contains(&eps));
+                let b = (((eps - eps0) / (0.5 - eps0) * bins as f64) as usize).min(bins - 1);
+                h[b] += 1;
+            }
+            let sub = 400;
+            let exp: Vec<f64> = (0..bins)
+                .map(|b| {
+                    (0..sub)
+                        .map(|s| {
+                            let eps = eps0 + (0.5 - eps0) * (b as f64 + (s as f64 + 0.5) / sub as f64) / bins as f64;
+                            bethe_heitler(e, z, eps)
+                        })
+                        .sum()
+                })
+                .collect();
+            let tot: f64 = exp.iter().sum();
+            let (mut chi2, mut dof) = (0.0, 0);
+            for (&o, &x) in h.iter().zip(&exp) {
+                let x = x / tot * n as f64;
+                if x > 5.0 {
+                    chi2 += (o as f64 - x).powi(2) / x;
+                    dof += 1;
+                } else {
+                    assert!(o < 30, "E = {e}, Z = {z}: {o} counts where {x} expected");
+                }
+            }
+            // 99.9 % quantile of χ² with 24 degrees of freedom ≈ 51.2
+            assert!(chi2 < 51.2, "E = {e}, Z = {z}: chi2 = {chi2} ({dof} bins)");
+        }
+    }
+
+    #[test]
+    fn pair_angles_and_energy() {
+        let mut rng = Philox::stream(4, 0);
+        let dir = Vec3::new(0.0, 0.0, 1.0);
+        for e in [1.5, 10.0, 100.0] {
+            let n = 100_000;
+            let (mut sum, mut count) = (0.0, 0);
+            for _ in 0..n {
+                let ((te, de), (tp, dp)) = sample_pair(e, 29, dir, &mut rng);
+                assert!((te + tp - (e - 2.0 * ELECTRON_MASS)).abs() < 1e-12);
+                assert!((de.norm() - 1.0).abs() < 1e-9 && (dp.norm() - 1.0).abs() < 1e-9);
+                // opposite azimuths
+                assert!(de.x * dp.x + de.y * dp.y <= 1e-12);
+                if te > 20.0 * ELECTRON_MASS {
+                    sum += de.z.clamp(-1.0, 1.0).acos() * (te + ELECTRON_MASS) / ELECTRON_MASS;
+                    count += 1;
+                }
+            }
+            // modified Tsai: θ ≈ u mₑc²/E with ⟨u⟩ = 1.6
+            if count > 1000 {
+                let mean = sum / count as f64;
+                assert!((mean / 1.6 - 1.0).abs() < 0.05, "E = {e}: <θ E/mc²> = {mean}");
+            }
         }
     }
 

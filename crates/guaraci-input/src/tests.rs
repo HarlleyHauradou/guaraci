@@ -309,3 +309,11 @@ fn pulse_height_probe_and_fluorescence() {
     );
     assert!(first_error(&eii).contains("needs electron transport"));
 }
+
+#[test]
+fn compton_off() {
+    let off = MAIN.replace("[world]", "[physics]\ncompton = off\n\n[world]");
+    assert!(config(&off).unwrap().physics.compton.is_none());
+    let on = MAIN.replace("[world]", "[physics]\ncompton = on\n\n[world]");
+    assert!(first_error(&on).contains("compton"));
+}

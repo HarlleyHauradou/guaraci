@@ -275,6 +275,16 @@ impl<'a> Reader<'a> {
             self.default_note(key, default.to_string(), notes);
             return default;
         }
+        // `on` and `off` are read as booleans: accept them when they are options
+        if let Some(e) = self.section.entries.iter().find(|e| e.key.node == key) {
+            if let ValueKind::Bool(b) = e.value.kind {
+                let word = if b { "on" } else { "off" };
+                if let Some(o) = options.iter().find(|o| **o == word) {
+                    self.entry(key, notes);
+                    return o;
+                }
+            }
+        }
         let Some(w) = self.text(key, notes) else {
             return default;
         };
