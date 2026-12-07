@@ -12,7 +12,8 @@ EGS, PENELOPE and Geant4, Guaraci groups them into steps (a *condensed
 history*) and separates two kinds of events:
 
 - **Soft events** (energy transfer below a threshold): their total effect is
-  continuous, with the *restricted* stopping power L(E).
+  continuous, with the *restricted* stopping power L(E), and its fluctuation
+  (straggling) is sampled along each step.
 - **Hard events** (above the threshold): simulated one by one, with their
   secondaries:
   - knock-on electrons (δ-rays) above `electron_cut`;
@@ -33,7 +34,8 @@ cut-off up to the highest energy of the problem, holds:
 - the unrestricted stopping power S(E) and the CSDA range (for reports and checks);
 - the range R(E) = ∫ dE / L(E), from the cut-off;
 - the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E);
-- the inverse transport mean free path, 1/λ₁(E).
+- the inverse transport mean free path, 1/λ₁(E);
+- the variance of the soft collision loss per unit path, Ω²(E) (straggling).
 
 ## Collision stopping power
 
@@ -91,13 +93,37 @@ follow from energy and momentum conservation.
 
 ## Elastic scattering and the transport mean free path
 
-  1/λ₁ = Σᵢ nᵢ σ_el,i (1 − ⟨cos θ⟩ᵢ)
+  1/λ₁ = Σᵢ nᵢ (1 + 1/Zᵢ) σ_el,i (1 − ⟨cos θ⟩ᵢ)
 
 with the large-angle elastic cross section (MT525) and the mean cosine of its
-angular distribution (MF26). The angular tables of EEDL are sparse at high
-energy (for oxygen: 256 keV, then 10 MeV), and 1 − ⟨cos θ⟩ falls by a factor of
-40 between them. It is therefore interpolated log-log in energy. A linear
-interpolation would make λ₁ 2.5 times too short at 1 MeV.
+angular distribution (MF26).
+
+- **Atomic electrons.** EEDL gives the elastic scattering by the atom. The
+  atomic electrons also deflect the projectile in the inelastic collisions; as
+  in the multiple-scattering theories of Molière and Bethe (and in EGSnrc and
+  Geant4), the Z² of the elastic scattering becomes Z(Z + 1), so the elastic
+  cross sections of each element are multiplied by (Z + 1)/Z: ×2 for hydrogen,
+  ×1.125 for oxygen, ×1.013 for gold.
+- **Between the angular tables.** They are sparse at high energy: for every
+  element, 256 keV and then 10 MeV, while σ_el (1 − ⟨cos θ⟩) falls by a factor
+  of about 300 between them. Across such a gap Guaraci interpolates, linearly
+  in ln E, the ratio of the tabulated transport cross section to the screened
+  Rutherford one,
+
+    σ_tr,SR = 2π (Ze²/pv)² [ln(1 + 1/η) − 1/(1 + η)],
+    η = (ħ/2pa)² (1.13 + 3.76 (αZ/β)²), a = 0.885 a₀ Z^(−1/3)
+
+  (Molière screening). This ratio is the Mott correction and varies slowly
+  (0.96 to 0.91 for oxygen, 1.27 to 1.33 for gold). Between close tables (a
+  factor of 4 or less in energy), 1 − ⟨cos θ⟩ is interpolated log-log.
+- **Checks.** Interpolating across a table left out (64 keV to 256 keV,
+  10 MeV to 55 MeV), the ratio is within 4 % of the table, the log-log within
+  25 %. In the gap, the transport cross sections are within 4 % of ELSEPA
+  (partial waves) for oxygen and aluminium; for gold within 15 %, because the
+  EEDL value at 10 MeV is itself 18 % above ELSEPA (chapter 9). Before version
+  0.3, 1 − ⟨cos θ⟩ was interpolated log-log across the gap: at 1 MeV it was
+  20 % too high for oxygen and 10 % too low for gold, and the missing (Z + 1)/Z
+  factor partly compensated the first error.
 
 **Hard and soft elastic collisions.** In x = 1 − cos θ, a cut-off x_c splits
 the collisions:
@@ -114,8 +140,7 @@ variable of the screened Rutherford distribution with the same mean,
   u = (1 + η) x / (x + 2η),
 
 and only its departure from screened Rutherford is interpolated in ln E. At
-energy E, u is mapped back with the η of the mean 1 − ⟨cos θ⟩ interpolated
-log-log (the one of λ₁). The tail of the distribution reaches 180° at every
+energy E, u is mapped back with the η of the mean 1 − ⟨cos θ⟩ of λ₁ (above). The tail of the distribution reaches 180° at every
 energy, which matters for backscattering.
 
 **Soft deflection of a step.** After a path s, the Goudsmit–Saunderson theory
@@ -124,6 +149,33 @@ sampled from a distribution with these two moments: no deflection, or 1 − cos 
 uniform in [0, w], with the probability and w set by the two moments (the
 artificial distribution of PENELOPE's mixed simulation). Matching only the first
 moment made the backscatter depend on the step length.
+
+## Energy-loss straggling
+
+The energy lost in soft collisions along a step fluctuates around its mean
+(the restricted stopping power integrated over the step). With
+`straggling = on` (the default), it is sampled as in PENELOPE:
+
+- **Variance.** Per unit path, Ω² = ∫₀^W_c W² dΣ/dW dW, the second moment of
+  the Møller (electrons) or Bhabha (positrons) cross section below the δ-ray
+  cut-off W_c (free electrons), in closed form and tabulated per material. The
+  variance of a step of length s is Ω² s, at the mean energy of the step.
+- **Distribution.** With the mean loss ω̄ and the variance Ω²s of the step:
+  - if ω̄² > 9 Ω²s, a Gaussian truncated to (0, 2ω̄);
+  - if 3 Ω²s < ω̄² ≤ 9 Ω²s, a uniform distribution with the same two moments;
+  - otherwise, no loss with probability 1 − a, or a uniform loss in (0, ω₂)
+    with probability a, where ω₂ = 3(ω̄² + Ω²s)/(2ω̄) and a = 2ω̄/ω₂.
+- The step that ends the range (mean energy at the cut-off) keeps its mean
+  loss: sampling it would leave the particle just above the cut-off for many
+  more short steps.
+- The soft bremsstrahlung losses (below the photon threshold) keep their mean
+  value; their fluctuation is negligible.
+
+With the default cut-off of 10 keV, the fluctuation of the soft losses is
+small, and straggling changes the depth-dose of a 1 MeV beam by less than 2 %.
+It matters with high cut-offs: with `electron_cut = 100 keV`, it keeps the
+fall-off of the depth-dose within a few per cent of the 10 keV curve, against
+10 to 30 % without it (chapter 9).
 
 ## Step
 
@@ -235,8 +287,7 @@ Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %).
 
 ## Limitations
 
-- No energy-loss straggling below the δ-ray and bremsstrahlung thresholds:
-  soft losses are their mean value.
+- The soft bremsstrahlung losses keep their mean value (no straggling).
 - δ-rays are produced on free electrons (atomic binding is neglected).
   Inner-shell vacancies of electron collisions are simulated only with
   `electron_impact_ionisation = on`, separately from the δ-rays.

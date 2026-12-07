@@ -192,6 +192,12 @@ msgstr "on com `photon_electron`, off com `photon_local`"
 msgid "photoelectric absorption per subshell and Compton scattering on bound electrons; the vacancies relax by X-rays and Auger electrons (atomic relaxation data of ENDF/B-VIII.0, downloaded on first use). With `off`, the photo-electron takes the whole photon energy"
 msgstr "absorção fotoelétrica por subcamada e espalhamento Compton em elétrons ligados; as vacâncias relaxam por raios X e elétrons Auger (dados de relaxação atômica do ENDF/B-VIII.0, baixados no primeiro uso). Com `off`, o fotoelétron leva toda a energia do fóton"
 
+msgid "`straggling`"
+msgstr ""
+
+msgid "the energy lost by electrons and positrons in soft collisions fluctuates around its mean (energy-loss straggling); with `off`, it is the mean value"
+msgstr "a energia perdida por elétrons e pósitrons em colisões moles flutua em torno da média (straggling da perda de energia); com `off`, é o valor médio"
+
 msgid "`electron_impact_ionisation`"
 msgstr ""
 

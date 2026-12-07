@@ -3,7 +3,7 @@
 use crate::atom::{Atom, Emitted};
 use crate::electron::{
     brem_photon_direction, compton_electron_direction, delta_directions, sample_delta_energy, sample_sauter,
-    sample_soft_scattering,
+    sample_soft_loss, sample_soft_scattering,
 };
 use crate::geometry::PUSH;
 use crate::physics::{interact, Interaction, ELECTRON_MASS};
@@ -626,12 +626,26 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
             }
         };
 
+        // energy after a path `len` whose mean loss leaves `mean_after`: with
+        // straggling, the soft loss is sampled with the variance of the soft
+        // collisions at the mean energy of the path
+        let straggle = |e0: f64, mean_after: f64, len: f64, rng: &mut _| -> f64 {
+            // the step that ends the range (mean energy at the cut-off) is left
+            // as it is: sampling it would leave the particle just above the
+            // cut-off for many more short steps
+            if !p.straggling || len <= 0.0 || mean_after <= p.electron_cut {
+                return mean_after;
+            }
+            let var = em.straggling(g, 0.5 * (e0 + mean_after), positron) * len;
+            (e0 - sample_soft_loss(e0 - mean_after, var, rng)).clamp(0.0, e0)
+        };
+
         // first segment, up to the hinge
         let tau = s * rng.uniform();
         let d = p.geometry.distance(e.vol, e.pos, e.dir);
         let crosses = if d < tau {
             // boundary before the hinge: no deflection on this step
-            let e1 = energy_after(d);
+            let e1 = straggle(e.energy, energy_after(d), d, rng);
             let at = e.pos + e.dir * (d * rng.uniform());
             let lost = (e.energy - e1).max(0.0);
             let (lost, borrowed) = impact_ionisation(p, &e, d, lost, e1, at, rng, t, stack);
@@ -657,7 +671,7 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
             let d2 = p.geometry.distance(e.vol, e.pos, e.dir);
             let (path, crosses) = if d2 < rest { (tau + d2, true) } else { (s, false) };
             e.pos = e.pos + e.dir * (path - tau);
-            let e1 = if crosses { energy_after(path) } else { e_end };
+            let e1 = straggle(e.energy, if crosses { energy_after(path) } else { e_end }, path, rng);
             let lost = (e.energy - e1).max(0.0);
             let (lost, borrowed) = impact_ionisation(p, &e, path, lost, e1, hinge, rng, t, stack);
             t.deposit(p, hinge, e.vol, lost);

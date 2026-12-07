@@ -63,6 +63,36 @@ The collision part is the Bethe formula, so the agreement checks the mean
 excitation energy and the density effect. At 10 MeV, the small excess comes
 from the radiative stopping power of EEDL. Tolerance of the test: 2 %.
 
+## Electron elastic transport cross sections vs ELSEPA
+
+In the gap of the EEDL angular tables, the transport cross sections of the
+converted data (without the (Z + 1)/Z factor of chapter 7) are compared with
+ELSEPA (Salvat, Jablonski and Powell, Comput. Phys. Commun. 165 (2005) 157;
+Dirac partial waves, Dirac–Fock density, Furness–McCarthy exchange), test
+`elastic_transport_in_the_table_gap`:
+
+| Element | 0.5 MeV | 1 MeV | 2 MeV | 5 MeV |
+|---|---|---|---|---|
+| O | +2.7 % | +2.1 % | +0.8 % | −1.4 % |
+| Al | +3.7 % | +3.3 % | +2.2 % | +0.3 % |
+| Au | +2.6 % | +5.3 % | +8.3 % | within 15 % |
+
+Tolerances: 5 % for O and Al, 15 % for Au, whose EEDL value at 10 MeV is
+itself 18 % above ELSEPA. With the earlier log-log interpolation of
+1 − ⟨cos θ⟩, O was +20 % and Au −10 % at 1 MeV.
+
+## Energy-loss straggling
+
+- **Variance:** the closed-form second moment of the Møller and Bhabha cross
+  sections below the cut-off equals the numerical integral within 0.2 %
+  (electrons and positrons, 15 keV to 10 MeV).
+- **Sampling:** the sampled soft loss has the requested mean (1 %) and
+  variance (2–3 %) in its three regimes.
+- **Independence of the cut-off** (test `straggling_restores_the_fall_off`):
+  for a 1 MeV beam on water, the fall-off of the depth-dose computed with
+  `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with
+  straggling and by 10.6 % without it.
+
 ## Compton sampling vs Klein-Nishina
 
 For S(x) = Z (free electrons), the distribution of cos θ in 20 bins is compared
@@ -299,22 +329,35 @@ At 1 MeV (10⁶ electrons), the fraction of the beam energy absorbed in the slab
 
 | Slab | Guaraci | GATE 10 | EGSnrc | FLUKA |
 |---|---|---|---|---|
-| water | 0.983 (+0.05 %) | 0.987 (+0.61 %) | 0.979 (−0.51 %) | 0.981 (−0.15 %) |
-| aluminium | 0.944 (−0.40 %) | 0.952 (+0.67 %) | 0.948 (+0.14 %) | 0.944 (−0.41 %) |
-| gold | 0.657 (−0.17 %) | 0.642 (−3.3 %) | 0.645 (−2.7 %) | 0.689 (+6.3 %) |
+| water | 0.983 (+0.07 %) | 0.987 (+0.60 %) | 0.979 (−0.52 %) | 0.981 (−0.15 %) |
+| aluminium | 0.945 (−0.28 %) | 0.952 (+0.63 %) | 0.948 (+0.10 %) | 0.944 (−0.45 %) |
+| gold | 0.626 (−5.0 %) | 0.642 (−1.8 %) | 0.645 (−1.1 %) | 0.689 (+8.1 %) |
 
 Root-mean-square deviation of each depth-dose curve from the mean of the other
 three codes, over the slices above 10 % of the maximum:
 
 | Slab | Guaraci | GATE 10 | EGSnrc | FLUKA |
 |---|---|---|---|---|
-| water | 3.0 % | 6.7 % | 5.2 % | 1.7 % |
-| aluminium | 2.2 % | 2.9 % | 2.6 % | 3.3 % |
-| gold | 1.6 % | 9.5 % | 9.5 % | 21 % |
+| water | 1.0 % | 5.8 % | 6.4 % | 1.7 % |
+| aluminium | 2.3 % | 3.0 % | 2.6 % | 3.2 % |
+| gold | 11 % | 6.1 % | 6.2 % | 23 % |
 
-In the three slabs, Guaraci is the closest or among the closest to the other
-codes. In gold, the reference codes themselves differ by up to 50 % beyond the
-maximum, and Guaraci lies between them.
+- **Water and aluminium:** Guaraci is the closest code to the others (1.0 %
+  and 2.3 %).
+- **Gold:** EGSnrc and GATE agree with each other within 0.6 %, and FLUKA puts
+  much more energy at depth (25 % from them). Guaraci is 4.8 % from the mean of
+  EGSnrc and GATE, with a little more backscattering: it absorbs 0.626 of the
+  beam energy, against 0.642 and 0.645. The rest comes from the EEDL data, whose
+  transport cross section of gold is 5 to 8 % above ELSEPA between 1 and 2 MeV.
+- **Version 0.3 (stage 3):** the elastic transport cross section between the
+  EEDL angular tables (256 keV to 10 MeV) and the deflection by the atomic
+  electrons, Z(Z + 1) (chapter 7 of Volume I). Before them, Guaraci was 8.9 %
+  from EGSnrc and GATE in gold (it penetrated too deep, with too little
+  backscattering), and its good agreement in water (3.0 %) came from two errors
+  that compensated each other. Energy-loss straggling changes these curves by
+  less than 2 %.
+
+![Electron beam on thick slabs: depth-dose curves](../_static/validation/electron_slab.png)
 
 ## Pulse-height spectra in a NaI crystal
 

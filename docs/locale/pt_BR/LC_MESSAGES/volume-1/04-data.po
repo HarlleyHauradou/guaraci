@@ -39,8 +39,8 @@ msgstr "grava `<GUARACI_DATA>/<library>/<kind>.bin`, com um cabeçalho de proced
 msgid "deletes the downloaded file."
 msgstr "apaga o arquivo baixado."
 
-msgid "The format version of each kind (photo-atomic 2, decay 3, electron 5, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
-msgstr "A versão do formato de cada tipo (fotoatômico 2, decaimento 3, elétrons 5, relaxação atômica 1) muda quando as estruturas armazenadas mudam; dados num formato antigo são convertidos de novo no primeiro uso."
+msgid "The format version of each kind (photo-atomic 2, decay 3, electron 6, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
+msgstr "A versão do formato de cada tipo (fotoatômico 2, decaimento 3, elétrons 6, relaxação atômica 1) muda quando as estruturas armazenadas mudam; dados num formato antigo são convertidos de novo no primeiro uso."
 
 msgid "Library"
 msgstr "Biblioteca"
@@ -249,8 +249,8 @@ msgstr "excitação e ionização por subcamada: um poder de freamento de colis�
 msgid "ionisation cross section of each subshell, kept on the grid for electron impact ionisation (chapter 7)"
 msgstr "seção de choque de ionização de cada subcamada, guardada na grade para a ionização por impacto de elétrons (capítulo 7)"
 
-msgid "The value 1 − ⟨cos θ⟩ is interpolated log-log between the tabulated energies."
-msgstr "O valor 1 − ⟨cos θ⟩ é interpolado em log-log entre as energias tabeladas."
+msgid "Between close tabulated energies, 1 − ⟨cos θ⟩ is interpolated log-log; across the gap of the angular tables (256 keV to 10 MeV), the ratio of the transport cross section to the screened Rutherford one is interpolated instead (chapter 7)."
+msgstr "Entre energias tabeladas próximas, 1 − ⟨cos θ⟩ é interpolado em log-log; no buraco das tabelas angulares (de 256 keV a 10 MeV), interpola-se em vez disso a razão entre a seção de choque de transporte e a do Rutherford blindado (capítulo 7)."
 
 msgid "Atomic relaxation data (MF28 MT533)"
 msgstr "Dados de relaxação atômica (MF28 MT533)"

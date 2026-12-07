@@ -15,8 +15,8 @@ msgstr "Historia condensada mixta"
 msgid "A charged particle undergoes thousands of collisions per millimetre. As in EGS, PENELOPE and Geant4, Guaraci groups them into steps (a *condensed history*) and separates two kinds of events:"
 msgstr "Una partícula cargada sufre miles de colisiones por milímetro. Como en EGS, PENELOPE y Geant4, Guaraci las agrupa en pasos (una *historia condensada*) y separa dos tipos de eventos:"
 
-msgid "**Soft events** (energy transfer below a threshold): their total effect is continuous, with the *restricted* stopping power L(E)."
-msgstr "**Eventos blandos** (transferencia de energía por debajo de un umbral): su efecto total es continuo, dado por el poder de frenado *restringido* L(E)."
+msgid "**Soft events** (energy transfer below a threshold): their total effect is continuous, with the *restricted* stopping power L(E), and its fluctuation (straggling) is sampled along each step."
+msgstr "**Eventos blandos** (transferencia de energía por debajo de un umbral): su efecto total es continuo, dado por el poder de frenado *restringido* L(E), y su fluctuación (straggling) se muestrea a lo largo de cada paso."
 
 msgid "**Hard events** (above the threshold): simulated one by one, with their secondaries:"
 msgstr "**Eventos duros** (por encima del umbral): simulados uno a uno, con sus secundarios:"
@@ -51,8 +51,11 @@ msgstr "el alcance R(E) = ∫ dE / L(E), desde el corte;"
 msgid "the macroscopic cross sections of the hard events, Σ_δ(E) and Σ_b(E);"
 msgstr "las secciones eficaces macroscópicas de los eventos duros, Σ_δ(E) y Σ_b(E);"
 
-msgid "the inverse transport mean free path, 1/λ₁(E)."
-msgstr "el inverso del recorrido libre medio de transporte, 1/λ₁(E)."
+msgid "the inverse transport mean free path, 1/λ₁(E);"
+msgstr "el inverso del recorrido libre medio de transporte, 1/λ₁(E);"
+
+msgid "the variance of the soft collision loss per unit path, Ω²(E) (straggling)."
+msgstr "la varianza de la pérdida por colisiones blandas por unidad de recorrido, Ω²(E) (straggling)."
 
 msgid "Collision stopping power"
 msgstr "Poder de frenado de colisión"
@@ -129,11 +132,26 @@ msgstr "La energía W del rayo δ se muestrea de 1/W² y se acepta por rechazo c
 msgid "Elastic scattering and the transport mean free path"
 msgstr "Dispersión elástica y recorrido libre medio de transporte"
 
-msgid "1/λ₁ = Σᵢ nᵢ σ_el,i (1 − ⟨cos θ⟩ᵢ)"
+msgid "1/λ₁ = Σᵢ nᵢ (1 + 1/Zᵢ) σ_el,i (1 − ⟨cos θ⟩ᵢ)"
 msgstr ""
 
-msgid "with the large-angle elastic cross section (MT525) and the mean cosine of its angular distribution (MF26). The angular tables of EEDL are sparse at high energy (for oxygen: 256 keV, then 10 MeV), and 1 − ⟨cos θ⟩ falls by a factor of 40 between them. It is therefore interpolated log-log in energy. A linear interpolation would make λ₁ 2.5 times too short at 1 MeV."
-msgstr "con la sección eficaz elástica de grandes ángulos (MT525) y el coseno medio de su distribución angular (MF26). Las tablas angulares de EEDL son escasas a alta energía (para el oxígeno: 256 keV, luego 10 MeV), y 1 − ⟨cos θ⟩ cae en un factor 40 entre ellas. Por eso se interpola en log-log en la energía. Una interpolación lineal haría λ₁ 2,5 veces demasiado corto a 1 MeV."
+msgid "with the large-angle elastic cross section (MT525) and the mean cosine of its angular distribution (MF26)."
+msgstr "con la sección eficaz elástica de gran ángulo (MT525) y el coseno medio de su distribución angular (MF26)."
+
+msgid "**Atomic electrons.** EEDL gives the elastic scattering by the atom. The atomic electrons also deflect the projectile in the inelastic collisions; as in the multiple-scattering theories of Molière and Bethe (and in EGSnrc and Geant4), the Z² of the elastic scattering becomes Z(Z + 1), so the elastic cross sections of each element are multiplied by (Z + 1)/Z: ×2 for hydrogen, ×1.125 for oxygen, ×1.013 for gold."
+msgstr "**Electrones atómicos.** El EEDL da la dispersión elástica por el átomo. Los electrones atómicos también desvían el proyectil en las colisiones inelásticas; como en las teorías de dispersión múltiple de Molière y Bethe (y en EGSnrc y Geant4), el Z² de la dispersión elástica pasa a ser Z(Z + 1), y las secciones eficaces elásticas de cada elemento se multiplican por (Z + 1)/Z: ×2 en el hidrógeno, ×1,125 en el oxígeno, ×1,013 en el oro."
+
+msgid "**Between the angular tables.** They are sparse at high energy: for every element, 256 keV and then 10 MeV, while σ_el (1 − ⟨cos θ⟩) falls by a factor of about 300 between them. Across such a gap Guaraci interpolates, linearly in ln E, the ratio of the tabulated transport cross section to the screened Rutherford one,"
+msgstr "**Entre las tablas angulares.** Son escasas a alta energía: para todos los elementos, 256 keV y después 10 MeV, mientras σ_el (1 − ⟨cos θ⟩) cae en un factor de unos 300 entre ellas. En un hueco así, Guaraci interpola, linealmente en ln E, la razón entre la sección eficaz de transporte tabulada y la de Rutherford apantallado,"
+
+msgid "σ_tr,SR = 2π (Ze²/pv)² [ln(1 + 1/η) − 1/(1 + η)],   η = (ħ/2pa)² (1.13 + 3.76 (αZ/β)²), a = 0.885 a₀ Z^(−1/3)"
+msgstr ""
+
+msgid "(Molière screening). This ratio is the Mott correction and varies slowly (0.96 to 0.91 for oxygen, 1.27 to 1.33 for gold). Between close tables (a factor of 4 or less in energy), 1 − ⟨cos θ⟩ is interpolated log-log."
+msgstr "(apantallamiento de Molière). Esta razón es la corrección de Mott y varía lentamente (de 0,96 a 0,91 en el oxígeno, de 1,27 a 1,33 en el oro). Entre tablas próximas (un factor de 4 o menos en energía), 1 − ⟨cos θ⟩ se interpola en log-log."
+
+msgid "**Checks.** Interpolating across a table left out (64 keV to 256 keV, 10 MeV to 55 MeV), the ratio is within 4 % of the table, the log-log within 25 %. In the gap, the transport cross sections are within 4 % of ELSEPA (partial waves) for oxygen and aluminium; for gold within 15 %, because the EEDL value at 10 MeV is itself 18 % above ELSEPA (chapter 9). Before version 0.3, 1 − ⟨cos θ⟩ was interpolated log-log across the gap: at 1 MeV it was 20 % too high for oxygen and 10 % too low for gold, and the missing (Z + 1)/Z factor partly compensated the first error."
+msgstr "**Comprobaciones.** Interpolando por encima de una tabla dejada fuera (de 64 keV a 256 keV, de 10 MeV a 55 MeV), la razón queda a menos del 4 % de la tabla, y el log-log hasta un 25 %. En el hueco, las secciones eficaces de transporte quedan a menos del 4 % de ELSEPA (ondas parciales) en el oxígeno y el aluminio; en el oro, a menos del 15 %, porque el propio valor del EEDL a 10 MeV está un 18 % por encima de ELSEPA (capítulo 9). Antes de la versión 0.3, 1 − ⟨cos θ⟩ se interpolaba en log-log en el hueco: a 1 MeV quedaba un 20 % alto en el oxígeno y un 10 % bajo en el oro, y la falta del factor (Z + 1)/Z compensaba en parte el primer error."
 
 msgid "**Hard and soft elastic collisions.** In x = 1 − cos θ, a cut-off x_c splits the collisions:"
 msgstr "**Colisiones elásticas duras y blandas.** En x = 1 − cos θ, un corte x_c divide las colisiones:"
@@ -150,11 +168,41 @@ msgstr "**Distribuciones angulares entre las tablas.** EEDL no tiene tabla angul
 msgid "u = (1 + η) x / (x + 2η),"
 msgstr ""
 
-msgid "and only its departure from screened Rutherford is interpolated in ln E. At energy E, u is mapped back with the η of the mean 1 − ⟨cos θ⟩ interpolated log-log (the one of λ₁). The tail of the distribution reaches 180° at every energy, which matters for backscattering."
-msgstr "y solo su desviación respecto al Rutherford apantallado se interpola en ln E. A la energía E, u se convierte de vuelta con el η de la media 1 − ⟨cos θ⟩ interpolada en log-log (la de λ₁). La cola de la distribución llega a 180° a cualquier energía, lo que importa para la retrodispersión."
+msgid "and only its departure from screened Rutherford is interpolated in ln E. At energy E, u is mapped back with the η of the mean 1 − ⟨cos θ⟩ of λ₁ (above). The tail of the distribution reaches 180° at every energy, which matters for backscattering."
+msgstr "y solo su desviación respecto de Rutherford apantallado se interpola en ln E. A la energía E, u se convierte de vuelta con el η de la media 1 − ⟨cos θ⟩ de λ₁ (arriba). La cola de la distribución llega a 180° a todas las energías, lo que importa para la retrodispersión."
 
 msgid "**Soft deflection of a step.** After a path s, the Goudsmit–Saunderson theory gives ⟨cos θ⟩ = e^(−s/λ₁) and ⟨P₂(cos θ)⟩ = e^(−s/λ₂) exactly. The deflection is sampled from a distribution with these two moments: no deflection, or 1 − cos θ uniform in [0, w], with the probability and w set by the two moments (the artificial distribution of PENELOPE's mixed simulation). Matching only the first moment made the backscatter depend on the step length."
 msgstr "**Deflexión blanda de un paso.** Tras un recorrido s, la teoría de Goudsmit–Saunderson da exactamente ⟨cos θ⟩ = e^(−s/λ₁) y ⟨P₂(cos θ)⟩ = e^(−s/λ₂). La deflexión se muestrea de una distribución con esos dos momentos: ninguna deflexión, o 1 − cos θ uniforme en [0, w], con la probabilidad y w dados por los dos momentos (la distribución artificial de la simulación mixta de PENELOPE). Ajustar solo el primer momento hacía que la retrodispersión dependiera de la longitud del paso."
+
+msgid "Energy-loss straggling"
+msgstr "Fluctuación de la pérdida de energía (straggling)"
+
+msgid "The energy lost in soft collisions along a step fluctuates around its mean (the restricted stopping power integrated over the step). With `straggling = on` (the default), it is sampled as in PENELOPE:"
+msgstr "La energía perdida en colisiones blandas a lo largo de un paso fluctúa alrededor de su media (el poder de frenado restringido integrado en el paso). Con `straggling = on` (el valor por defecto), se muestrea como en PENELOPE:"
+
+msgid "**Variance.** Per unit path, Ω² = ∫₀^W_c W² dΣ/dW dW, the second moment of the Møller (electrons) or Bhabha (positrons) cross section below the δ-ray cut-off W_c (free electrons), in closed form and tabulated per material. The variance of a step of length s is Ω² s, at the mean energy of the step."
+msgstr "**Varianza.** Por unidad de recorrido, Ω² = ∫₀^W_c W² dΣ/dW dW, el segundo momento de la sección eficaz de Møller (electrones) o Bhabha (positrones) por debajo del corte de rayos δ W_c (electrones libres), en forma cerrada y tabulado por material. La varianza de un paso de longitud s es Ω² s, a la energía media del paso."
+
+msgid "**Distribution.** With the mean loss ω̄ and the variance Ω²s of the step:"
+msgstr "**Distribución.** Con la pérdida media ω̄ y la varianza Ω²s del paso:"
+
+msgid "if ω̄² > 9 Ω²s, a Gaussian truncated to (0, 2ω̄);"
+msgstr "si ω̄² > 9 Ω²s, una gaussiana truncada en (0, 2ω̄);"
+
+msgid "if 3 Ω²s < ω̄² ≤ 9 Ω²s, a uniform distribution with the same two moments;"
+msgstr "si 3 Ω²s < ω̄² ≤ 9 Ω²s, una distribución uniforme con los mismos dos momentos;"
+
+msgid "otherwise, no loss with probability 1 − a, or a uniform loss in (0, ω₂) with probability a, where ω₂ = 3(ω̄² + Ω²s)/(2ω̄) and a = 2ω̄/ω₂."
+msgstr "en otro caso, ninguna pérdida con probabilidad 1 − a, o una pérdida uniforme en (0, ω₂) con probabilidad a, donde ω₂ = 3(ω̄² + Ω²s)/(2ω̄) y a = 2ω̄/ω₂."
+
+msgid "The step that ends the range (mean energy at the cut-off) keeps its mean loss: sampling it would leave the particle just above the cut-off for many more short steps."
+msgstr "El paso que termina el alcance (energía media en el corte) mantiene la pérdida media: muestrearla dejaría la partícula justo por encima del corte durante muchos pasos cortos más."
+
+msgid "The soft bremsstrahlung losses (below the photon threshold) keep their mean value; their fluctuation is negligible."
+msgstr "Las pérdidas blandas por bremsstrahlung (por debajo del umbral de fotones) mantienen su valor medio; su fluctuación es despreciable."
+
+msgid "With the default cut-off of 10 keV, the fluctuation of the soft losses is small, and straggling changes the depth-dose of a 1 MeV beam by less than 2 %. It matters with high cut-offs: with `electron_cut = 100 keV`, it keeps the fall-off of the depth-dose within a few per cent of the 10 keV curve, against 10 to 30 % without it (chapter 9)."
+msgstr "Con el corte por defecto de 10 keV, la fluctuación de las pérdidas blandas es pequeña, y el straggling cambia la dosis en profundidad de un haz de 1 MeV en menos del 2 %. Importa con cortes altos: con `electron_cut = 100 keV`, mantiene la caída de la dosis en profundidad a pocos por ciento de la curva de 10 keV, frente al 10 a 30 % sin él (capítulo 9)."
 
 msgid "Step"
 msgstr "Paso"
@@ -294,8 +342,8 @@ msgstr "Comprobación: la energía β media de la rama principal del I-131 (punt
 msgid "Limitations"
 msgstr "Limitaciones"
 
-msgid "No energy-loss straggling below the δ-ray and bremsstrahlung thresholds: soft losses are their mean value."
-msgstr "Sin fluctuación de la pérdida de energía (straggling) por debajo de los umbrales de rayos δ y de bremsstrahlung: las pérdidas blandas valen su media."
+msgid "The soft bremsstrahlung losses keep their mean value (no straggling)."
+msgstr "Las pérdidas blandas por bremsstrahlung mantienen su valor medio (sin straggling)."
 
 msgid "δ-rays are produced on free electrons (atomic binding is neglected). Inner-shell vacancies of electron collisions are simulated only with `electron_impact_ionisation = on`, separately from the δ-rays."
 msgstr "Los rayos δ se producen en electrones libres (se desprecia el enlace atómico). Las vacantes en capas internas de las colisiones de electrones solo se simulan con `electron_impact_ionisation = on`, aparte de los rayos δ."

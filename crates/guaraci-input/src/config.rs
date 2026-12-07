@@ -74,6 +74,8 @@ pub struct Physics {
     pub fluorescence: bool,
     /// Hard electron and positron collisions also leave subshell vacancies.
     pub electron_impact_ionisation: bool,
+    /// Fluctuations of the energy lost by electrons and positrons in soft collisions.
+    pub straggling: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -529,6 +531,7 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
     }
     let fluorescence = r.bool_or("fluorescence", list == "photon_electron", n);
     let electron_impact_ionisation = r.bool_or("electron_impact_ionisation", false, n);
+    let straggling = r.bool_or("straggling", true, n);
     if electron_impact_ionisation && !(fluorescence && electrons) {
         n.error(
             Diagnostic::error("`electron_impact_ionisation` needs electron transport and `fluorescence = on`")
@@ -557,6 +560,7 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
         electron_cut,
         fluorescence,
         electron_impact_ionisation,
+        straggling,
     }
 }
 

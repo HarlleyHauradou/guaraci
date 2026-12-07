@@ -191,6 +191,72 @@ pub fn restricted_collision(
     (full - K_COLLISION * electron_density_per_g * density / beta2 * hard).max(0.0)
 }
 
+/// Energy-loss straggling of the soft collisions: the variance of the energy
+/// lost in collisions with transfers below `cut`, per unit path length
+/// (MeV²/cm). It is the second moment of the Møller (electrons) or Bhabha
+/// (positrons) cross section, ∫₀^W_c W² dΣ/dW dW, in closed form (free
+/// electrons; the transfers near the ionisation energies add little to it).
+pub fn soft_straggling(t: f64, cut: f64, electron_density_per_g: f64, density: f64, positron: bool) -> f64 {
+    let xc = cut.min(max_delta_energy(t, positron)) / t;
+    let gamma = t / ELECTRON_MASS + 1.0;
+    let gamma2 = gamma * gamma;
+    let beta2 = 1.0 - 1.0 / gamma2;
+    let n = K_COLLISION * electron_density_per_g * density;
+    if positron {
+        // x² dσ/dx ∝ 1/β² − b1 x + b2 x² − b3 x³ + b4 x⁴
+        let y = 1.0 / (1.0 + gamma);
+        let y2 = y * y;
+        let y12 = 1.0 - 2.0 * y;
+        let b1 = 2.0 - y2;
+        let b2 = y12 * (3.0 + y2);
+        let y122 = y12 * y12;
+        let b4 = y122 * y12;
+        let b3 = b4 + y122;
+        let i = xc / beta2 - b1 * xc * xc / 2.0 + b2 * xc.powi(3) / 3.0 - b3 * xc.powi(4) / 4.0 + b4 * xc.powi(5) / 5.0;
+        (n * t * i).max(0.0)
+    } else {
+        // x² dσ/dx ∝ 1 + x²/(1−x)² + g² x² − gg x/(1−x)
+        let g2 = ((gamma - 1.0) / gamma).powi(2);
+        let gg = (2.0 * gamma - 1.0) / gamma2;
+        let l = (1.0 - xc).ln();
+        let i = xc + (xc / (1.0 - xc) + 2.0 * l + xc) + g2 * xc.powi(3) / 3.0 + gg * (xc + l);
+        (n * t / beta2 * i).max(0.0)
+    }
+}
+
+/// Energy lost along a step in soft events, with mean `mean` and variance
+/// `var` (MeV, MeV²), sampled as in PENELOPE: a Gaussian truncated to
+/// (0, 2·mean) when the mean is larger than 3σ; a uniform distribution with
+/// the same two moments when it is between √3σ and 3σ; otherwise a mixture of
+/// no loss and a uniform loss, again with the same two moments.
+pub fn sample_soft_loss(mean: f64, var: f64, rng: &mut impl Rng) -> f64 {
+    if mean <= 0.0 || var <= 0.0 {
+        return mean.max(0.0);
+    }
+    let m2 = mean * mean;
+    if m2 > 9.0 * var {
+        let sigma = var.sqrt();
+        loop {
+            // Box–Muller
+            let (u1, u2) = (1.0 - rng.uniform(), rng.uniform());
+            let w = mean + sigma * (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
+            if w > 0.0 && w < 2.0 * mean {
+                return w;
+            }
+        }
+    } else if m2 > 3.0 * var {
+        let h = (3.0 * var).sqrt();
+        mean - h + 2.0 * h * rng.uniform()
+    } else {
+        let w2 = 1.5 * (m2 + var) / mean;
+        if rng.uniform() < 2.0 * mean / w2 {
+            w2 * rng.uniform()
+        } else {
+            0.0
+        }
+    }
+}
+
 /// Macroscopic cross section (1/cm) for knock-on electrons above `cut`
 /// (Møller for electrons, Bhabha for positrons; atomic binding neglected).
 pub fn delta_cross_section(t: f64, cut: f64, electron_density_per_g: f64, density: f64, positron: bool) -> f64 {
@@ -658,6 +724,9 @@ pub struct ElectronMaterial {
     pub stopping_full_plus: Vec<f64>,
     /// 1/λ₁, the inverse elastic transport mean free path, 1/cm.
     pub inv_transport: Vec<f64>,
+    /// Variance of the soft collision loss per unit path, MeV²/cm (straggling).
+    pub straggling_minus: Vec<f64>,
+    pub straggling_plus: Vec<f64>,
     /// Range with the restricted stopping power, from the cut-off energy, cm.
     pub range_minus: Vec<f64>,
     pub range_plus: Vec<f64>,
@@ -736,6 +805,8 @@ impl ElectronMaterial {
             stopping_full_minus: vec![0.0; n],
             stopping_full_plus: vec![0.0; n],
             inv_transport: vec![0.0; n],
+            straggling_minus: vec![0.0; n],
+            straggling_plus: vec![0.0; n],
             range_minus: vec![0.0; n],
             range_plus: vec![0.0; n],
             csda_range_minus: vec![0.0; n],
@@ -771,8 +842,12 @@ impl ElectronMaterial {
                 let sb = c.3 * BARN * tab(&el.brem_cross_section) * hard;
                 s_rad += rad;
                 s_rad_soft += rad * soft;
-                let tr = c.3 * BARN * tab(&el.elastic_transport);
-                let large = c.3 * BARN * tab(&el.elastic_large);
+                // the atomic electrons also deflect the projectile: the elastic
+                // (nuclear) Z² becomes Z(Z + 1), as in the multiple-scattering
+                // theories of Molière and Bethe used by EGSnrc and Geant4
+                let electrons = 1.0 + 1.0 / c.0 as f64;
+                let tr = c.3 * BARN * tab(&el.elastic_transport) * electrons;
+                let large = c.3 * BARN * tab(&el.elastic_large) * electrons;
                 inv_tr += tr;
                 m.elastic_partial[ci][k] = large;
                 m.elastic_mean[ci][k] = if large > 0.0 { (tr / large).min(2.0) } else { 0.0 };
@@ -788,6 +863,8 @@ impl ElectronMaterial {
             m.stopping_full_plus[k] = col_plus + s_rad;
             m.stopping_minus[k] = restricted_collision(col_minus, e, delta_cut, z_over_a, density, false) + s_rad_soft;
             m.stopping_plus[k] = restricted_collision(col_plus, e, delta_cut, z_over_a, density, true) + s_rad_soft;
+            m.straggling_minus[k] = soft_straggling(e, delta_cut, z_over_a, density, false);
+            m.straggling_plus[k] = soft_straggling(e, delta_cut, z_over_a, density, true);
             m.sigma_delta_minus[k] = delta_cross_section(e, delta_cut, z_over_a, density, false);
             m.sigma_delta_plus[k] = delta_cross_section(e, delta_cut, z_over_a, density, true);
         }
@@ -911,6 +988,19 @@ impl ElectronMaterial {
     #[inline]
     pub fn transport_mfp(&self, grid: &Grid, e: f64) -> f64 {
         1.0 / lerp(&self.inv_transport, grid.locate(e))
+    }
+
+    /// Variance of the soft collision loss per unit path (MeV²/cm) at energy `e`.
+    #[inline]
+    pub fn straggling(&self, grid: &Grid, e: f64, positron: bool) -> f64 {
+        lerp(
+            if positron {
+                &self.straggling_plus
+            } else {
+                &self.straggling_minus
+            },
+            grid.locate(e),
+        )
     }
 
     /// Restricted stopping power (MeV/cm) at energy `e`.
@@ -1194,6 +1284,63 @@ pub fn atom_density(density: f64, mass_fraction: f64, atomic_mass: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::rng::{Philox, StreamRng};
+
+    /// The closed-form straggling equals ∫ W² dΣ/dW dW, with dΣ/dW taken
+    /// numerically from the cross section above W (Møller and Bhabha).
+    #[test]
+    fn soft_straggling_is_the_second_moment() {
+        for positron in [false, true] {
+            for (t, cut) in [
+                (0.05, 0.01),
+                (1.0, 0.01),
+                (1.0, 0.2),
+                (10.0, 0.01),
+                (0.015_f64, 0.01_f64),
+            ] {
+                let sigma = |w: f64| delta_cross_section(t, w, 0.555, 1.0, positron);
+                let wc = cut.min(max_delta_energy(t, positron));
+                let n = 20_000;
+                let (lo, hi) = (1e-7_f64.ln(), wc.ln());
+                let mut numeric = 0.0;
+                for i in 0..n {
+                    let (a, b) = (
+                        (lo + (hi - lo) * i as f64 / n as f64).exp(),
+                        (lo + (hi - lo) * (i + 1) as f64 / n as f64).exp(),
+                    );
+                    let w = 0.5 * (a + b);
+                    numeric += w * w * (sigma(a) - sigma(b));
+                }
+                let exact = soft_straggling(t, cut, 0.555, 1.0, positron);
+                assert!(
+                    (numeric / exact - 1.0).abs() < 2e-3,
+                    "positron {positron}, T {t}, cut {cut}: {numeric} vs {exact}"
+                );
+            }
+        }
+    }
+
+    /// The sampled soft loss has the requested mean and variance in the three
+    /// regimes (Gaussian, uniform, mixture with no loss).
+    #[test]
+    fn soft_loss_moments() {
+        let mut rng = Philox::stream(5, 0);
+        for (mean, var) in [(1.0, 0.01), (1.0, 0.2), (1.0, 2.0)] {
+            let n = 400_000;
+            let (mut s1, mut s2) = (0.0, 0.0);
+            for _ in 0..n {
+                let w = sample_soft_loss(mean, var, &mut rng);
+                assert!(w >= 0.0);
+                s1 += w;
+                s2 += w * w;
+            }
+            let m = s1 / n as f64;
+            let v = s2 / n as f64 - m * m;
+            assert!((m / mean - 1.0).abs() < 0.01, "mean {m} for ({mean}, {var})");
+            // the Gaussian truncated at 2·mean loses a little of its variance
+            let tol = if mean * mean > 9.0 * var { 0.03 } else { 0.02 };
+            assert!((v / var - 1.0).abs() < tol, "variance {v} for ({mean}, {var})");
+        }
+    }
 
     #[test]
     fn bragg_rule_water_and_air() {

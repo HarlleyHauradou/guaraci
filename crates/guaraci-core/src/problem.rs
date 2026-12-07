@@ -176,6 +176,8 @@ pub struct Problem {
     pub egrid: Grid,
     /// Electron tables, one per entry of `materials` (empty without electron transport).
     pub emats: Vec<ElectronMaterial>,
+    /// The soft energy loss of electrons and positrons fluctuates (straggling).
+    pub straggling: bool,
     /// Subshells and relaxation data, one per entry of `elements`.
     pub atoms: Vec<Atom>,
     /// Subshell vacancies and atomic relaxation are simulated.
@@ -841,6 +843,7 @@ impl Problem {
             fluorescence,
             impact,
             relax_cut,
+            straggling: c.physics.straggling,
         })
     }
 

@@ -297,6 +297,81 @@ msgstr "−1,07 %"
 msgid "The collision part is the Bethe formula, so the agreement checks the mean excitation energy and the density effect. At 10 MeV, the small excess comes from the radiative stopping power of EEDL. Tolerance of the test: 2 %."
 msgstr "A parte de colisão é a fórmula de Bethe, então a concordância verifica a energia média de excitação e o efeito de densidade. Em 10 MeV, o pequeno excesso vem do poder de freamento radiativo do EEDL. Tolerância do teste: 2 %."
 
+msgid "Electron elastic transport cross sections vs ELSEPA"
+msgstr "Seções de choque de transporte elástico de elétrons × ELSEPA"
+
+msgid "In the gap of the EEDL angular tables, the transport cross sections of the converted data (without the (Z + 1)/Z factor of chapter 7) are compared with ELSEPA (Salvat, Jablonski and Powell, Comput. Phys. Commun. 165 (2005) 157; Dirac partial waves, Dirac–Fock density, Furness–McCarthy exchange), test `elastic_transport_in_the_table_gap`:"
+msgstr "No buraco das tabelas angulares do EEDL, as seções de choque de transporte dos dados convertidos (sem o fator (Z + 1)/Z do capítulo 7) são comparadas com o ELSEPA (Salvat, Jablonski e Powell, Comput. Phys. Commun. 165 (2005) 157; ondas parciais de Dirac, densidade de Dirac–Fock, troca de Furness–McCarthy), teste `elastic_transport_in_the_table_gap`:"
+
+msgid "Element"
+msgstr "Elemento"
+
+msgid "0.5 MeV"
+msgstr "0,5 MeV"
+
+msgid "5 MeV"
+msgstr ""
+
+msgid "O"
+msgstr ""
+
+msgid "+2.7 %"
+msgstr "+2,7 %"
+
+msgid "+2.1 %"
+msgstr "+2,1 %"
+
+msgid "+0.8 %"
+msgstr "+0,8 %"
+
+msgid "−1.4 %"
+msgstr "−1,4 %"
+
+msgid "Al"
+msgstr ""
+
+msgid "+3.7 %"
+msgstr "+3,7 %"
+
+msgid "+3.3 %"
+msgstr "+3,3 %"
+
+msgid "+2.2 %"
+msgstr "+2,2 %"
+
+msgid "+0.3 %"
+msgstr "+0,3 %"
+
+msgid "Au"
+msgstr ""
+
+msgid "+2.6 %"
+msgstr "+2,6 %"
+
+msgid "+5.3 %"
+msgstr "+5,3 %"
+
+msgid "+8.3 %"
+msgstr "+8,3 %"
+
+msgid "within 15 %"
+msgstr "dentro de 15 %"
+
+msgid "Tolerances: 5 % for O and Al, 15 % for Au, whose EEDL value at 10 MeV is itself 18 % above ELSEPA. With the earlier log-log interpolation of 1 − ⟨cos θ⟩, O was +20 % and Au −10 % at 1 MeV."
+msgstr "Tolerâncias: 5 % para O e Al, 15 % para Au, cujo valor do EEDL a 10 MeV já está 18 % acima do ELSEPA. Com a antiga interpolação log-log de 1 − ⟨cos θ⟩, O ficava em +20 % e Au em −10 % a 1 MeV."
+
+msgid "Energy-loss straggling"
+msgstr "Flutuação da perda de energia (straggling)"
+
+msgid "**Variance:** the closed-form second moment of the Møller and Bhabha cross sections below the cut-off equals the numerical integral within 0.2 % (electrons and positrons, 15 keV to 10 MeV)."
+msgstr "**Variância:** o segundo momento em forma fechada das seções de choque de Møller e Bhabha abaixo do corte é igual à integral numérica dentro de 0,2 % (elétrons e pósitrons, de 15 keV a 10 MeV)."
+
+msgid "**Sampling:** the sampled soft loss has the requested mean (1 %) and variance (2–3 %) in its three regimes."
+msgstr "**Sorteio:** a perda mole sorteada tem a média (1 %) e a variância (2–3 %) pedidas nos seus três regimes."
+
+msgid "**Independence of the cut-off** (test `straggling_restores_the_fall_off`): for a 1 MeV beam on water, the fall-off of the depth-dose computed with `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with straggling and by 10.6 % without it."
+msgstr "**Independência do corte** (teste `straggling_restores_the_fall_off`): para um feixe de 1 MeV em água, a queda da dose em profundidade calculada com `electron_cut = 100 keV` difere da curva de 10 keV em 3,5 % (rms) com straggling e em 10,6 % sem ele."
+
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Amostragem Compton × Klein-Nishina"
 
@@ -420,12 +495,6 @@ msgstr "+6,5 %"
 msgid "+7.1 %"
 msgstr "+7,1 %"
 
-msgid "+2.6 %"
-msgstr "+2,6 %"
-
-msgid "+3.3 %"
-msgstr "+3,3 %"
-
 msgid "+3.8 %"
 msgstr "+3,8 %"
 
@@ -435,17 +504,11 @@ msgstr "+5,8 %"
 msgid "+1.9 %"
 msgstr "+1,9 %"
 
-msgid "+0.3 %"
-msgstr "+0,3 %"
-
 msgid "80 keV"
 msgstr ""
 
 msgid "+3.9 %"
 msgstr "+3,9 %"
-
-msgid "+2.1 %"
-msgstr "+2,1 %"
 
 msgid "+4.4 %"
 msgstr "+4,4 %"
@@ -459,12 +522,6 @@ msgstr "+1,0 %"
 msgid "+2.3 %"
 msgstr "+2,3 %"
 
-msgid "+3.7 %"
-msgstr "+3,7 %"
-
-msgid "+0.8 %"
-msgstr "+0,8 %"
-
 msgid "+0.5 %"
 msgstr "+0,5 %"
 
@@ -473,9 +530,6 @@ msgstr ""
 
 msgid "−2.0 %"
 msgstr "−2,0 %"
-
-msgid "+2.2 %"
-msgstr "+2,2 %"
 
 msgid "160 keV"
 msgstr ""
@@ -626,9 +680,6 @@ msgstr "0,7 MeV"
 
 msgid "+0.2 %"
 msgstr "+0,2 %"
-
-msgid "+5.3 %"
-msgstr "+5,3 %"
 
 msgid "4 MeV"
 msgstr ""
@@ -879,14 +930,14 @@ msgstr "Placa"
 msgid "water"
 msgstr "água"
 
-msgid "0.983 (+0.05 %)"
-msgstr "0,983 (+0,05 %)"
+msgid "0.983 (+0.07 %)"
+msgstr "0,983 (+0,07 %)"
 
-msgid "0.987 (+0.61 %)"
-msgstr "0,987 (+0,61 %)"
+msgid "0.987 (+0.60 %)"
+msgstr "0,987 (+0,60 %)"
 
-msgid "0.979 (−0.51 %)"
-msgstr "0,979 (−0,51 %)"
+msgid "0.979 (−0.52 %)"
+msgstr "0,979 (−0,52 %)"
 
 msgid "0.981 (−0.15 %)"
 msgstr "0,981 (−0,15 %)"
@@ -894,71 +945,86 @@ msgstr "0,981 (−0,15 %)"
 msgid "aluminium"
 msgstr "alumínio"
 
-msgid "0.944 (−0.40 %)"
-msgstr "0,944 (−0,40 %)"
+msgid "0.945 (−0.28 %)"
+msgstr "0,945 (−0,28 %)"
 
-msgid "0.952 (+0.67 %)"
-msgstr "0,952 (+0,67 %)"
+msgid "0.952 (+0.63 %)"
+msgstr "0,952 (+0,63 %)"
 
-msgid "0.948 (+0.14 %)"
-msgstr "0,948 (+0,14 %)"
+msgid "0.948 (+0.10 %)"
+msgstr "0,948 (+0,10 %)"
 
-msgid "0.944 (−0.41 %)"
-msgstr "0,944 (−0,41 %)"
+msgid "0.944 (−0.45 %)"
+msgstr "0,944 (−0,45 %)"
 
 msgid "gold"
 msgstr "ouro"
 
-msgid "0.657 (−0.17 %)"
-msgstr "0,657 (−0,17 %)"
+msgid "0.626 (−5.0 %)"
+msgstr "0,626 (−5,0 %)"
 
-msgid "0.642 (−3.3 %)"
-msgstr "0,642 (−3,3 %)"
+msgid "0.642 (−1.8 %)"
+msgstr "0,642 (−1,8 %)"
 
-msgid "0.645 (−2.7 %)"
-msgstr "0,645 (−2,7 %)"
+msgid "0.645 (−1.1 %)"
+msgstr "0,645 (−1,1 %)"
 
-msgid "0.689 (+6.3 %)"
-msgstr "0,689 (+6,3 %)"
+msgid "0.689 (+8.1 %)"
+msgstr "0,689 (+8,1 %)"
 
 msgid "Root-mean-square deviation of each depth-dose curve from the mean of the other three codes, over the slices above 10 % of the maximum:"
 msgstr "Desvio quadrático médio de cada curva de dose em profundidade em relação à média dos outros três códigos, nas fatias acima de 10 % do máximo:"
 
-msgid "3.0 %"
-msgstr "3,0 %"
+msgid "1.0 %"
+msgstr "1,0 %"
 
-msgid "6.7 %"
-msgstr "6,7 %"
+msgid "5.8 %"
+msgstr "5,8 %"
 
-msgid "5.2 %"
-msgstr "5,2 %"
+msgid "6.4 %"
+msgstr "6,4 %"
 
 msgid "1.7 %"
 msgstr "1,7 %"
 
-msgid "2.2 %"
-msgstr "2,2 %"
+msgid "2.3 %"
+msgstr "2,3 %"
 
-msgid "2.9 %"
-msgstr "2,9 %"
+msgid "3.0 %"
+msgstr "3,0 %"
 
 msgid "2.6 %"
 msgstr "2,6 %"
 
-msgid "3.3 %"
-msgstr "3,3 %"
+msgid "3.2 %"
+msgstr "3,2 %"
 
-msgid "1.6 %"
-msgstr "1,6 %"
-
-msgid "9.5 %"
-msgstr "9,5 %"
-
-msgid "21 %"
+msgid "11 %"
 msgstr ""
 
-msgid "In the three slabs, Guaraci is the closest or among the closest to the other codes. In gold, the reference codes themselves differ by up to 50 % beyond the maximum, and Guaraci lies between them."
-msgstr "Nas três placas, o Guaraci é o código mais próximo, ou um dos mais próximos, dos outros. No ouro, os próprios códigos de referência diferem em até 50 % além do máximo, e o Guaraci fica entre eles."
+msgid "6.1 %"
+msgstr "6,1 %"
+
+msgid "6.2 %"
+msgstr "6,2 %"
+
+msgid "23 %"
+msgstr ""
+
+msgid "**Water and aluminium:** Guaraci is the closest code to the others (1.0 % and 2.3 %)."
+msgstr "**Água e alumínio:** o Guaraci é o código mais próximo dos outros (1,0 % e 2,3 %)."
+
+msgid "**Gold:** EGSnrc and GATE agree with each other within 0.6 %, and FLUKA puts much more energy at depth (25 % from them). Guaraci is 4.8 % from the mean of EGSnrc and GATE, with a little more backscattering: it absorbs 0.626 of the beam energy, against 0.642 and 0.645. The rest comes from the EEDL data, whose transport cross section of gold is 5 to 8 % above ELSEPA between 1 and 2 MeV."
+msgstr "**Ouro:** o EGSnrc e o GATE concordam entre si dentro de 0,6 %, e o FLUKA põe muito mais energia em profundidade (25 % deles). O Guaraci fica a 4,8 % da média do EGSnrc e do GATE, com um pouco mais de retroespalhamento: absorve 0,626 da energia do feixe, contra 0,642 e 0,645. O resto vem dos dados do EEDL, cuja seção de choque de transporte do ouro fica 5 a 8 % acima do ELSEPA entre 1 e 2 MeV."
+
+msgid "**Version 0.3 (stage 3):** the elastic transport cross section between the EEDL angular tables (256 keV to 10 MeV) and the deflection by the atomic electrons, Z(Z + 1) (chapter 7 of Volume I). Before them, Guaraci was 8.9 % from EGSnrc and GATE in gold (it penetrated too deep, with too little backscattering), and its good agreement in water (3.0 %) came from two errors that compensated each other. Energy-loss straggling changes these curves by less than 2 %."
+msgstr "**Versão 0.3 (etapa 3):** a seção de choque de transporte elástica entre as tabelas angulares do EEDL (de 256 keV a 10 MeV) e a deflexão pelos elétrons atômicos, Z(Z + 1) (capítulo 7 do Volume I). Antes delas, o Guaraci ficava a 8,9 % do EGSnrc e do GATE no ouro (penetrava fundo demais, com pouco retroespalhamento), e a sua boa concordância na água (3,0 %) vinha de dois erros que se compensavam. O straggling da perda de energia muda essas curvas em menos de 2 %."
+
+msgid "![Electron beam on thick slabs: depth-dose curves](../_static/validation/electron_slab.png)"
+msgstr "![Feixe de elétrons em placas espessas: curvas de dose em profundidade](../_static/validation/electron_slab.png)"
+
+msgid "Electron beam on thick slabs: depth-dose curves"
+msgstr "Feixe de elétrons em placas espessas: curvas de dose em profundidade"
 
 msgid "Pulse-height spectra in a NaI crystal"
 msgstr "Espectros de altura de pulso num cristal de NaI"
