@@ -842,8 +842,12 @@ impl ElectronMaterial {
                 let sb = c.3 * BARN * tab(&el.brem_cross_section) * hard;
                 s_rad += rad;
                 s_rad_soft += rad * soft;
-                let tr = c.3 * BARN * tab(&el.elastic_transport);
-                let large = c.3 * BARN * tab(&el.elastic_large);
+                // the atomic electrons also deflect the projectile: the elastic
+                // (nuclear) Z² becomes Z(Z + 1), as in the multiple-scattering
+                // theories of Molière and Bethe used by EGSnrc and Geant4
+                let electrons = 1.0 + 1.0 / c.0 as f64;
+                let tr = c.3 * BARN * tab(&el.elastic_transport) * electrons;
+                let large = c.3 * BARN * tab(&el.elastic_large) * electrons;
                 inv_tr += tr;
                 m.elastic_partial[ci][k] = large;
                 m.elastic_mean[ci][k] = if large > 0.0 { (tr / large).min(2.0) } else { 0.0 };

@@ -204,6 +204,38 @@ fn straggling_restores_the_fall_off() {
     );
 }
 
+/// Elastic transport cross sections of the converted EEDL data in the gap of
+/// its angular tables (256 keV to 10 MeV) against ELSEPA (Salvat, Jablonski
+/// and Powell, Comput. Phys. Commun. 165 (2005) 157; Dirac partial waves,
+/// Dirac–Fock density, Furness–McCarthy exchange), in barn. For gold the
+/// EEDL itself is 18 % above ELSEPA at 10 MeV, and the interpolated values
+/// approach that difference near the end of the gap (+8 % at 2 MeV). The
+/// former log-log interpolation of 1 − ⟨cos θ⟩ gave +20 % for oxygen and
+/// −10 % for gold at 1 MeV.
+#[test]
+fn elastic_transport_in_the_table_gap() {
+    let Some(e) = electron_data() else { return };
+    let reference = [
+        (8, 0.05, [(0.5, 130.21), (1.0, 45.166), (2.0, 15.438), (5.0, 3.4351)]),
+        (13, 0.05, [(0.5, 332.75), (1.0, 115.88), (2.0, 39.747), (5.0, 8.8743)]),
+        (79, 0.15, [(0.5, 12756.6), (1.0, 4562.5), (2.0, 1574.2), (5.0, 347.03)]),
+    ];
+    for (z, tolerance, points) in reference {
+        let el = &e[&z];
+        let table = guaraci_data::Table {
+            x: el.energy.clone(),
+            y: el.elastic_transport.clone(),
+        };
+        for (energy, elsepa) in points {
+            let value = table.eval(energy);
+            assert!(
+                (value / elsepa - 1.0).abs() < tolerance,
+                "Z {z} at {energy} MeV: {value} b, ELSEPA {elsepa} b"
+            );
+        }
+    }
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])

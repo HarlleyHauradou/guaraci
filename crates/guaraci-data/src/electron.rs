@@ -219,6 +219,53 @@ fn at_energy_loglog(energies: &[f64], values: &[f64], e: f64) -> f64 {
     (values[i].ln() + f * (values[i + 1] / values[i]).ln()).exp()
 }
 
+/// Elastic transport cross section σ_tr = σ_el (1 − ⟨cos θ⟩) of screened
+/// Rutherford scattering (barn), with the screening parameter of Molière:
+/// σ_tr = 2π (Z e²/pv)² [ln(1 + 1/η) − 1/(1 + η)],
+/// η = (ħ/2pa)² (1.13 + 3.76 (αZ/β)²), a = 0.885 a₀ Z^(−1/3).
+/// `t` in eV.
+pub fn screened_rutherford_transport(z: u32, t: f64) -> f64 {
+    const ME: f64 = 0.510_998_95e6; // eV
+    const HC: f64 = 1.973_269_804e-5; // eV·cm
+    const E2: f64 = 1.439_964_548e-7; // e²/(4πε₀), eV·cm
+    const A0: f64 = 0.529_177_210_903e-8; // cm
+    const ALPHA: f64 = 1.0 / 137.035_999;
+    let zf = z as f64;
+    let pc = (t * (t + 2.0 * ME)).sqrt();
+    let beta = pc / (t + ME);
+    let pv = pc * beta;
+    let a = 0.885 * A0 * zf.powf(-1.0 / 3.0);
+    let eta = (HC / (2.0 * pc * a)).powi(2) * (1.13 + 3.76 * (ALPHA * zf / beta).powi(2));
+    let r = zf * E2 / pv;
+    2.0 * std::f64::consts::PI * r * r * ((1.0 + 1.0 / eta).ln() - 1.0 / (1.0 + eta)) * 1e24
+}
+
+/// Transport cross section (barn) at energy `e` (eV) from the angular tables
+/// at the energies `mu_e`, with 1 − ⟨μ⟩ of the large-angle part.
+///
+/// Between close tabulated energies, 1 − ⟨μ⟩ is interpolated log-log. Across
+/// a wide gap (the EEDL has no tables between 256 keV and 10 MeV), the ratio
+/// of the tabulated transport cross section to the screened Rutherford one is
+/// interpolated linearly in ln E instead: this ratio (the Mott correction,
+/// 1.27 to 1.33 for gold) varies slowly, while 1 − ⟨μ⟩ does not follow a
+/// power law over such a range.
+fn transport_cross_section(z: u32, mu_e: &[f64], one_minus_mu: &[f64], large: &Tab1, e: f64) -> f64 {
+    let sig_large = |x: f64| interp(&large.x, &large.y, x);
+    let n = mu_e.len();
+    if n >= 2 && e > mu_e[0] && e < mu_e[n - 1] {
+        let i = mu_e.partition_point(|&v| v <= e) - 1;
+        let (e0, e1) = (mu_e[i], mu_e[i + 1]);
+        if e1 / e0 > 4.0 {
+            let ratio =
+                |k: usize| sig_large(mu_e[k]) * one_minus_mu[k] / screened_rutherford_transport(z, mu_e[k]).max(1e-300);
+            let f = (e / e0).ln() / (e1 / e0).ln();
+            let r = ratio(i) + f * (ratio(i + 1) - ratio(i));
+            return r * screened_rutherford_transport(z, e);
+        }
+    }
+    sig_large(e) * at_energy_loglog(mu_e, one_minus_mu, e)
+}
+
 /// Read an ENDF-6 electro-atomic file and derive the transport quantities.
 pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfError> {
     let secs = endf::sections(file, text);
@@ -372,9 +419,8 @@ pub fn read_electron(file: &str, text: &str) -> Result<ElementElectron, EndfErro
             }
         }
         let sig_large = interp(&el_large.x, &el_large.y, e);
-        // the angular tables are sparse (e.g. 256 keV, then 10 MeV) and 1 − ⟨μ⟩
-        // falls roughly as 1/E: interpolate it log-log
-        let tr = sig_large * at_energy_loglog(&mu_e, &one_minus_mu, e);
+        let tr = transport_cross_section(z, &mu_e, &one_minus_mu, &el_large, e);
+        debug_assert!(tr >= 0.0 && sig_large >= 0.0);
         out.energy.push(e * EV);
         out.stopping_collision.push(s_col * EV);
         out.stopping_radiative.push(s_rad * EV);
