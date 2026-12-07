@@ -1,4 +1,4 @@
-# 7. Electron and positron physics
+# 7. Electron, positron and alpha physics
 
 Module `guaraci-core/src/electron.rs`, used by `transport.rs`. Units: MeV, cm,
 g/cm³. Electrons and positrons are transported with the physics list
@@ -310,6 +310,46 @@ first-forbidden unique branches the shape factor p² + q² leaves out the
 Coulomb correction λ₂, and the mean is a little high: 946 keV for the main
 Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %).
 
+## Alpha particles
+
+Alphas (sources with `particle = alpha`) are transported with the list
+`photon_electron`; with `photon_local` they deposit their energy where they
+are emitted. Module `guaraci-core/src/alpha.rs`.
+
+- **Electronic stopping power:**
+  - up to 8 MeV, the parametrisation of ICRU Report 49 for helium ions in the
+    elements (Ziegler type, five coefficients per element, Z = 1–92; the values
+    tabulated in Geant4), combined by the Bragg rule;
+  - in condensed materials (density above 0.01 g/cm³) the hydrogen and oxygen
+    terms are multiplied by the ratio of the ICRU 49 parametrisation of liquid
+    water to the Bragg sum of its atoms. The elemental fits are for gases, and
+    this phase factor removes most of the difference: without it, liquid water
+    and muscle come out 14 % too high at 10 keV and 5–9 % at 0.5–1 MeV. The
+    factor is used up to 1 MeV and goes linearly in ln E to 1 at 4 MeV;
+  - above 8 MeV, the Bethe formula with the Bloch and density-effect
+    corrections, multiplied by 1 + c · (8 MeV)/E with c chosen so that the two
+    agree at 8 MeV (this factor stands for the shell and Barkas corrections).
+- **Nuclear stopping power:** the universal screening of Ziegler, Biersack and
+  Littmark (ZBL), by the Bragg rule. It is below 2 % of the total above
+  100 keV.
+- **Transport:** continuous slowing down in steps that lose at most 10 % of the
+  energy and end at volume boundaries. The energy lost is deposited at a
+  uniform point of the step.
+  - **Straggling:** the soft electronic loss fluctuates with the Bohr variance
+    of the collisions below the δ-ray threshold, sampled as for electrons.
+  - **δ-rays:** above `electron_cut`, from the cross section of a spin-0
+    particle on free electrons (maximum transfer 2mₑc²β²γ²/(1 + 2γmₑ/M +
+    (mₑ/M)²), about 3 keV for 5.5 MeV alphas, so with the default cut-off there
+    are none).
+  - **Multiple scattering:** a Gaussian deflection at the end of each step,
+    with the width of Rossi, θ₀ = 13.6 MeV · 2/(βcp) · √(s/X₀).
+  - **Cut-off:** below `alpha_cut` (default 10 keV, minimum 1 keV) the alpha
+    deposits its energy on the spot.
+- **Accuracy** (chapter 9), against ASTAR from 10 keV to 10 MeV:
+  - electronic stopping powers within 2.5 % in water, muscle, adipose tissue,
+    aluminium, copper and air, and within 4 % in bone and A-150;
+  - CSDA ranges at 5.5 MeV within 1 % in all of these, and in gold.
+
 ## Limitations
 
 - The soft bremsstrahlung losses keep their mean value (no straggling).
@@ -319,3 +359,12 @@ Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %).
 - Annihilation in flight and at rest gives two photons only (the three-photon
   annihilation, about 0.3 %, is neglected), with the atomic electron at rest
   (the small angular spread from its motion, about 0.5°, is neglected).
+- **Alphas:**
+  - There is no charge exchange: the effective charge at low energy enters
+    only through the ICRU 49 fit.
+  - Above 8 MeV the stopping power of heavy elements lacks the shell
+    correction (gold: +7 % at 20 MeV). Alphas from radioactive decay are below
+    9 MeV.
+  - Below 100 keV, the elemental fit for gold is 7–15 % below ASTAR.
+  - Nuclear reactions are not simulated.
+  - The recoil nuclei of nuclear stopping deposit their energy on the spot.

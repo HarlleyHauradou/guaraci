@@ -393,6 +393,36 @@ msgstr "**Fotones:** la energía y el momento se conservan en cada aniquilación
 msgid "**Fraction in flight** (test `positron_annihilation_in_flight`): 1 MeV positrons in water, with the 511 keV photons counted far away. 3.35 % of the positrons annihilate in flight, against 3.55 % from the CSDA estimate 1 − exp(−∫ Σ_an/S dE). The simulation is a little lower, as expected: the δ-rays shorten the path of the positron."
 msgstr "**Fracción en vuelo** (prueba `positron_annihilation_in_flight`): positrones de 1 MeV en agua, con los fotones de 511 keV contados lejos. El 3,35 % de los positrones se aniquila en vuelo, frente al 3,55 % de la estimación CSDA 1 − exp(−∫ Σ_an/S dE). La simulación queda un poco por debajo, como se espera: los rayos δ acortan el camino del positrón."
 
+msgid "Alpha particles"
+msgstr "Partículas alfa"
+
+msgid "**Stopping power and range** (test `stopping_and_range_vs_astar`), against NIST ASTAR (ICRU Report 49):"
+msgstr "**Poder de frenado y alcance** (prueba `stopping_and_range_vs_astar`), frente a NIST ASTAR (ICRU Report 49):"
+
+msgid "electronic stopping powers within 3 % from 1 to 20 MeV (gold to 8 MeV), and within 5 % at 100 keV, in water, muscle (ICRP), aluminium, gold and air;"
+msgstr "poderes de frenado electrónico dentro del 3 % de 1 a 20 MeV (oro hasta 8 MeV), y dentro del 5 % a 100 keV, en agua, músculo (ICRP), aluminio, oro y aire;"
+
+msgid "CSDA ranges at 5.5 and 8 MeV within 2 %, and at 1 MeV within 6 %."
+msgstr "alcances CSDA a 5,5 y 8 MeV dentro del 2 %, y a 1 MeV dentro del 6 %."
+
+msgid "**δ-rays** (test `delta_rays`): the energy lost above the cut-off and the cross section equal the integrals of the spin-0 cross section, and the sampled δ-ray energies have its mean."
+msgstr "**Rayos δ** (prueba `delta_rays`): la energía perdida por encima del corte y la sección eficaz son iguales a las integrales de la sección eficaz de espín 0, y las energías muestreadas de los rayos δ tienen su media."
+
+msgid "**Bragg curve** (test `alpha_bragg_curve_in_water`): 5.5 MeV alphas in water."
+msgstr "**Curva de Bragg** (prueba `alpha_bragg_curve_in_water`): alfas de 5,5 MeV en agua."
+
+msgid "The energy balance closes to 10⁻⁹."
+msgstr "El balance de energía cierra a 10⁻⁹."
+
+msgid "The distal 50 % point is within 3 % of the ASTAR projected range (43.18 µm). It lies about 1 µm before it, because the stopping power halves below 0.1 MeV, whose residual range is 1.4 µm."
+msgstr "El punto distal del 50 % queda dentro del 3 % del alcance proyectado de ASTAR (43,18 µm). Queda cerca de 1 µm antes, porque el poder de frenado cae a la mitad por debajo de 0,1 MeV, cuyo alcance residual es 1,4 µm."
+
+msgid "The peak is at 38–39 µm."
+msgstr "El pico está en 38–39 µm."
+
+msgid "**Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at 42.3, 24.3 and 9.2 µm, against the ASTAR projected ranges of 43.18, 24.45 and 9.38 µm."
+msgstr "**Benchmark** `validation/alpha_slab/`: alfas de 5,5 MeV en agua, aluminio y oro, frente a GATE y FLUKA. Solo Guaraci: puntos distales del 50 % en 42,3, 24,3 y 9,2 µm, frente a los alcances proyectados de ASTAR de 43,18, 24,45 y 9,38 µm."
+
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Muestreo Compton frente a Klein-Nishina"
 

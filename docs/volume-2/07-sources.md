@@ -17,8 +17,10 @@ Choose **one** of:
 | `energy` (+ `intensity`, `particle`) | `energy = [140.5, 364.5] keV`, `intensity = [0.89, 0.81]` | lines of your own (intensity = particles per decay; default 1) |
 
 With `energy`, the key `particle` chooses what is emitted: `photon` (the
-default), `electron` or `positron`. Electron and positron sources need the list
-`photon_electron`:
+default), `electron`, `positron` or `alpha`. Electron and positron sources need
+the list `photon_electron`. Alpha sources are transported with
+`photon_electron`, and with `photon_local` deposit their energy at the
+emission point:
 
 ```gci
 [source beam]

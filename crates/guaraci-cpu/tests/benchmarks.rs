@@ -278,7 +278,9 @@ fn positron_annihilation_in_flight() {
 
 /// 5.5 MeV alphas in water: the distal 50 % point of the Bragg curve is
 /// close to the ASTAR projected range (43.18 µm; ICRU Report 49), and all the
-/// energy is accounted for.
+/// energy is accounted for. For alphas it lies about 1 µm before the end of
+/// the range: the stopping power halves below 0.1 MeV, whose residual range
+/// is 1.4 µm.
 #[test]
 fn alpha_bragg_curve_in_water() {
     let text = "[physics]\nfluorescence = off\n\

@@ -25,8 +25,9 @@ Keys marked with * are required. The default value applies when the key is omitt
 | `pair` | on/off | on | pair production |
 | `photon_cut` | energy | 1 keV | below this, a photon deposits its energy on the spot; bremsstrahlung photons are produced above it (at least 1 keV) |
 | `electron_cut` | energy | 10 keV | below this, an electron or positron deposits its energy on the spot; knock-on electrons (δ-rays) are produced above it. Minimum 1 keV |
-| `particles` | list | from the list | transported particles: `photon`, `electron`, `positron` (like the MODE card of MCNP) |
+| `particles` | list | from the list | transported particles: `photon`, `electron`, `positron`, `alpha` (like the MODE card of MCNP); charged particles are transported together |
 | `fluorescence` | on/off | on with `photon_electron`, off with `photon_local` | photoelectric absorption per subshell and Compton scattering on bound electrons; the vacancies relax by X-rays and Auger electrons (atomic relaxation data of ENDF/B-VIII.0, downloaded on first use). With `off`, the photo-electron takes the whole photon energy |
+| `alpha_cut` | energy | 10 keV | below this, an alpha deposits its energy on the spot. Minimum 1 keV |
 | `straggling` | on/off | on | the energy lost by electrons and positrons in soft collisions fluctuates around its mean (energy-loss straggling); with `off`, it is the mean value |
 | `electron_impact_ionisation` | on/off | off | electrons and positrons also leave inner-shell vacancies, which relax in the same way. Needs `fluorescence = on` and electron transport |
 

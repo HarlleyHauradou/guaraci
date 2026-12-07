@@ -114,6 +114,28 @@ itself 18 % above ELSEPA. With the earlier log-log interpolation of
   1 − exp(−∫ Σ_an/S dE). The simulation is a little lower, as expected: the
   δ-rays shorten the path of the positron.
 
+## Alpha particles
+
+- **Stopping power and range** (test `stopping_and_range_vs_astar`), against
+  NIST ASTAR (ICRU Report 49):
+  - electronic stopping powers within 3 % from 1 to 20 MeV (gold to 8 MeV),
+    and within 5 % at 100 keV, in water, muscle (ICRP), aluminium, gold and
+    air;
+  - CSDA ranges at 5.5 and 8 MeV within 2 %, and at 1 MeV within 6 %.
+- **δ-rays** (test `delta_rays`): the energy lost above the cut-off and the
+  cross section equal the integrals of the spin-0 cross section, and the
+  sampled δ-ray energies have its mean.
+- **Bragg curve** (test `alpha_bragg_curve_in_water`): 5.5 MeV alphas in water.
+  - The energy balance closes to 10⁻⁹.
+  - The distal 50 % point is within 3 % of the ASTAR projected range
+    (43.18 µm). It lies about 1 µm before it, because the stopping power halves
+    below 0.1 MeV, whose residual range is 1.4 µm.
+  - The peak is at 38–39 µm.
+- **Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium
+  and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at
+  42.3, 24.3 and 9.2 µm, against the ASTAR projected ranges of 43.18, 24.45
+  and 9.38 µm.
+
 ## Compton sampling vs Klein-Nishina
 
 For S(x) = Z (free electrons), the distribution of cos θ in 20 bins is compared
