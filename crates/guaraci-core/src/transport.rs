@@ -2,8 +2,8 @@
 
 use crate::atom::{Atom, Emitted};
 use crate::electron::{
-    brem_photon_direction, compton_electron_direction, delta_directions, sample_delta_energy, sample_sauter,
-    sample_soft_loss, sample_soft_scattering,
+    brem_photon_direction, compton_electron_direction, delta_directions, sample_annihilation, sample_delta_energy,
+    sample_sauter, sample_soft_loss, sample_soft_scattering,
 };
 use crate::geometry::PUSH;
 use crate::physics::{interact, Interaction, ELECTRON_MASS};
@@ -599,7 +599,13 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
         let e_low_c = e_low.max(p.electron_cut);
         let (d1, b1) = em.hard(g, e_low_c, positron);
         let el1 = em.hard_elastic(g, e_low_c);
-        let sigma_max = (d0 + b0 + el0).max(d1 + b1 + el1);
+        // positrons also annihilate in flight
+        let (a0, a1) = if positron {
+            (em.annihilation(g, e.energy), em.annihilation(g, e_low_c))
+        } else {
+            (0.0, 0.0)
+        };
+        let sigma_max = (d0 + b0 + el0 + a0).max(d1 + b1 + el1 + a1);
         let s_hard = if sigma_max > 0.0 {
             -(1.0 - rng.uniform()).ln() / sigma_max
         } else {
@@ -726,6 +732,21 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
                     vol: e.vol,
                 });
                 e.energy -= k;
+            } else if positron && u < sd + sb + em.annihilation(g, e.energy) {
+                // annihilation in flight: two photons share the kinetic
+                // energy and the two rest masses, which enter the balance here
+                let ((e1, d1), (e2, d2)) = sample_annihilation(e.energy, e.dir, rng);
+                t.emitted += 2.0 * ELECTRON_MASS;
+                for (energy, dir) in [(e1, d1), (e2, d2)] {
+                    stack.push(Particle {
+                        kind: Kind::Photon,
+                        pos: e.pos,
+                        dir,
+                        energy,
+                        vol: e.vol,
+                    });
+                }
+                return;
             }
             // otherwise a rejected (virtual) event: nothing happens
         }

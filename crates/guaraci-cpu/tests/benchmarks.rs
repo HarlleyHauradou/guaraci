@@ -236,6 +236,46 @@ fn elastic_transport_in_the_table_gap() {
     }
 }
 
+/// Positron annihilation in flight: the fraction of 1 MeV positrons that
+/// annihilate before stopping in water is close to the CSDA estimate
+/// 1 − exp(−∫ Σ_an/S dE) with the total stopping power. Photons do not
+/// interact; the annihilations at rest give two 511 keV photons each, counted
+/// with the fluence in a thin vacuum shell far away (radial photons). The
+/// discrete (δ-ray) losses make the simulated fraction a little lower.
+#[test]
+fn positron_annihilation_in_flight() {
+    let text = "[physics]\nphotoelectric = off\ncompton = off\nrayleigh = off\npair = off\nfluorescence = off\n\
+                [material Vac]\ndensity = 1e-10 g/cm3\ncomposition = { H = 1 }\n\
+                [world]\nmaterial = Vac\nsize = 110\n\
+                [volume shell]\nshape = sphere\nradius = 50.01 cm\nmaterial = Vac\n\
+                [volume inner]\nparent = shell\nshape = sphere\nradius = 50 cm\nmaterial = Vac\n\
+                [volume water]\nparent = inner\nshape = sphere\nradius = 1 cm\nmaterial = Water\n\
+                [source]\nparticle = positron\nenergy = 1 MeV\nposition = [0, 0, 0]\n\
+                [probe sp]\ntype = spectrum\nin = shell\nemax = 1100 keV\nbins = 1100\n";
+    let Some(p) = problem(text) else { return };
+    let n = 200_000;
+    let r = run(&p, &options(n, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+    // photons per positron at 511 keV: track length in the shell / its thickness
+    let at_rest = r.total.cells[0][505..517].iter().sum::<f64>() / 0.01 / n as f64;
+    let in_flight = 1.0 - at_rest / 2.0;
+    // CSDA estimate
+    let water = p.materials.iter().position(|m| m.name == "Water").unwrap();
+    let em = &p.emats[water];
+    let (lo, hi) = (p.electron_cut.ln(), 1.0_f64.ln());
+    let steps = 4000;
+    let integral: f64 = (0..steps)
+        .map(|i| {
+            let e = (lo + (hi - lo) * (i as f64 + 0.5) / steps as f64).exp();
+            em.annihilation(&p.egrid, e) / em.total_stopping(&p.egrid, e, true) * e * (hi - lo) / steps as f64
+        })
+        .sum();
+    let expected = 1.0 - (-integral).exp();
+    assert!(
+        (in_flight / expected - 1.0).abs() < 0.10,
+        "in flight: {in_flight} per positron, CSDA estimate {expected}"
+    );
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])

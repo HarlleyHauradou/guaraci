@@ -337,6 +337,53 @@ pub fn sample_delta_energy(t: f64, cut: f64, positron: bool, rng: &mut impl Rng)
     }
 }
 
+/// Classical electron radius, cm (CODATA 2018).
+pub const ELECTRON_RADIUS: f64 = 2.817_940_326_2e-13;
+
+/// Heitler cross section (cm² per electron) for the two-photon annihilation
+/// of a positron of kinetic energy `t` (MeV) with a free electron at rest.
+pub fn heitler_cross_section(t: f64) -> f64 {
+    if t <= 0.0 {
+        return 0.0;
+    }
+    let g = t / ELECTRON_MASS + 1.0;
+    let s = (g * g - 1.0).sqrt();
+    std::f64::consts::PI * ELECTRON_RADIUS * ELECTRON_RADIUS / (g + 1.0)
+        * ((g * g + 4.0 * g + 1.0) / (g * g - 1.0) * (g + s).ln() - (g + 3.0) / s)
+}
+
+/// Annihilation in flight of a positron of kinetic energy `t` moving along
+/// `dir`, with an electron at rest: the energies and directions of the two
+/// photons, ((E₁, d₁), (E₂, d₂)). The energy fraction of the first photon is
+/// sampled from the Heitler cross section (method of Geant4's
+/// G4eeToTwoGammaModel); its direction follows from the kinematics, and the
+/// second photon takes the rest of the energy and momentum.
+pub fn sample_annihilation(t: f64, dir: Vec3, rng: &mut impl Rng) -> ((f64, Vec3), (f64, Vec3)) {
+    let tau = t / ELECTRON_MASS;
+    let gam = tau + 1.0;
+    let tau2 = tau + 2.0;
+    let sqgrate = 0.5 * (tau / tau2).sqrt();
+    let sqg2m1 = (tau * tau2).sqrt();
+    let (emin, emax) = (0.5 - sqgrate, 0.5 + sqgrate);
+    let ln_ratio = (emax / emin).ln();
+    let eps = loop {
+        let eps = emin * (ln_ratio * rng.uniform()).exp();
+        let reject = 1.0 - eps + (2.0 * gam * eps - 1.0) / (eps * tau2 * tau2);
+        if reject >= rng.uniform() {
+            break eps;
+        }
+    };
+    let total = t + 2.0 * ELECTRON_MASS;
+    let cos = ((eps * tau2 - 1.0) / (eps * sqg2m1)).clamp(-1.0, 1.0);
+    let e1 = eps * total;
+    let d1 = dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
+    // momentum conservation: p₂ = p₊ − p₁ (MeV/c)
+    let p_pos = (t * (t + 2.0 * ELECTRON_MASS)).sqrt();
+    let p2 = dir * p_pos - d1 * e1;
+    let d2 = if p2.norm() > 0.0 { p2.normalized() } else { -d1 };
+    ((e1, d1), (total - e1, d2))
+}
+
 /// Directions after a knock-on collision: (primary, δ-ray), from energy and
 /// momentum conservation with the target electron at rest.
 pub fn delta_directions(t: f64, w: f64, dir: Vec3, rng: &mut impl Rng) -> (Vec3, Vec3) {
@@ -736,6 +783,8 @@ pub struct ElectronMaterial {
     pub sigma_delta_minus: Vec<f64>,
     pub sigma_delta_plus: Vec<f64>,
     pub sigma_brem: Vec<f64>,
+    /// Macroscopic cross section of positron annihilation in flight, 1/cm.
+    pub sigma_annihilation: Vec<f64>,
     /// Hard bremsstrahlung cross section of each element, 1/cm.
     brem_partial: Vec<Vec<f64>>,
     brem: Vec<BremSampler>,
@@ -813,6 +862,7 @@ impl ElectronMaterial {
             sigma_delta_minus: vec![0.0; n],
             sigma_delta_plus: vec![0.0; n],
             sigma_brem: vec![0.0; n],
+            sigma_annihilation: vec![0.0; n],
             brem_partial: vec![vec![0.0; n]; components.len()],
             brem: components.iter().map(|c| BremSampler::new(&c.4.brem_spectra)).collect(),
             elastic_cut: vec![0.0; n],
@@ -857,6 +907,7 @@ impl ElectronMaterial {
             m.inv_transport[k] = inv_tr.max(1e-30);
             m.split_elastic(e, k);
             m.sigma_brem[k] = sig_brem;
+            m.sigma_annihilation[k] = AVOGADRO * z_over_a * density * heitler_cross_section(e);
             let col_minus = bethe_collision(e, i_ev, z_over_a, density, &de, false);
             let col_plus = bethe_collision(e, i_ev, z_over_a, density, &de, true);
             m.stopping_full_minus[k] = col_minus + s_rad;
@@ -1045,6 +1096,12 @@ impl ElectronMaterial {
             at,
         );
         (d.max(0.0), lerp(&self.sigma_brem, at).max(0.0))
+    }
+
+    /// Macroscopic cross section (1/cm) of annihilation in flight of a positron of energy `e`.
+    #[inline]
+    pub fn annihilation(&self, grid: &Grid, e: f64) -> f64 {
+        lerp(&self.sigma_annihilation, grid.locate(e)).max(0.0)
     }
 
     /// Bremsstrahlung photon energy (MeV) for an electron of energy `e`.
@@ -1284,6 +1341,74 @@ pub fn atom_density(density: f64, mass_fraction: f64, atomic_mass: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::rng::{Philox, StreamRng};
+
+    /// Heitler: the closed form equals the integral of the differential cross
+    /// section π r_e² / (2(γ+1)(γ²−1)) [S(ζ) + S(1−ζ)] over the energy
+    /// fraction ζ of one photon, tends to the Dirac limit π r_e²/β at low
+    /// energy, and the sampled photons conserve energy and momentum and follow
+    /// the differential cross section.
+    #[test]
+    fn annihilation_in_flight() {
+        let dsdz = |g: f64, z: f64| {
+            let s = |z: f64| -(g + 1.0).powi(2) + (g * g + 4.0 * g + 1.0) / z - 1.0 / (z * z);
+            std::f64::consts::PI * ELECTRON_RADIUS * ELECTRON_RADIUS / (2.0 * (g + 1.0) * (g * g - 1.0))
+                * (s(z) + s(1.0 - z))
+        };
+        for t in [0.01, 0.1, 0.5, 1.0, 5.0] {
+            let g = t / ELECTRON_MASS + 1.0;
+            let zmin = 1.0 / (g + 1.0 + (g * g - 1.0).sqrt());
+            let n = 200_000;
+            let h = (1.0 - 2.0 * zmin) / n as f64;
+            let integral: f64 = (0..n).map(|i| dsdz(g, zmin + (i as f64 + 0.5) * h) * h).sum();
+            let closed = heitler_cross_section(t);
+            assert!((integral / closed - 1.0).abs() < 1e-3, "T {t}: {integral} vs {closed}");
+        }
+        // Dirac limit
+        let t = 1e-5;
+        let beta = (1.0 - 1.0 / (t / ELECTRON_MASS + 1.0).powi(2)).sqrt();
+        let limit = std::f64::consts::PI * ELECTRON_RADIUS * ELECTRON_RADIUS / beta;
+        assert!((heitler_cross_section(t) / limit - 1.0).abs() < 0.01);
+
+        let mut rng = Philox::stream(9, 0);
+        let t = 1.0;
+        let g = t / ELECTRON_MASS + 1.0;
+        let zmin = 1.0 / (g + 1.0 + (g * g - 1.0).sqrt());
+        let bins = 10;
+        let mut hist = vec![0.0; bins];
+        let n = 200_000;
+        let dir = Vec3::new(0.0, 0.0, 1.0);
+        let p_pos = (t * (t + 2.0 * ELECTRON_MASS)).sqrt();
+        for _ in 0..n {
+            let ((e1, d1), (e2, d2)) = sample_annihilation(t, dir, &mut rng);
+            assert!((e1 + e2 - (t + 2.0 * ELECTRON_MASS)).abs() < 1e-12);
+            let p = d1 * e1 + d2 * e2 - dir * p_pos;
+            assert!(p.norm() < 1e-9, "momentum not conserved: {}", p.norm());
+            // the two photons together follow S(ζ) + S(1 − ζ)
+            for e in [e1, e2] {
+                let z = e / (t + 2.0 * ELECTRON_MASS);
+                let b = (((z - zmin) / (1.0 - 2.0 * zmin)) * bins as f64) as usize;
+                hist[b.min(bins - 1)] += 1.0;
+            }
+        }
+        // expected counts from the differential cross section
+        let w = (1.0 - 2.0 * zmin) / bins as f64;
+        let expected: Vec<f64> = (0..bins)
+            .map(|b| {
+                let m = 2000;
+                (0..m)
+                    .map(|i| dsdz(g, zmin + w * (b as f64 + (i as f64 + 0.5) / m as f64)) * w / m as f64)
+                    .sum()
+            })
+            .collect();
+        let total: f64 = expected.iter().sum();
+        let chi2: f64 = (0..bins)
+            .map(|b| {
+                let e = expected[b] / total * 2.0 * n as f64;
+                (hist[b] - e).powi(2) / e
+            })
+            .sum();
+        assert!(chi2 < 30.0, "chi2 {chi2}, histogram {hist:?}");
+    }
 
     /// The closed-form straggling equals ∫ W² dΣ/dW dW, with dΣ/dW taken
     /// numerically from the cross section above W (Møller and Bhabha).
