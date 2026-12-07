@@ -1,5 +1,6 @@
 //! The history loop: sample a decay, follow every photon, score the probes.
 
+use crate::alpha::{self, delta_cos, sample_scattering_cos};
 use crate::atom::{Atom, Emitted};
 use crate::electron::{
     brem_photon_direction, compton_electron_direction, delta_directions, sample_annihilation, sample_delta_energy,
@@ -21,9 +22,9 @@ pub struct Tally {
     /// Energy carried out of the world (all particles).
     pub escaped: f64,
     /// Energy and number of particles leaving the world, by kind
-    /// (photon, electron, positron).
-    pub escaped_energy: [f64; 3],
-    pub escaped_count: [u64; 3],
+    /// (photon, electron, positron, alpha).
+    pub escaped_energy: [f64; 4],
+    pub escaped_count: [u64; 4],
     /// Energy emitted (photons + local electrons).
     pub emitted: f64,
     pub histories: u64,
@@ -39,8 +40,8 @@ impl Tally {
             cells: p.probes.iter().map(|pr| vec![0.0; pr.cells()]).collect(),
             deposited: 0.0,
             escaped: 0.0,
-            escaped_energy: [0.0; 3],
-            escaped_count: [0; 3],
+            escaped_energy: [0.0; 4],
+            escaped_count: [0; 4],
             emitted: 0.0,
             histories: 0,
             photons: 0,
@@ -56,7 +57,7 @@ impl Tally {
         }
         self.deposited += o.deposited;
         self.escaped += o.escaped;
-        for k in 0..3 {
+        for k in 0..4 {
             self.escaped_energy[k] += o.escaped_energy[k];
             self.escaped_count[k] += o.escaped_count[k];
         }
@@ -71,8 +72,8 @@ impl Tally {
         }
         self.deposited = 0.0;
         self.escaped = 0.0;
-        self.escaped_energy = [0.0; 3];
-        self.escaped_count = [0; 3];
+        self.escaped_energy = [0.0; 4];
+        self.escaped_count = [0; 4];
         self.emitted = 0.0;
         self.histories = 0;
         self.photons = 0;
@@ -156,6 +157,7 @@ pub enum Kind {
     Photon,
     Electron,
     Positron,
+    Alpha,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -234,7 +236,7 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
     for line in &src.lines {
         let n = count(line.intensity, rng);
         match line.kind {
-            LineKind::Single => {
+            LineKind::Single | LineKind::Alpha => {
                 for _ in 0..n {
                     stack.push(new(Kind::Photon, emit_dir(rng), line.energy));
                 }
@@ -265,10 +267,10 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
     }
     for line in &src.electron_lines {
         let n = count(line.intensity, rng);
-        let kind = if line.kind == LineKind::Positron {
-            Kind::Positron
-        } else {
-            Kind::Electron
+        let kind = match line.kind {
+            LineKind::Positron => Kind::Positron,
+            LineKind::Alpha => Kind::Alpha,
+            _ => Kind::Electron,
         };
         for _ in 0..n {
             stack.push(new(kind, emit_dir(rng), line.energy));
@@ -280,6 +282,7 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
         match part.kind {
             Kind::Photon => transport_photon(p, part, rng, t, stack),
             Kind::Electron | Kind::Positron => transport_charged(p, part, rng, t, stack),
+            Kind::Alpha => transport_alpha(p, part, rng, t, stack),
         }
     }
     if p.has_pulse_height {
@@ -739,6 +742,84 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
                 return;
             }
             // otherwise a rejected (virtual) event: nothing happens
+        }
+    }
+}
+
+/// Largest fraction of its energy an alpha loses in one step.
+const MAX_ALPHA_LOSS: f64 = 0.1;
+
+/// Alpha particles: continuous slowing down with the restricted stopping
+/// power (electronic below the δ-ray threshold, plus nuclear), straggling of
+/// the soft electronic loss, δ-rays above the electron cut-off, and a Gaussian
+/// multiple-scattering deflection at the end of each step. Steps lose at most
+/// [`MAX_ALPHA_LOSS`] of the energy and end at volume boundaries; the energy
+/// lost is deposited at a uniform point of the step.
+fn transport_alpha(p: &Problem, mut a: Particle, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<Particle>) {
+    let push = push_distance(p);
+    let g = &p.agrid;
+    loop {
+        if a.energy <= p.alpha_cut {
+            t.deposit(p, a.pos, a.vol, a.energy);
+            return;
+        }
+        let am = &p.amats[p.geometry.volumes[a.vol].material];
+        let r0 = am.range_at(g, a.energy);
+        let r_cut = am.range_at(g, p.alpha_cut);
+        let e_low = (a.energy * (1.0 - MAX_ALPHA_LOSS)).max(p.alpha_cut);
+        let s_energy = r0 - am.range_at(g, e_low);
+        // δ-rays: the largest cross section along the step, then rejection
+        let sigma_max = am.delta_at(g, a.energy).max(am.delta_at(g, e_low));
+        let s_hard = if sigma_max > 0.0 {
+            -(1.0 - rng.uniform()).ln() / sigma_max
+        } else {
+            f64::INFINITY
+        };
+        let mut s = s_energy.min(r0 - r_cut).max(1e-12);
+        let hard_step = s_hard < s;
+        if hard_step {
+            s = s_hard;
+        }
+        let d = p.geometry.distance(a.vol, a.pos, a.dir);
+        let crosses = d < s;
+        let path = if crosses { d } else { s };
+        let mean_after = if r0 - path <= r_cut {
+            p.alpha_cut
+        } else {
+            am.energy_after(g, r0 - path)
+        };
+        let e1 = if p.straggling && path > 0.0 && mean_after > p.alpha_cut {
+            let var = am.straggling_at(g, 0.5 * (a.energy + mean_after)) * path;
+            (a.energy - sample_soft_loss(a.energy - mean_after, var, rng)).clamp(0.0, a.energy)
+        } else {
+            mean_after
+        };
+        t.deposit(p, a.pos + a.dir * (path * rng.uniform()), a.vol, a.energy - e1);
+        a.pos = a.pos + a.dir * path;
+        let e_mid = 0.5 * (a.energy + e1);
+        a.energy = e1;
+        if crosses {
+            a.pos = a.pos + a.dir * push;
+            match p.geometry.locate(a.pos) {
+                Some(v) => a.vol = v,
+                None => {
+                    t.escape(Kind::Alpha, a.energy);
+                    return;
+                }
+            }
+            continue;
+        }
+        if a.energy > p.alpha_cut {
+            let cos = sample_scattering_cos(e_mid, path, am.inv_radiation_length, rng);
+            a.dir = a.dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
+        }
+        if hard_step && a.energy > p.alpha_cut && rng.uniform() * sigma_max < am.delta_at(g, a.energy) {
+            let w = alpha::sample_delta_energy(a.energy, am.delta_cut, rng).min(a.energy);
+            let dir = a
+                .dir
+                .rotate(delta_cos(a.energy, w), 2.0 * std::f64::consts::PI * rng.uniform());
+            emit_electron(p, a.pos, dir, w, a.vol, t, stack);
+            a.energy -= w;
         }
     }
 }

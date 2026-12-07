@@ -276,6 +276,35 @@ fn positron_annihilation_in_flight() {
     );
 }
 
+/// 5.5 MeV alphas in water: the distal 50 % point of the Bragg curve is
+/// close to the ASTAR projected range (43.18 µm; ICRU Report 49), and all the
+/// energy is accounted for.
+#[test]
+fn alpha_bragg_curve_in_water() {
+    let text = "[physics]\nfluorescence = off\n\
+                [material Vac]\ndensity = 1e-10 g/cm3\ncomposition = { H = 1 }\n\
+                [world]\nmaterial = Vac\nsize = 1\n\
+                [volume slab]\nshape = box\nsize = [0.5, 0.5, 0.006] cm\ncenter = [0, 0, 0.003] cm\nmaterial = Water\n\
+                [source]\nparticle = alpha\nenergy = 5.5 MeV\nposition = [0, 0, -0.0001] cm\ndirection = [0, 0, 1]\n\
+                [probe depth]\ntype = dose_grid\nin = slab\nvoxel = [0.5, 0.5, 0.0001] cm\n";
+    let Some(p) = problem(text) else { return };
+    let n = 20_000;
+    let r = run(&p, &options(n, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+    let t = &r.total;
+    assert!(((t.emitted - t.deposited - t.escaped) / t.emitted).abs() < 1e-9);
+    assert!((t.deposited / n as f64 / 5.5 - 1.0).abs() < 1e-9);
+    let c = &t.cells[0];
+    let max = c.iter().cloned().fold(0.0, f64::max);
+    let peak = c.iter().position(|&x| x == max).unwrap();
+    // distal 50 % point (µm), interpolated between voxel centres
+    let i = (peak..c.len()).find(|&i| c[i] < 0.5 * max).unwrap();
+    let f = (c[i - 1] - 0.5 * max) / (c[i - 1] - c[i]);
+    let depth = (i - 1) as f64 + 0.5 + f;
+    assert!((depth / 43.18 - 1.0).abs() < 0.03, "distal 50 % at {depth} µm");
+    // the peak is a few micrometres before the end of the range
+    assert!((36..=41).contains(&peak), "peak at voxel {peak}");
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])

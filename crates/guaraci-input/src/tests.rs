@@ -317,3 +317,21 @@ fn compton_off() {
     let on = MAIN.replace("[world]", "[physics]\ncompton = on\n\n[world]");
     assert!(first_error(&on).contains("compton"));
 }
+
+#[test]
+fn alpha_source_and_cut() {
+    let text = MAIN.replace("nuclide = Tc99m", "particle = alpha\nenergy = 5.5 MeV");
+    let c = config(&text).unwrap();
+    assert!(matches!(
+        &c.sources[0].emission,
+        Emission::Lines {
+            particle: SourceParticle::Alpha,
+            ..
+        }
+    ));
+    assert!((c.physics.alpha_cut - 0.01).abs() < 1e-12);
+    let cut = MAIN.replace("[world]", "[physics]\nalpha_cut = 100 keV\n\n[world]");
+    assert!((config(&cut).unwrap().physics.alpha_cut - 0.1).abs() < 1e-12);
+    let low = MAIN.replace("[world]", "[physics]\nalpha_cut = 0.5 keV\n\n[world]");
+    assert!(first_error(&low).contains("alpha_cut"));
+}

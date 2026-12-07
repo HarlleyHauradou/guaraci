@@ -76,6 +76,8 @@ pub struct Physics {
     pub electron_impact_ionisation: bool,
     /// Fluctuations of the energy lost by electrons and positrons in soft collisions.
     pub straggling: bool,
+    /// Alpha particles below this energy deposit locally (MeV).
+    pub alpha_cut: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -183,6 +185,7 @@ pub enum SourceParticle {
     Photon,
     Electron,
     Positron,
+    Alpha,
 }
 
 impl SourceParticle {
@@ -191,6 +194,7 @@ impl SourceParticle {
             SourceParticle::Photon => "photon",
             SourceParticle::Electron => "electron",
             SourceParticle::Positron => "positron",
+            SourceParticle::Alpha => "alpha",
         }
     }
 }
@@ -520,11 +524,11 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
         for p in ps {
             match p.node.as_str() {
                 "photon" | "gamma" => {}
-                "electron" | "positron" | "e-" | "e+" => electrons = true,
+                "electron" | "positron" | "e-" | "e+" | "alpha" => electrons = true,
                 other => n.error(
                     Diagnostic::error(format!("particle `{other}` is not transported"))
                         .at(p.span)
-                        .help("particles: photon, electron, positron"),
+                        .help("particles: photon, electron, positron, alpha"),
                 ),
             }
         }
@@ -532,6 +536,7 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
     let fluorescence = r.bool_or("fluorescence", list == "photon_electron", n);
     let electron_impact_ionisation = r.bool_or("electron_impact_ionisation", false, n);
     let straggling = r.bool_or("straggling", true, n);
+    let alpha_cut = r.quantity_or("alpha_cut", Kind::Energy, 10.0, n).to("MeV");
     if electron_impact_ionisation && !(fluorescence && electrons) {
         n.error(
             Diagnostic::error("`electron_impact_ionisation` needs electron transport and `fluorescence = on`")
@@ -544,6 +549,13 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
             Diagnostic::error("`electron_cut` must be at least 1 keV")
                 .at(s.header_span)
                 .help("the stopping-power model (Bethe) is not valid below about 1 keV"),
+        );
+    }
+    if alpha_cut < 1e-3 {
+        n.error(
+            Diagnostic::error("`alpha_cut` must be at least 1 keV")
+                .at(s.header_span)
+                .help("the alpha stopping powers are tabulated from 1 keV"),
         );
     }
     r.finish(n);
@@ -561,6 +573,7 @@ fn read_physics(s: &Section, n: &mut Notes) -> Physics {
         fluorescence,
         electron_impact_ionisation,
         straggling,
+        alpha_cut,
     }
 }
 
@@ -819,9 +832,10 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
     let particle_given = r.has("particle");
     // only `energy` sources have a particle type (and a default for it)
     let particle = if particle_given || nuclide.is_none() {
-        match r.choice("particle", &["photon", "electron", "positron"], "photon", n) {
+        match r.choice("particle", &["photon", "electron", "positron", "alpha"], "photon", n) {
             "electron" => SourceParticle::Electron,
             "positron" => SourceParticle::Positron,
+            "alpha" => SourceParticle::Alpha,
             _ => SourceParticle::Photon,
         }
     } else {
