@@ -84,8 +84,26 @@ The photon keeps its energy.
 
 ## Pair production
 
-- **`photon_electron`:** the electron and the positron share E − 2mₑc² and are
-  transported. The positron annihilates in flight or when it stops (chapter 7).
+The total cross section (nuclear and electron field) comes from the library;
+the atom is chosen by its share of it.
+
+- **Energy sharing:** the fraction ε of the photon energy carried by one
+  lepton (total energy) follows the Bethe–Heitler cross section with the
+  screening functions of Butcher and Messel,
+
+  dσ/dε ∝ [ε² + (1 − ε)²] (Φ₁(δ) − F) + ⅔ ε(1 − ε) (Φ₂(δ) − F),
+  δ = 136 mₑc² / (Z^(1/3) E ε(1 − ε)),
+
+  with F = (4/3) ln Z, plus 4 f_c(Z) (Coulomb correction of Davies, Bethe and
+  Maximon) above 50 MeV. The sampling is that of Geant4
+  (`G4BetheHeitlerModel`); below 2 MeV the sharing is uniform. Either lepton
+  takes ε with equal probability.
+- **Angles:** each lepton leaves at a polar angle from the modified Tsai
+  distribution of Geant4 (θ ≈ u mₑc²/E±, ⟨u⟩ = 1.6), in opposite azimuths.
+- **Triplet production** (in the field of an atomic electron) is treated as
+  pair production in the field of the nucleus: no recoil electron.
+- **`photon_electron`:** the electron and the positron are transported. The
+  positron annihilates in flight or when it stops (chapter 7).
 - **`photon_local`:** the kinetic energy of the pair, E − 2mₑc², is deposited
   on the spot, and two photons of mₑc² leave in opposite, isotropic directions.
 

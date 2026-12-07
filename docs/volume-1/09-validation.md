@@ -93,6 +93,14 @@ itself 18 % above ELSEPA. With the earlier log-log interpolation of
   `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with
   straggling and by 10.6 % without it.
 
+## Pair production
+
+- **Energy sharing** (test `pair_sharing_follows_bethe_heitler`): χ² test of
+  the sampled ε against the Bethe–Heitler cross section written in its usual
+  form, at 5 MeV (Pb), 20 MeV (O), 100 MeV (Pb) and 1 GeV (Al).
+- **Angles** (test `pair_angles_and_energy`): energy conservation, opposite
+  azimuths and ⟨θ E±/mₑc²⟩ = 1.6 within 5 %.
+
 ## Positron annihilation in flight
 
 - **Cross section** (test `annihilation_in_flight`): the closed-form Heitler

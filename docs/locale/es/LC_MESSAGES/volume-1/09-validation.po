@@ -372,6 +372,15 @@ msgstr "**Muestreo:** la pérdida blanda muestreada tiene la media (1 %) y la va
 msgid "**Independence of the cut-off** (test `straggling_restores_the_fall_off`): for a 1 MeV beam on water, the fall-off of the depth-dose computed with `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with straggling and by 10.6 % without it."
 msgstr "**Independencia del corte** (prueba `straggling_restores_the_fall_off`): para un haz de 1 MeV en agua, la caída de la dosis en profundidad calculada con `electron_cut = 100 keV` difiere de la curva de 10 keV en un 3,5 % (rms) con straggling y en un 10,6 % sin él."
 
+msgid "Pair production"
+msgstr "Producción de pares"
+
+msgid "**Energy sharing** (test `pair_sharing_follows_bethe_heitler`): χ² test of the sampled ε against the Bethe–Heitler cross section written in its usual form, at 5 MeV (Pb), 20 MeV (O), 100 MeV (Pb) and 1 GeV (Al)."
+msgstr "**Reparto de la energía** (prueba `pair_sharing_follows_bethe_heitler`): prueba de χ² del ε muestreado frente a la sección eficaz de Bethe–Heitler escrita en su forma usual, a 5 MeV (Pb), 20 MeV (O), 100 MeV (Pb) y 1 GeV (Al)."
+
+msgid "**Angles** (test `pair_angles_and_energy`): energy conservation, opposite azimuths and ⟨θ E±/mₑc²⟩ = 1.6 within 5 %."
+msgstr "**Ángulos** (prueba `pair_angles_and_energy`): conservación de la energía, azimuts opuestos y ⟨θ E±/mₑc²⟩ = 1,6 dentro del 5 %."
+
 msgid "Positron annihilation in flight"
 msgstr "Aniquilación de positrones en vuelo"
 

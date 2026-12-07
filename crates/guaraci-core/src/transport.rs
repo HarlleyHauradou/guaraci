@@ -487,37 +487,27 @@ fn transport_photon(p: &Problem, mut ph: Particle, rng: &mut impl Rng, t: &mut T
                     ph.dir = dir;
                 }
                 Interaction::Rayleigh { dir } => ph.dir = dir,
-                Interaction::Pair { deposit } => {
+                Interaction::Pair { electron, positron } => {
                     if p.electrons {
-                        // kinetic energy shared uniformly; both leave close to the photon direction
-                        let te = deposit * rng.uniform();
-                        let tp = deposit - te;
-                        let phi = 2.0 * std::f64::consts::PI * rng.uniform();
-                        for (kind, tk, ph_angle) in [
-                            (Kind::Electron, te, phi),
-                            (Kind::Positron, tp, phi + std::f64::consts::PI),
-                        ] {
-                            let cos = (1.0 - (ELECTRON_MASS / (tk + ELECTRON_MASS)).powi(2)).max(0.0).sqrt();
-                            let dir = ph.dir.rotate(cos, ph_angle);
-                            if kind == Kind::Electron {
-                                emit_electron(p, ph.pos, dir, tk, ph.vol, t, stack);
-                            } else if tk > p.electron_cut {
-                                stack.push(Particle {
-                                    kind,
-                                    pos: ph.pos,
-                                    dir,
-                                    energy: tk,
-                                    vol: ph.vol,
-                                });
-                            } else {
-                                t.deposit(p, ph.pos, ph.vol, tk);
-                                annihilate_with(ph.pos, ph.vol, t, stack, rng);
-                            }
+                        let (te, de) = electron;
+                        let (tp, dp) = positron;
+                        emit_electron(p, ph.pos, de, te, ph.vol, t, stack);
+                        if tp > p.electron_cut {
+                            stack.push(Particle {
+                                kind: Kind::Positron,
+                                pos: ph.pos,
+                                dir: dp,
+                                energy: tp,
+                                vol: ph.vol,
+                            });
+                        } else {
+                            t.deposit(p, ph.pos, ph.vol, tp);
+                            annihilate_with(ph.pos, ph.vol, t, stack, rng);
                         }
                         // the pair's rest mass leaves the balance until the positron annihilates
                         t.emitted -= 2.0 * ELECTRON_MASS;
                     } else {
-                        t.deposit(p, ph.pos, ph.vol, deposit);
+                        t.deposit(p, ph.pos, ph.vol, electron.0 + positron.0);
                         let d = isotropic(rng);
                         stack.push(Particle {
                             kind: Kind::Photon,

@@ -282,7 +282,7 @@ with γ = T/mₑc² + 1, and Σ_an = N_A ρ (Z/A) σ.
 |---|---|
 | photoelectric | E − B with fluorescence (the vacancy relaxes, chapter 6), the whole photon energy without it; direction from the Sauter–Gavrila distribution (K shell) |
 | Compton | E − E′ (minus the binding energy of the subshell, with fluorescence), direction from momentum conservation |
-| pair production | E − 2mₑc² shared uniformly between the electron and the positron, both close to the photon direction (θ ≈ mₑc²/E) |
+| pair production | E − 2mₑc² shared by the Bethe–Heitler cross section, angles from the modified Tsai distribution (chapter 6) |
 
 ## Electrons from radioactive decay
 

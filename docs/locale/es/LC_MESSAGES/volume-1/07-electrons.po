@@ -327,8 +327,8 @@ msgstr "E − E′ (menos la energía de enlace de la subcapa, con fluorescencia
 msgid "pair production"
 msgstr "producción de pares"
 
-msgid "E − 2mₑc² shared uniformly between the electron and the positron, both close to the photon direction (θ ≈ mₑc²/E)"
-msgstr "E − 2mₑc² repartida uniformemente entre el electrón y el positrón, ambos cerca de la dirección del fotón (θ ≈ mₑc²/E)"
+msgid "E − 2mₑc² shared by the Bethe–Heitler cross section, angles from the modified Tsai distribution (chapter 6)"
+msgstr "E − 2mₑc² repartida por la sección eficaz de Bethe–Heitler, ángulos de la distribución de Tsai modificada (capítulo 6)"
 
 msgid "Electrons from radioactive decay"
 msgstr "Electrones del decaimiento radiactivo"
