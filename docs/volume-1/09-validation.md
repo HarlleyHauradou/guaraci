@@ -76,6 +76,20 @@ With an F-18 source in tissue containing cortical bone:
 - emitted − deposited − escaped < 10⁻¹⁰ of the emitted energy;
 - the results with 1 and with 4 threads are identical (relative difference < 10⁻¹²).
 
+## Atomic relaxation
+
+- **K-shell cascade** (test `k_vacancy_cascade`): 2 × 10⁵ K vacancies of Cu, I
+  and Pb relaxed with the EADL. The fraction that emits a K X-ray equals the
+  K fluorescence yield of the EADL within 4σ (0.434, 0.886, 0.961), and in
+  every cascade the emitted energy plus the energy deposited on the spot,
+  minus the energy created (see chapter 6), equals the K binding energy within
+  10⁻¹² MeV.
+- **Pulse-height spectrum in NaI** (test `pulse_height_in_nai`): a 140.5 keV
+  beam on a 2 in × 2 in NaI crystal gives exactly one pulse per history, a mean
+  pulse height equal to the energy deposited in the crystal, and an iodine K
+  escape peak (above 0.5 % of the photons) that disappears with
+  `fluorescence = off`.
+
 ## Decay data
 
 See [chapter 4](04-data.md#reference-tests).
@@ -301,3 +315,44 @@ three codes, over the slices above 10 % of the maximum:
 In the three slabs, Guaraci is the closest or among the closest to the other
 codes. In gold, the reference codes themselves differ by up to 50 % beyond the
 maximum, and Guaraci lies between them.
+
+## Pulse-height spectra in a NaI crystal
+
+The [NaI benchmark](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/nai_pulse_height)
+sends a pencil beam of photons, at normal incidence and in vacuum, onto the
+centre of a 3 in × 3 in NaI crystal, bare or behind 0.5 mm of lead, and scores
+the energy deposited per photon in the crystal (probe `pulse_height`; the
+DETECT card of FLUKA; the pulse-height distribution of DOSRZnrc; the hits of
+the crystal summed per event in GATE). It tests the photoelectric effect per
+subshell and the atomic relaxation: the iodine K X-rays that escape make the
+escape peak, and the lead K X-rays reach the crystal. Fluorescence and Auger
+electrons are on, electron impact ionisation off, in every code.
+
+Counts per incident photon (10⁶ photons per case; deviation from the mean of
+the other three codes):
+
+| Case | Quantity | Guaraci | GATE 10 | EGSnrc | FLUKA |
+|---|---|---|---|---|---|
+| 140.5 keV | total | 1.0000 (+0.1 %) | 0.9992 (0.0 %) | 0.9992 (0.0 %) | 0.9993 (0.0 %) |
+| | photopeak | 0.9725 (+0.2 %) | 0.9707 (−0.1 %) | 0.9712 (0.0 %) | 0.9708 (−0.1 %) |
+| | iodine K escape | 0.01481 (+0.7 %) | 0.01487 (+1.3 %) | 0.01452 (−1.9 %) | 0.01472 (−0.1 %) |
+| | Compton continuum | 0.01273 (−6.7 %) | 0.01360 (+1.9 %) | 0.01353 (+1.1 %) | 0.01380 (+3.9 %) |
+| 364.5 keV | total | 0.9659 (0.0 %) | 0.9661 (0.0 %) | 0.9663 (0.0 %) | 0.9659 (0.0 %) |
+| | photopeak | 0.8732 (−0.1 %) | 0.8745 (+0.1 %) | 0.8751 (+0.2 %) | 0.8725 (−0.2 %) |
+| | iodine K escape | 0.00172 (−2.0 %) | 0.00178 (+2.3 %) | 0.00168 (−5.4 %) | 0.00182 (+5.2 %) |
+| | Compton continuum | 0.0910 (+0.8 %) | 0.0898 (−1.0 %) | 0.0895 (−1.4 %) | 0.0915 (+1.6 %) |
+| 140.5 keV, 0.5 mm Pb | total | 0.3570 (+0.6 %) | 0.3542 (−0.4 %) | 0.3540 (−0.5 %) | 0.3562 (+0.3 %) |
+| | photopeak | 0.2712 (+0.9 %) | 0.2681 (−0.7 %) | 0.2688 (−0.3 %) | 0.2698 (+0.2 %) |
+| | lead Kα | 0.04591 (+0.6 %) | 0.04578 (+0.3 %) | 0.04490 (−2.3 %) | 0.04616 (+1.4 %) |
+| | lead Kβ | 0.01710 (−2.2 %) | 0.01754 (+1.1 %) | 0.01753 (+1.0 %) | 0.01741 (+0.1 %) |
+| | iodine K escape | 0.00418 (−3.0 %) | 0.00432 (+1.4 %) | 0.00423 (−1.4 %) | 0.00437 (+3.0 %) |
+
+- The photopeak and the total efficiency agree within 1 %.
+- The escape peak and the lead K X-rays agree within 2–5 %, the size of their
+  statistical uncertainty.
+- Just above the Compton edge at 140.5 keV, GATE and FLUKA have more counts
+  than Guaraci and EGSnrc: they include the Doppler broadening of Compton
+  scattering, which Guaraci does not simulate yet (about 1 % of the counts).
+
+![Pulse-height spectra in a NaI crystal](../_static/validation/nai_pulse_height.png)
+

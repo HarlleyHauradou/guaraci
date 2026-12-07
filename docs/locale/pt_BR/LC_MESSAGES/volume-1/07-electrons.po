@@ -201,6 +201,27 @@ msgstr "**Eventos duros.** Quando o passo termina num evento duro, o evento acon
 msgid "**Independence of the step length.** For a 1 MeV beam on thick slabs, the fraction of backscattered electrons is the same within the statistics when the limits of the step are changed by a factor of 30 (aluminium 0.115, gold 0.45). With the earlier scheme (deflection at the end of the step, first moment only), it fell by 15 to 40 % with the default steps."
 msgstr "**Independência do comprimento do passo.** Para um feixe de 1 MeV em placas espessas, a fração de elétrons retroespalhados é a mesma, dentro da estatística, quando os limites do passo mudam por um fator de 30 (alumínio 0,115, ouro 0,45). Com o esquema anterior (deflexão no fim do passo, só o primeiro momento), ela caía de 15 a 40 % com os passos padrão."
 
+msgid "Electron impact ionisation"
+msgstr "Ionização por impacto de elétrons"
+
+msgid "With `electron_impact_ionisation = on` (default off, as in EGSnrc and Geant4; it needs `fluorescence = on`), electrons and positrons also leave vacancies in the inner subshells, which relax as in chapter 6. The method is that of the atomic de-excitation along the step of Geant4:"
+msgstr "Com `electron_impact_ionisation = on` (desligada por padrão, como no EGSnrc e no Geant4; precisa de `fluorescence = on`), elétrons e pósitrons também deixam vacâncias nas subcamadas internas, que relaxam como no capítulo 6. O método é o da desexcitação atômica ao longo do passo do Geant4:"
+
+msgid "Along a step of length s, the number of vacancies is Poisson-distributed with mean Σₖ nₖ σₖ(E) s, where σₖ is the EEDL ionisation cross section of subshell k (MT 534 and up) and nₖ the atom density of its element. Only the subshells bound by at least the relaxation cut-off are considered."
+msgstr "Ao longo de um passo de comprimento s, o número de vacâncias segue uma distribuição de Poisson com média Σₖ nₖ σₖ(E) s, onde σₖ é a seção de choque de ionização do EEDL da subcamada k (MT 534 em diante) e nₖ a densidade de átomos do seu elemento. Só contam as subcamadas com ligação de pelo menos o corte de relaxação."
+
+msgid "The subshell of each vacancy is chosen in proportion to nₖ σₖ(E)."
+msgstr "A subcamada de cada vacância é escolhida em proporção a nₖ σₖ(E)."
+
+msgid "The energy of the cascades (the binding energies) is taken from the energy lost along the step, and from the energy of the particle when the loss is not enough (the particle stays above the cut-off); a vacancy with no room left is not simulated."
+msgstr "A energia das cascatas (as energias de ligação) sai da energia perdida ao longo do passo, e da energia da partícula quando a perda não basta (a partícula fica acima do corte); uma vacância sem energia disponível não é simulada."
+
+msgid "The δ-rays are still produced on free electrons, and the continuous loss is unchanged: only the binding energy is redistributed, as X-rays and Auger electrons."
+msgstr "Os raios δ continuam sendo produzidos em elétrons livres, e a perda contínua não muda: só a energia de ligação é redistribuída, como raios X e elétrons Auger."
+
+msgid "For a 500 keV electron beam on lead, it adds about 25 % to the lead K X-rays, which otherwise come only from the photoelectric absorption of bremsstrahlung photons."
+msgstr "Num feixe de elétrons de 500 keV sobre chumbo, ela acrescenta cerca de 25 % aos raios X K do chumbo, que de outro modo vêm só da absorção fotoelétrica dos fótons de bremsstrahlung."
+
 msgid "Cut-off and positrons"
 msgstr "Corte e pósitrons"
 
@@ -222,14 +243,14 @@ msgstr "Elétron"
 msgid "photoelectric"
 msgstr "fotoelétrico"
 
-msgid "all the photon energy (binding included, since fluorescence is not emitted), direction from the Sauter–Gavrila distribution (K shell)"
-msgstr "toda a energia do fóton (incluindo a ligação, já que a fluorescência não é emitida), direção pela distribuição de Sauter–Gavrila (camada K)"
+msgid "E − B with fluorescence (the vacancy relaxes, chapter 6), the whole photon energy without it; direction from the Sauter–Gavrila distribution (K shell)"
+msgstr "E − B com fluorescência (a vacância relaxa, capítulo 6), toda a energia do fóton sem ela; direção pela distribuição de Sauter–Gavrila (camada K)"
 
 msgid "Compton"
 msgstr ""
 
-msgid "E − E′, direction from momentum conservation"
-msgstr "E − E′, direção pela conservação de momento"
+msgid "E − E′ (minus the binding energy of the subshell, with fluorescence), direction from momentum conservation"
+msgstr "E − E′ (menos a energia de ligação da subcamada, com fluorescência), direção pela conservação do momento"
 
 msgid "pair production"
 msgstr "produção de pares"
@@ -276,8 +297,8 @@ msgstr "Limitações"
 msgid "No energy-loss straggling below the δ-ray and bremsstrahlung thresholds: soft losses are their mean value."
 msgstr "Sem flutuação da perda de energia (straggling) abaixo dos limiares de raios δ e de bremsstrahlung: as perdas moles valem a sua média."
 
-msgid "δ-rays are produced on free electrons (atomic binding is neglected), and no fluorescence or Auger cascade follows the ionisation."
-msgstr "Os raios δ são produzidos em elétrons livres (a ligação atômica é desprezada), e nenhuma fluorescência ou cascata Auger segue a ionização."
+msgid "δ-rays are produced on free electrons (atomic binding is neglected). Inner-shell vacancies of electron collisions are simulated only with `electron_impact_ionisation = on`, separately from the δ-rays."
+msgstr "Os raios δ são produzidos em elétrons livres (a ligação atômica é desprezada). As vacâncias em camadas internas das colisões de elétrons só são simuladas com `electron_impact_ionisation = on`, à parte dos raios δ."
 
 msgid "Annihilation in flight is not simulated."
 msgstr "A aniquilação em voo não é simulada."

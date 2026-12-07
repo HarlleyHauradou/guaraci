@@ -15,6 +15,7 @@ voxel = [2, 2, 2] mm
 | `dose_grid` | `in`*, `voxel`* | 3D dose map over the bounding box of the volume (`.mhd` + `.raw`) and a map of the relative uncertainty |
 | `volume_dose` | `volumes`* | energy and mean dose in each volume (`.csv`) |
 | `spectrum` | `in`*, `emax` (1000 keV), `bins` (200) | photon fluence spectrum in the volume (`.csv`) |
+| `pulse_height` | `in`* or `volumes`*, `emax` (1000 keV), `bins` (1000) | distribution of the energy deposited per history in a detector: the pulse-height spectrum (`.csv`) |
 
 `output` changes the name of the output file (default: `<name>.mhd` or `<name>.csv`).
 
@@ -31,3 +32,20 @@ voxel = [2, 2, 2] mm
 - **`spectrum`:**
   - uses the track-length estimator (fluence = sum of track lengths ÷ volume);
   - the `fluence_per_keV` column divides by the bin width.
+- **`pulse_height`:**
+  - the energy deposited in the detector (one volume with `in`, or the sum of
+    several with `volumes = [crystal, window]`) is added up over each history
+    and counted in one bin at the end of the history, like the F8 tally of MCNP;
+  - the columns `pulses` and `pulses_per_keV` give the counts per history (per
+    second, or in total, with `activity`); there is no detector resolution, which
+    can be applied afterwards;
+  - the report gives the fraction of histories that deposit nothing in the
+    detector and the fraction above `emax`.
+
+```gci
+[probe detector]
+type = pulse_height
+in = crystal
+emax = 400 keV
+bins = 400
+```

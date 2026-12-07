@@ -39,6 +39,9 @@ msgstr "escribe `<GUARACI_DATA>/<library>/<kind>.bin`, con un encabezado de proc
 msgid "deletes the downloaded file."
 msgstr "borra el archivo descargado."
 
+msgid "The format version of each kind (photo-atomic 2, decay 3, electron 5, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
+msgstr "La versión del formato de cada tipo (fotoatómico 2, desintegración 3, electrones 5, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos en un formato antiguo se convierten de nuevo en el primer uso."
+
 msgid "Library"
 msgstr "Biblioteca"
 
@@ -75,14 +78,23 @@ msgstr ""
 msgid "`98f5ce1e…e694c5d4`[^sha]"
 msgstr ""
 
+msgid "ENDF/B-VIII.0 atomic relaxation"
+msgstr "ENDF/B-VIII.0 relajación atómica"
+
+msgid "`ENDF-B-VIII.0_atomic_relax.zip` (2 851 827 B)"
+msgstr ""
+
+msgid "`e8a30b41…388b86fc6`[^sha]"
+msgstr ""
+
 msgid "ENDF-6 reader"
 msgstr "Lector ENDF-6"
 
 msgid "`endf.rs` implements the CONT/HEAD, LIST, TAB1 and TAB2 records of the 80-column format:"
 msgstr "`endf.rs` implementa los registros CONT/HEAD, LIST, TAB1 y TAB2 del formato de 80 columnas:"
 
-msgid "Real numbers accept the compact form without `E` (`1.234567+5`) and blank fields (= 0)."
-msgstr "Los números reales aceptan la forma compacta sin `E` (`1.234567+5`) y los campos en blanco (= 0)."
+msgid "Real numbers accept the compact form without `E` (`1.234567+5`), the Fortran exponent `D` (`3.82558D-4`, in the EADL files) and blank fields (= 0)."
+msgstr "Los números reales aceptan la forma compacta sin `E` (`1.234567+5`), el exponente `D` de Fortran (`3.82558D-4`, en los archivos del EADL) y los campos en blanco (= 0)."
 
 msgid "The file is split into `(MF, MT)` sections by columns 71–75."
 msgstr "El archivo se divide en secciones `(MF, MT)` según las columnas 71–75."
@@ -125,6 +137,15 @@ msgstr ""
 
 msgid "photoelectric, all shells"
 msgstr "fotoeléctrico, todas las capas"
+
+msgid "MF23 MT534+"
+msgstr ""
+
+msgid "photoelectric of each subshell (MT = 533 + subshell designator: 1 K, 2 L1, 3 L2, 4 L3, 5 M1…), with its edge (C1 of the TAB1)"
+msgstr "fotoeléctrico de cada subcapa (MT = 533 + designador de la subcapa: 1 K, 2 L1, 3 L2, 4 L3, 5 M1…), con su borde (C1 del TAB1)"
+
+msgid "barn vs MeV, zero below the edge"
+msgstr "barn frente a MeV, cero por debajo del borde"
 
 msgid "MF27 MT502"
 msgstr ""
@@ -222,11 +243,32 @@ msgstr "bremsstrahlung: sección eficaz, energía media del fotón (LAW = 8) y e
 msgid "MF23/MF26 MT528, MT534+"
 msgstr ""
 
-msgid "excitation and subshell ionisation (converted, but not used for transport: see chapter 7)"
-msgstr "excitación e ionización por subcapa (convertidas, pero no usadas en el transporte: ver el capítulo 7)"
+msgid "excitation and subshell ionisation: a collision stopping power, converted but not used for transport (the Bethe formula is used, see chapter 7)"
+msgstr "excitación e ionización por subcapa: un poder de frenado de colisión, convertido pero no usado en el transporte (se usa la fórmula de Bethe, ver el capítulo 7)"
+
+msgid "ionisation cross section of each subshell, kept on the grid for electron impact ionisation (chapter 7)"
+msgstr "sección eficaz de ionización de cada subcapa, guardada en la malla para la ionización por impacto de electrones (capítulo 7)"
 
 msgid "The value 1 − ⟨cos θ⟩ is interpolated log-log between the tabulated energies."
 msgstr "El valor 1 − ⟨cos θ⟩ se interpola en log-log entre las energías tabuladas."
+
+msgid "Atomic relaxation data (MF28 MT533)"
+msgstr "Datos de relajación atómica (MF28 MT533)"
+
+msgid "The atomic relaxation sublibrary of ENDF/B-VIII.0 is the EADL (Evaluated Atomic Data Library). For each element and each subshell, Guaraci keeps:"
+msgstr "La subbiblioteca de relajación atómica de ENDF/B-VIII.0 es el EADL (Evaluated Atomic Data Library). Para cada elemento y cada subcapa, Guaraci guarda:"
+
+msgid "the subshell designator (1 = K, 2 = L1, 3 = L2, 4 = L3, 5 = M1…);"
+msgstr "el designador de la subcapa (1 = K, 2 = L1, 3 = L2, 4 = L3, 5 = M1…);"
+
+msgid "the binding energy and the number of electrons of the neutral atom;"
+msgstr "la energía de enlace y el número de electrones del átomo neutro;"
+
+msgid "the transitions that fill a vacancy in the subshell: the subshell the electron comes from, the subshell of the emitted electron (non-radiative transitions: Auger and Coster–Kronig; none for radiative ones, which emit an X-ray), the energy of the emitted particle and the probability."
+msgstr "las transiciones que llenan una vacante en la subcapa: la subcapa de la que viene el electrón, la subcapa del electrón emitido (transiciones no radiativas: Auger y Coster–Kronig; ninguna en las radiativas, que emiten un rayo X), la energía de la partícula emitida y la probabilidad."
+
+msgid "The fluorescence yield of a subshell is the sum of the probabilities of its radiative transitions. The outermost subshells have no transitions."
+msgstr "El rendimiento de fluorescencia de una subcapa es la suma de las probabilidades de sus transiciones radiativas. Las subcapas más externas no tienen transiciones."
 
 msgid "Reference tests"
 msgstr "Pruebas de referencia"
@@ -287,6 +329,39 @@ msgstr "agua, EEDL"
 
 msgid "radiative stopping power vs ESTAR (printed); bremsstrahlung spectra normalised, σ_b⟨k⟩ = S_rad within 3 %"
 msgstr "poder de frenado radiativo comparado con ESTAR (impreso); espectros de bremsstrahlung normalizados, σ_b⟨k⟩ = S_rad dentro del 3 %"
+
+msgid "With the installed data (`GUARACI_TEST_DATA`), the test `atomic_relaxation_data` checks:"
+msgstr "Con los datos instalados (`GUARACI_TEST_DATA`), la prueba `atomic_relaxation_data` comprueba:"
+
+msgid "K binding energy of Ca, Cu, I, Pb"
+msgstr "energía de enlace K de Ca, Cu, I, Pb"
+
+msgid "4.04, 8.98, 33.17, 88.0 keV, 1 % tolerance"
+msgstr "4,04, 8,98, 33,17, 88,0 keV, tolerancia del 1 %"
+
+msgid "K fluorescence yield of Ca, Cu, I, Pb"
+msgstr "rendimiento de fluorescencia K de Ca, Cu, I, Pb"
+
+msgid "0.163, 0.441, 0.884, 0.963 (Hubbell et al., 1994), within 0.02"
+msgstr "0,163, 0,441, 0,884, 0,963 (Hubbell et al., 1994), dentro de 0,02"
+
+msgid "electrons per atom"
+msgstr "electrones por átomo"
+
+msgid "the sum over the subshells equals Z"
+msgstr "la suma sobre las subcapas es igual a Z"
+
+msgid "transition probabilities"
+msgstr "probabilidades de transición"
+
+msgid "add up to 1 for every subshell with transitions"
+msgstr "suman 1 en toda subcapa con transiciones"
+
+msgid "subshell photoelectric cross sections"
+msgstr "secciones eficaces fotoeléctricas por subcapa"
+
+msgid "add up to MT522 within 0.1 % (H, O, Na, I, Pb; 30 keV to 1 MeV)"
+msgstr "suman el MT522 dentro del 0,1 % (H, O, Na, I, Pb; de 30 keV a 1 MeV)"
 
 msgid "The full values are in `crates/guaraci-data/src/library.rs`."
 msgstr "Los valores completos están en `crates/guaraci-data/src/library.rs`."

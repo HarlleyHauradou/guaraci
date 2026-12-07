@@ -183,6 +183,24 @@ msgstr "según la lista"
 msgid "transported particles: `photon`, `electron`, `positron` (like the MODE card of MCNP)"
 msgstr "partículas transportadas: `photon`, `electron`, `positron` (como la tarjeta MODE de MCNP)"
 
+msgid "`fluorescence`"
+msgstr ""
+
+msgid "on with `photon_electron`, off with `photon_local`"
+msgstr "on con `photon_electron`, off con `photon_local`"
+
+msgid "photoelectric absorption per subshell and Compton scattering on bound electrons; the vacancies relax by X-rays and Auger electrons (atomic relaxation data of ENDF/B-VIII.0, downloaded on first use). With `off`, the photo-electron takes the whole photon energy"
+msgstr "absorción fotoeléctrica por subcapa y dispersión Compton en electrones ligados; las vacantes se relajan por rayos X y electrones Auger (datos de relajación atómica de ENDF/B-VIII.0, descargados en el primer uso). Con `off`, el fotoelectrón lleva toda la energía del fotón"
+
+msgid "`electron_impact_ionisation`"
+msgstr ""
+
+msgid "off"
+msgstr ""
+
+msgid "electrons and positrons also leave inner-shell vacancies, which relax in the same way. Needs `fluorescence = on` and electron transport"
+msgstr "los electrones y positrones también dejan vacantes en capas internas, que se relajan del mismo modo. Necesita `fluorescence = on` y el transporte de electrones"
+
 msgid "List"
 msgstr "Lista"
 

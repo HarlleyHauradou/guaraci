@@ -39,6 +39,9 @@ msgstr "grava `<GUARACI_DATA>/<library>/<kind>.bin`, com um cabeçalho de proced
 msgid "deletes the downloaded file."
 msgstr "apaga o arquivo baixado."
 
+msgid "The format version of each kind (photo-atomic 2, decay 3, electron 5, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
+msgstr "A versão do formato de cada tipo (fotoatômico 2, decaimento 3, elétrons 5, relaxação atômica 1) muda quando as estruturas armazenadas mudam; dados num formato antigo são convertidos de novo no primeiro uso."
+
 msgid "Library"
 msgstr "Biblioteca"
 
@@ -75,14 +78,23 @@ msgstr ""
 msgid "`98f5ce1e…e694c5d4`[^sha]"
 msgstr ""
 
+msgid "ENDF/B-VIII.0 atomic relaxation"
+msgstr "ENDF/B-VIII.0 relaxação atômica"
+
+msgid "`ENDF-B-VIII.0_atomic_relax.zip` (2 851 827 B)"
+msgstr ""
+
+msgid "`e8a30b41…388b86fc6`[^sha]"
+msgstr ""
+
 msgid "ENDF-6 reader"
 msgstr "Leitor ENDF-6"
 
 msgid "`endf.rs` implements the CONT/HEAD, LIST, TAB1 and TAB2 records of the 80-column format:"
 msgstr "`endf.rs` implementa os registros CONT/HEAD, LIST, TAB1 e TAB2 do formato de 80 colunas:"
 
-msgid "Real numbers accept the compact form without `E` (`1.234567+5`) and blank fields (= 0)."
-msgstr "Os números reais aceitam a forma compacta sem `E` (`1.234567+5`) e campos em branco (= 0)."
+msgid "Real numbers accept the compact form without `E` (`1.234567+5`), the Fortran exponent `D` (`3.82558D-4`, in the EADL files) and blank fields (= 0)."
+msgstr "Os números reais aceitam a forma compacta sem `E` (`1.234567+5`), o expoente `D` do Fortran (`3.82558D-4`, nos arquivos do EADL) e campos em branco (= 0)."
 
 msgid "The file is split into `(MF, MT)` sections by columns 71–75."
 msgstr "O arquivo é dividido em seções `(MF, MT)` pelas colunas 71–75."
@@ -125,6 +137,15 @@ msgstr ""
 
 msgid "photoelectric, all shells"
 msgstr "fotoelétrico, todas as camadas"
+
+msgid "MF23 MT534+"
+msgstr ""
+
+msgid "photoelectric of each subshell (MT = 533 + subshell designator: 1 K, 2 L1, 3 L2, 4 L3, 5 M1…), with its edge (C1 of the TAB1)"
+msgstr "fotoelétrico de cada subcamada (MT = 533 + designador da subcamada: 1 K, 2 L1, 3 L2, 4 L3, 5 M1…), com a sua borda (C1 do TAB1)"
+
+msgid "barn vs MeV, zero below the edge"
+msgstr "barn × MeV, zero abaixo da borda"
 
 msgid "MF27 MT502"
 msgstr ""
@@ -222,11 +243,32 @@ msgstr "bremsstrahlung: seção de choque, energia média do fóton (LAW = 8) e 
 msgid "MF23/MF26 MT528, MT534+"
 msgstr ""
 
-msgid "excitation and subshell ionisation (converted, but not used for transport: see chapter 7)"
-msgstr "excitação e ionização por subcamada (convertidas, mas não usadas no transporte: ver o capítulo 7)"
+msgid "excitation and subshell ionisation: a collision stopping power, converted but not used for transport (the Bethe formula is used, see chapter 7)"
+msgstr "excitação e ionização por subcamada: um poder de freamento de colisão, convertido mas não usado no transporte (usa-se a fórmula de Bethe, ver o capítulo 7)"
+
+msgid "ionisation cross section of each subshell, kept on the grid for electron impact ionisation (chapter 7)"
+msgstr "seção de choque de ionização de cada subcamada, guardada na grade para a ionização por impacto de elétrons (capítulo 7)"
 
 msgid "The value 1 − ⟨cos θ⟩ is interpolated log-log between the tabulated energies."
 msgstr "O valor 1 − ⟨cos θ⟩ é interpolado em log-log entre as energias tabeladas."
+
+msgid "Atomic relaxation data (MF28 MT533)"
+msgstr "Dados de relaxação atômica (MF28 MT533)"
+
+msgid "The atomic relaxation sublibrary of ENDF/B-VIII.0 is the EADL (Evaluated Atomic Data Library). For each element and each subshell, Guaraci keeps:"
+msgstr "A sub-biblioteca de relaxação atômica do ENDF/B-VIII.0 é o EADL (Evaluated Atomic Data Library). Para cada elemento e cada subcamada, o Guaraci guarda:"
+
+msgid "the subshell designator (1 = K, 2 = L1, 3 = L2, 4 = L3, 5 = M1…);"
+msgstr "o designador da subcamada (1 = K, 2 = L1, 3 = L2, 4 = L3, 5 = M1…);"
+
+msgid "the binding energy and the number of electrons of the neutral atom;"
+msgstr "a energia de ligação e o número de elétrons do átomo neutro;"
+
+msgid "the transitions that fill a vacancy in the subshell: the subshell the electron comes from, the subshell of the emitted electron (non-radiative transitions: Auger and Coster–Kronig; none for radiative ones, which emit an X-ray), the energy of the emitted particle and the probability."
+msgstr "as transições que preenchem uma vacância na subcamada: a subcamada de onde vem o elétron, a subcamada do elétron emitido (transições não radiativas: Auger e Coster–Kronig; nenhuma nas radiativas, que emitem um raio X), a energia da partícula emitida e a probabilidade."
+
+msgid "The fluorescence yield of a subshell is the sum of the probabilities of its radiative transitions. The outermost subshells have no transitions."
+msgstr "O rendimento de fluorescência de uma subcamada é a soma das probabilidades das suas transições radiativas. As subcamadas mais externas não têm transições."
 
 msgid "Reference tests"
 msgstr "Testes de referência"
@@ -287,6 +329,39 @@ msgstr "água, EEDL"
 
 msgid "radiative stopping power vs ESTAR (printed); bremsstrahlung spectra normalised, σ_b⟨k⟩ = S_rad within 3 %"
 msgstr "poder de freamento radiativo comparado ao ESTAR (impresso); espectros de bremsstrahlung normalizados, σ_b⟨k⟩ = S_rad dentro de 3 %"
+
+msgid "With the installed data (`GUARACI_TEST_DATA`), the test `atomic_relaxation_data` checks:"
+msgstr "Com os dados instalados (`GUARACI_TEST_DATA`), o teste `atomic_relaxation_data` verifica:"
+
+msgid "K binding energy of Ca, Cu, I, Pb"
+msgstr "energia de ligação K de Ca, Cu, I, Pb"
+
+msgid "4.04, 8.98, 33.17, 88.0 keV, 1 % tolerance"
+msgstr "4,04, 8,98, 33,17, 88,0 keV, tolerância de 1 %"
+
+msgid "K fluorescence yield of Ca, Cu, I, Pb"
+msgstr "rendimento de fluorescência K de Ca, Cu, I, Pb"
+
+msgid "0.163, 0.441, 0.884, 0.963 (Hubbell et al., 1994), within 0.02"
+msgstr "0,163, 0,441, 0,884, 0,963 (Hubbell et al., 1994), dentro de 0,02"
+
+msgid "electrons per atom"
+msgstr "elétrons por átomo"
+
+msgid "the sum over the subshells equals Z"
+msgstr "a soma sobre as subcamadas é igual a Z"
+
+msgid "transition probabilities"
+msgstr "probabilidades de transição"
+
+msgid "add up to 1 for every subshell with transitions"
+msgstr "somam 1 em toda subcamada com transições"
+
+msgid "subshell photoelectric cross sections"
+msgstr "seções de choque fotoelétricas por subcamada"
+
+msgid "add up to MT522 within 0.1 % (H, O, Na, I, Pb; 30 keV to 1 MeV)"
+msgstr "somam o MT522 dentro de 0,1 % (H, O, Na, I, Pb; de 30 keV a 1 MeV)"
 
 msgid "The full values are in `crates/guaraci-data/src/library.rs`."
 msgstr "Os valores completos estão em `crates/guaraci-data/src/library.rs`."

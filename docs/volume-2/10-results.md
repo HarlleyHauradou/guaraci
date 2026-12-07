@@ -8,7 +8,7 @@
 | `input/` | copy of every input file used |
 | `<probe>.mhd` + `.raw` | dose map (`dose_grid`) |
 | `<probe>_uncertainty.mhd` + `.raw` | relative uncertainty (1σ) of every voxel |
-| `<probe>.csv` | `volume_dose` and `spectrum` |
+| `<probe>.csv` | `volume_dose`, `spectrum` and `pulse_height` |
 
 ## Units of the results
 

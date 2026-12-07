@@ -315,6 +315,15 @@ msgstr "emitida − depositada − escapada < 10⁻¹⁰ de la energía emitida;
 msgid "the results with 1 and with 4 threads are identical (relative difference < 10⁻¹²)."
 msgstr "los resultados con 1 y con 4 hilos son idénticos (diferencia relativa < 10⁻¹²)."
 
+msgid "Atomic relaxation"
+msgstr "Relajación atómica"
+
+msgid "**K-shell cascade** (test `k_vacancy_cascade`): 2 × 10⁵ K vacancies of Cu, I and Pb relaxed with the EADL. The fraction that emits a K X-ray equals the K fluorescence yield of the EADL within 4σ (0.434, 0.886, 0.961), and in every cascade the emitted energy plus the energy deposited on the spot, minus the energy created (see chapter 6), equals the K binding energy within 10⁻¹² MeV."
+msgstr "**Cascada de la capa K** (prueba `k_vacancy_cascade`): 2 × 10⁵ vacantes K de Cu, I y Pb relajadas con el EADL. La fracción que emite un rayo X K es igual al rendimiento de fluorescencia K del EADL dentro de 4σ (0,434, 0,886, 0,961), y en toda cascada la energía emitida más la depositada en el lugar, menos la energía creada (ver el capítulo 6), es igual a la energía de enlace K dentro de 10⁻¹² MeV."
+
+msgid "**Pulse-height spectrum in NaI** (test `pulse_height_in_nai`): a 140.5 keV beam on a 2 in × 2 in NaI crystal gives exactly one pulse per history, a mean pulse height equal to the energy deposited in the crystal, and an iodine K escape peak (above 0.5 % of the photons) that disappears with `fluorescence = off`."
+msgstr "**Espectro de altura de pulso en NaI** (prueba `pulse_height_in_nai`): un haz de 140,5 keV sobre un cristal de NaI de 2″ × 2″ da exactamente un pulso por historia, una altura de pulso media igual a la energía depositada en el cristal y un pico de escape K del yodo (por encima del 0,5 % de los fotones) que desaparece con `fluorescence = off`."
+
 msgid "Decay data"
 msgstr "Datos de decaimiento"
 
@@ -950,4 +959,208 @@ msgstr ""
 
 msgid "In the three slabs, Guaraci is the closest or among the closest to the other codes. In gold, the reference codes themselves differ by up to 50 % beyond the maximum, and Guaraci lies between them."
 msgstr "En las tres placas, Guaraci es el código más cercano, o uno de los más cercanos, a los otros. En el oro, los propios códigos de referencia difieren hasta un 50 % más allá del máximo, y Guaraci queda entre ellos."
+
+msgid "Pulse-height spectra in a NaI crystal"
+msgstr "Espectros de altura de pulso en un cristal de NaI"
+
+msgid "The [NaI benchmark](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/nai_pulse_height) sends a pencil beam of photons, at normal incidence and in vacuum, onto the centre of a 3 in × 3 in NaI crystal, bare or behind 0.5 mm of lead, and scores the energy deposited per photon in the crystal (probe `pulse_height`; the DETECT card of FLUKA; the pulse-height distribution of DOSRZnrc; the hits of the crystal summed per event in GATE). It tests the photoelectric effect per subshell and the atomic relaxation: the iodine K X-rays that escape make the escape peak, and the lead K X-rays reach the crystal. Fluorescence and Auger electrons are on, electron impact ionisation off, in every code."
+msgstr "El [benchmark del NaI](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/nai_pulse_height) envía un haz fino de fotones, en incidencia normal y en el vacío, sobre el centro de un cristal de NaI de 3″ × 3″, desnudo o detrás de 0,5 mm de plomo, y registra la energía depositada por fotón en el cristal (probe `pulse_height`; la tarjeta DETECT de FLUKA; la distribución de altura de pulso de DOSRZnrc; los hits del cristal sumados por evento en GATE). Prueba el efecto fotoeléctrico por subcapa y la relajación atómica: los rayos X K del yodo que escapan forman el pico de escape, y los rayos X K del plomo llegan al cristal. Fluorescencia y electrones Auger activados, ionización por impacto de electrones desactivada, en todos los códigos."
+
+msgid "Counts per incident photon (10⁶ photons per case; deviation from the mean of the other three codes):"
+msgstr "Cuentas por fotón incidente (10⁶ fotones por caso; desviación respecto de la media de los otros tres códigos):"
+
+msgid "Case"
+msgstr "Caso"
+
+msgid "Quantity"
+msgstr "Magnitud"
+
+msgid "140.5 keV"
+msgstr "140,5 keV"
+
+msgid "total"
+msgstr ""
+
+msgid "1.0000 (+0.1 %)"
+msgstr "1,0000 (+0,1 %)"
+
+msgid "0.9992 (0.0 %)"
+msgstr "0,9992 (0,0 %)"
+
+msgid "0.9993 (0.0 %)"
+msgstr "0,9993 (0,0 %)"
+
+msgid "photopeak"
+msgstr "fotopico"
+
+msgid "0.9725 (+0.2 %)"
+msgstr "0,9725 (+0,2 %)"
+
+msgid "0.9707 (−0.1 %)"
+msgstr "0,9707 (−0,1 %)"
+
+msgid "0.9712 (0.0 %)"
+msgstr "0,9712 (0,0 %)"
+
+msgid "0.9708 (−0.1 %)"
+msgstr "0,9708 (−0,1 %)"
+
+msgid "iodine K escape"
+msgstr "escape K del yodo"
+
+msgid "0.01481 (+0.7 %)"
+msgstr "0,01481 (+0,7 %)"
+
+msgid "0.01487 (+1.3 %)"
+msgstr "0,01487 (+1,3 %)"
+
+msgid "0.01452 (−1.9 %)"
+msgstr "0,01452 (−1,9 %)"
+
+msgid "0.01472 (−0.1 %)"
+msgstr "0,01472 (−0,1 %)"
+
+msgid "Compton continuum"
+msgstr "continuo Compton"
+
+msgid "0.01273 (−6.7 %)"
+msgstr "0,01273 (−6,7 %)"
+
+msgid "0.01360 (+1.9 %)"
+msgstr "0,01360 (+1,9 %)"
+
+msgid "0.01353 (+1.1 %)"
+msgstr "0,01353 (+1,1 %)"
+
+msgid "0.01380 (+3.9 %)"
+msgstr "0,01380 (+3,9 %)"
+
+msgid "364.5 keV"
+msgstr "364,5 keV"
+
+msgid "0.9659 (0.0 %)"
+msgstr "0,9659 (0,0 %)"
+
+msgid "0.9661 (0.0 %)"
+msgstr "0,9661 (0,0 %)"
+
+msgid "0.9663 (0.0 %)"
+msgstr "0,9663 (0,0 %)"
+
+msgid "0.8732 (−0.1 %)"
+msgstr "0,8732 (−0,1 %)"
+
+msgid "0.8745 (+0.1 %)"
+msgstr "0,8745 (+0,1 %)"
+
+msgid "0.8751 (+0.2 %)"
+msgstr "0,8751 (+0,2 %)"
+
+msgid "0.8725 (−0.2 %)"
+msgstr "0,8725 (−0,2 %)"
+
+msgid "0.00172 (−2.0 %)"
+msgstr "0,00172 (−2,0 %)"
+
+msgid "0.00178 (+2.3 %)"
+msgstr "0,00178 (+2,3 %)"
+
+msgid "0.00168 (−5.4 %)"
+msgstr "0,00168 (−5,4 %)"
+
+msgid "0.00182 (+5.2 %)"
+msgstr "0,00182 (+5,2 %)"
+
+msgid "0.0910 (+0.8 %)"
+msgstr "0,0910 (+0,8 %)"
+
+msgid "0.0898 (−1.0 %)"
+msgstr "0,0898 (−1,0 %)"
+
+msgid "0.0895 (−1.4 %)"
+msgstr "0,0895 (−1,4 %)"
+
+msgid "0.0915 (+1.6 %)"
+msgstr "0,0915 (+1,6 %)"
+
+msgid "140.5 keV, 0.5 mm Pb"
+msgstr "140,5 keV, 0,5 mm de Pb"
+
+msgid "0.3570 (+0.6 %)"
+msgstr "0,3570 (+0,6 %)"
+
+msgid "0.3542 (−0.4 %)"
+msgstr "0,3542 (−0,4 %)"
+
+msgid "0.3540 (−0.5 %)"
+msgstr "0,3540 (−0,5 %)"
+
+msgid "0.3562 (+0.3 %)"
+msgstr "0,3562 (+0,3 %)"
+
+msgid "0.2712 (+0.9 %)"
+msgstr "0,2712 (+0,9 %)"
+
+msgid "0.2681 (−0.7 %)"
+msgstr "0,2681 (−0,7 %)"
+
+msgid "0.2688 (−0.3 %)"
+msgstr "0,2688 (−0,3 %)"
+
+msgid "0.2698 (+0.2 %)"
+msgstr "0,2698 (+0,2 %)"
+
+msgid "lead Kα"
+msgstr "Kα del plomo"
+
+msgid "0.04591 (+0.6 %)"
+msgstr "0,04591 (+0,6 %)"
+
+msgid "0.04578 (+0.3 %)"
+msgstr "0,04578 (+0,3 %)"
+
+msgid "0.04490 (−2.3 %)"
+msgstr "0,04490 (−2,3 %)"
+
+msgid "0.04616 (+1.4 %)"
+msgstr "0,04616 (+1,4 %)"
+
+msgid "lead Kβ"
+msgstr "Kβ del plomo"
+
+msgid "0.01710 (−2.2 %)"
+msgstr "0,01710 (−2,2 %)"
+
+msgid "0.01754 (+1.1 %)"
+msgstr "0,01754 (+1,1 %)"
+
+msgid "0.01753 (+1.0 %)"
+msgstr "0,01753 (+1,0 %)"
+
+msgid "0.01741 (+0.1 %)"
+msgstr "0,01741 (+0,1 %)"
+
+msgid "0.00418 (−3.0 %)"
+msgstr "0,00418 (−3,0 %)"
+
+msgid "0.00432 (+1.4 %)"
+msgstr "0,00432 (+1,4 %)"
+
+msgid "0.00423 (−1.4 %)"
+msgstr "0,00423 (−1,4 %)"
+
+msgid "0.00437 (+3.0 %)"
+msgstr "0,00437 (+3,0 %)"
+
+msgid "The photopeak and the total efficiency agree within 1 %."
+msgstr "El fotopico y la eficiencia total concuerdan dentro del 1 %."
+
+msgid "The escape peak and the lead K X-rays agree within 2–5 %, the size of their statistical uncertainty."
+msgstr "El pico de escape y los rayos X K del plomo concuerdan dentro del 2–5 %, el tamaño de su incertidumbre estadística."
+
+msgid "Just above the Compton edge at 140.5 keV, GATE and FLUKA have more counts than Guaraci and EGSnrc: they include the Doppler broadening of Compton scattering, which Guaraci does not simulate yet (about 1 % of the counts)."
+msgstr "Justo por encima del borde Compton, a 140,5 keV, GATE y FLUKA tienen más cuentas que Guaraci y EGSnrc: incluyen el ensanchamiento Doppler de la dispersión Compton, que Guaraci todavía no simula (alrededor del 1 % de las cuentas)."
+
+msgid "![Pulse-height spectra in a NaI crystal](../_static/validation/nai_pulse_height.png)"
+msgstr "![Espectros de altura de pulso en un cristal de NaI](../_static/validation/nai_pulse_height.png)"
 

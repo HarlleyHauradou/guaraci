@@ -14,8 +14,9 @@ energy. Between points, interpolation is linear in the logarithmic index.
 - **Element cross sections:** read from the ENDF tables with linear-linear interpolation.
 - **Process switched off:** with `rayleigh = off`, for example, the process is
   simply left out of μ, which is the same as removing it from the physics.
-- **Choice of the target atom:** the Compton and Rayleigh parts of each element
-  are also stored. The atom is sampled with probability nᵢσᵢ(E)/Σⱼnⱼσⱼ(E).
+- **Choice of the target atom:** the Compton, Rayleigh and photoelectric parts
+  of each element are also stored. The atom is sampled with probability
+  nᵢσᵢ(E)/Σⱼnⱼσⱼ(E) (for the photoelectric effect, only with `fluorescence = on`).
 
 ## Free path
 
@@ -26,10 +27,22 @@ path does not need to be kept.
 
 ## Photoelectric effect
 
-The photon is absorbed. Its whole energy, binding energy included (fluorescence
-is not emitted in this version), goes to a photo-electron. The photo-electron
-is transported (chapter 7) with the list `photon_electron`, and deposited on
-the spot with `photon_local`.
+The photon is absorbed. With `fluorescence = on` (the default with the list
+`photon_electron`):
+
+1. The atom is chosen with probability nᵢσ_pe,i(E)/Σⱼnⱼσ_pe,j(E).
+2. The subshell is chosen with probability proportional to its photoelectric
+   cross section at the photon energy (MT 534 and up of the photo-atomic data).
+3. The photo-electron leaves with E − B, where B is the EADL binding energy of
+   the subshell (the edge of the photo-atomic data if the subshell is not in the
+   relaxation data), in the direction given by the Sauter–Gavrila distribution
+   (chapter 7).
+4. The vacancy left in the subshell relaxes (see *Atomic relaxation* below).
+
+With `fluorescence = off`, the photo-electron takes the whole photon energy,
+binding energy included, as in versions 0.1 and 0.2. The photo-electron is
+transported (chapter 7) with the list `photon_electron`, and deposited on the
+spot with `photon_local`.
 
 ## Compton scattering
 
@@ -44,9 +57,18 @@ method of Geant4's `G4KleinNishinaCompton`. For ε = E′/E in [ε₀, 1],
 With `compton = klein_nishina_sf` (the default), a second rejection uses the
 incoherent scattering function: accept with probability S(x, Z)/Z, where
 x = (E/hc) sin(θ/2). This reduces scattering at small angles, where the
-binding of the electron matters. The energy E − E′ goes to the electron, which
-is transported or deposited on the spot depending on the physics list. Doppler
-broadening is not simulated.
+binding of the electron matters. The energy T = E − E′ goes to the electron,
+which is transported or deposited on the spot depending on the physics list.
+
+With `fluorescence = on`, the electron is bound: among the subshells of the atom
+bound by less than T, one is chosen with probability proportional to its number
+of electrons; the electron leaves with T − B and the vacancy relaxes. This is
+done only for atoms whose K shell is bound by more than the relaxation cut-off
+(see below): in light atoms such as H, C, N and O every vacancy would deposit
+its binding energy on the spot anyway.
+
+Doppler broadening is not simulated: the energy of the scattered photon is the
+Klein-Nishina one, whatever the momentum of the bound electron.
 
 ## Rayleigh scattering
 
@@ -67,6 +89,42 @@ The photon keeps its energy.
 - **`photon_local`:** the kinetic energy of the pair, E − 2mₑc², is deposited
   on the spot, and two photons of mₑc² leave in opposite, isotropic directions.
 
+## Atomic relaxation
+
+A vacancy left by a photoelectric absorption, a Compton scattering or (with
+`electron_impact_ionisation = on`, chapter 7) an electron collision is filled
+by the transitions of the EADL (chapter 4), module `atom.rs`:
+
+- **Radiative transition:** an X-ray leaves with the energy of the transition,
+  in an isotropic direction, and the vacancy moves to the subshell the electron
+  came from.
+- **Non-radiative transition (Auger, Coster–Kronig):** an electron leaves with
+  the energy of the transition, isotropically, and two vacancies remain: the
+  subshell the filling electron came from and that of the emitted electron.
+- The transition is sampled with its probability; the vacancies are kept on a
+  stack and followed until none is left.
+
+Cut-offs:
+
+- **Relaxation cut-off:** a vacancy in a subshell bound by less than the
+  photon cut-off (or the electron cut-off, if lower and electrons are
+  transported) is not followed: its binding energy is deposited on the spot.
+  No particle above the cut-offs could come out of it.
+- **Emitted particles:** an X-ray below `photon_cut`, or an Auger electron below
+  `electron_cut` (or any Auger electron with the list `photon_local`), deposits
+  its energy on the spot.
+
+Energy balance: the EADL transition energies do not always equal the
+differences of its binding energies (they come from separate calculations; for
+lead, Kα₂ is 73.04 keV). The difference is deposited on the spot when positive
+and, when negative, added to the emitted energy of the balance (chapter 10 of
+Volume II), so that the balance stays exact. The cascade of a K vacancy
+conserves energy exactly, and its K fluorescence yield is that of the EADL
+(chapter 9).
+
+The X-rays and Auger electrons of a radioactive decay are not produced this way
+yet: they are the lines of the decay data (see below).
+
 ## Energy cut-off
 
 A photon below `photon_cut` (default 1 keV) deposits its energy on the spot.
@@ -85,7 +143,8 @@ For each decay:
 - **Electrons:**
   - with `beta = transport` (the default) and the list `photon_electron`, β
     particles and conversion and Auger electrons are emitted and transported
-    (chapter 7);
+    (chapter 7); the X-rays and Auger electrons of the decay are lines of the
+    decay data, not an atomic relaxation cascade;
   - with `beta = local`, or with the list `photon_local`, the mean energy per
     decay carried by light particles, ⟨E_LP⟩ from ENDF (β⁻, β⁺, Auger and
     conversion electrons), is deposited at the decay point;

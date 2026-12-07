@@ -20,11 +20,16 @@ The installation process:
    (source, SHA-256, date, format version, number of entries);
 5. deletes the downloaded file.
 
+The format version of each kind (photo-atomic 2, decay 3, electron 5, atomic
+relaxation 1) changes when the stored structures change; data of an older
+format is converted again on first use.
+
 | Library | File | SHA-256 |
 |---|---|---|
 | ENDF/B-VIII.0 photoat | `ENDF-B-VIII.0_photoat.zip` (35 776 679 B) | `61aee2b8…0248e835d`[^sha] |
 | ENDF/B-VIII.0 decay | `ENDF-B-VIII.0_decay.zip` (14 173 710 B) | `9087395f…f8d03d5e`[^sha] |
 | ENDF/B-VIII.0 electrons | `ENDF-B-VIII.0_electrons.zip` (9 060 819 B) | `98f5ce1e…e694c5d4`[^sha] |
+| ENDF/B-VIII.0 atomic relaxation | `ENDF-B-VIII.0_atomic_relax.zip` (2 851 827 B) | `e8a30b41…388b86fc6`[^sha] |
 
 [^sha]: The full values are in `crates/guaraci-data/src/library.rs`.
 
@@ -32,7 +37,8 @@ The installation process:
 
 `endf.rs` implements the CONT/HEAD, LIST, TAB1 and TAB2 records of the 80-column format:
 
-- Real numbers accept the compact form without `E` (`1.234567+5`) and blank fields (= 0).
+- Real numbers accept the compact form without `E` (`1.234567+5`), the
+  Fortran exponent `D` (`3.82558D-4`, in the EADL files) and blank fields (= 0).
 - The file is split into `(MF, MT)` sections by columns 71–75.
 
 ## Photo-atomic data (MF23, MF27)
@@ -43,6 +49,7 @@ The installation process:
 | MF23 MT504 | incoherent (Compton) cross section | barn vs MeV |
 | MF23 MT516 | pair production (nuclear + electron field) | barn vs MeV |
 | MF23 MT522 | photoelectric, all shells | barn vs MeV |
+| MF23 MT534+ | photoelectric of each subshell (MT = 533 + subshell designator: 1 K, 2 L1, 3 L2, 4 L3, 5 M1…), with its edge (C1 of the TAB1) | barn vs MeV, zero below the edge |
 | MF27 MT502 | form factor F(x, Z) | x = sin(θ/2)/λ in cm⁻¹ |
 | MF27 MT504 | incoherent scattering function S(x, Z) | same |
 
@@ -81,9 +88,25 @@ Guaraci derives on a grid from 100 eV to 100 MeV (40 points per decade):
 | MF23 MT525, MF26 MT525 | large-angle elastic cross section and angular distribution → transport cross section σ_el (1 − ⟨cos θ⟩) |
 | MF23 MT526 | total elastic cross section |
 | MF23/MF26 MT527 | bremsstrahlung: cross section, mean photon energy (LAW = 8) and photon spectra (LAW = 1) |
-| MF23/MF26 MT528, MT534+ | excitation and subshell ionisation (converted, but not used for transport: see chapter 7) |
+| MF23/MF26 MT528, MT534+ | excitation and subshell ionisation: a collision stopping power, converted but not used for transport (the Bethe formula is used, see chapter 7) |
+| MF23 MT534+ | ionisation cross section of each subshell, kept on the grid for electron impact ionisation (chapter 7) |
 
 The value 1 − ⟨cos θ⟩ is interpolated log-log between the tabulated energies.
+
+## Atomic relaxation data (MF28 MT533)
+
+The atomic relaxation sublibrary of ENDF/B-VIII.0 is the EADL (Evaluated Atomic
+Data Library). For each element and each subshell, Guaraci keeps:
+
+- the subshell designator (1 = K, 2 = L1, 3 = L2, 4 = L3, 5 = M1…);
+- the binding energy and the number of electrons of the neutral atom;
+- the transitions that fill a vacancy in the subshell: the subshell the
+  electron comes from, the subshell of the emitted electron (non-radiative
+  transitions: Auger and Coster–Kronig; none for radiative ones, which emit an
+  X-ray), the energy of the emitted particle and the probability.
+
+The fluorescence yield of a subshell is the sum of the probabilities of its
+radiative transitions. The outermost subshells have no transitions.
 
 ## Reference tests
 
@@ -99,3 +122,13 @@ With `GUARACI_TEST_ENDF` pointing to the unpacked files, the tests check:
 | I-131 β⁻ | main branch: endpoint 606.3 keV, 89.6 %; mean β energy 181.9 keV per decay |
 | F-18 β⁺ | 96.7 % positrons, endpoint 633.5 keV |
 | water, EEDL | radiative stopping power vs ESTAR (printed); bremsstrahlung spectra normalised, σ_b⟨k⟩ = S_rad within 3 % |
+
+With the installed data (`GUARACI_TEST_DATA`), the test `atomic_relaxation_data` checks:
+
+| Case | Expected value |
+|---|---|
+| K binding energy of Ca, Cu, I, Pb | 4.04, 8.98, 33.17, 88.0 keV, 1 % tolerance |
+| K fluorescence yield of Ca, Cu, I, Pb | 0.163, 0.441, 0.884, 0.963 (Hubbell et al., 1994), within 0.02 |
+| electrons per atom | the sum over the subshells equals Z |
+| transition probabilities | add up to 1 for every subshell with transitions |
+| subshell photoelectric cross sections | add up to MT522 within 0.1 % (H, O, Na, I, Pb; 30 keV to 1 MeV) |

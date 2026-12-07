@@ -60,11 +60,11 @@ msgstr ""
 msgid "downloads, checks and converts a library"
 msgstr "descarga, verifica y convierte una biblioteca"
 
-msgid "`guaraci data install <lib> --kind <photoatomic|decay> --from <file>`"
+msgid "`guaraci data install <lib> --kind <photoatomic|decay|electron|relaxation> --from <file>`"
 msgstr ""
 
-msgid "installs from a file already downloaded"
-msgstr "instala a partir de un archivo ya descargado"
+msgid "installs one part, from a file already downloaded"
+msgstr "instala una parte, desde un archivo ya descargado"
 
 msgid "`guaraci data path`"
 msgstr ""

@@ -167,6 +167,30 @@ limits of the step are changed by a factor of 30 (aluminium 0.115, gold 0.45).
 With the earlier scheme (deflection at the end of the step, first moment only),
 it fell by 15 to 40 % with the default steps.
 
+## Electron impact ionisation
+
+With `electron_impact_ionisation = on` (default off, as in EGSnrc and Geant4;
+it needs `fluorescence = on`), electrons and positrons also leave vacancies in
+the inner subshells, which relax as in chapter 6. The method is that of the
+atomic de-excitation along the step of Geant4:
+
+- Along a step of length s, the number of vacancies is Poisson-distributed
+  with mean Σₖ nₖ σₖ(E) s, where σₖ is the EEDL ionisation cross section of
+  subshell k (MT 534 and up) and nₖ the atom density of its element. Only the
+  subshells bound by at least the relaxation cut-off are considered.
+- The subshell of each vacancy is chosen in proportion to nₖ σₖ(E).
+- The energy of the cascades (the binding energies) is taken from the energy
+  lost along the step, and from the energy of the particle when the loss is not
+  enough (the particle stays above the cut-off); a vacancy with no room left is
+  not simulated.
+- The δ-rays are still produced on free electrons, and the continuous loss is
+  unchanged: only the binding energy is redistributed, as X-rays and Auger
+  electrons.
+
+For a 500 keV electron beam on lead, it adds about 25 % to the lead K X-rays,
+which otherwise come only from the photoelectric absorption of bremsstrahlung
+photons.
+
 ## Cut-off and positrons
 
 - Below `electron_cut` (default 10 keV, minimum 1 keV), the particle deposits
@@ -179,8 +203,8 @@ it fell by 15 to 40 % with the default steps.
 
 | Interaction | Electron |
 |---|---|
-| photoelectric | all the photon energy (binding included, since fluorescence is not emitted), direction from the Sauter–Gavrila distribution (K shell) |
-| Compton | E − E′, direction from momentum conservation |
+| photoelectric | E − B with fluorescence (the vacancy relaxes, chapter 6), the whole photon energy without it; direction from the Sauter–Gavrila distribution (K shell) |
+| Compton | E − E′ (minus the binding energy of the subshell, with fluorescence), direction from momentum conservation |
 | pair production | E − 2mₑc² shared uniformly between the electron and the positron, both close to the photon direction (θ ≈ mₑc²/E) |
 
 ## Electrons from radioactive decay
@@ -213,6 +237,7 @@ Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %).
 
 - No energy-loss straggling below the δ-ray and bremsstrahlung thresholds:
   soft losses are their mean value.
-- δ-rays are produced on free electrons (atomic binding is neglected), and no
-  fluorescence or Auger cascade follows the ionisation.
+- δ-rays are produced on free electrons (atomic binding is neglected).
+  Inner-shell vacancies of electron collisions are simulated only with
+  `electron_impact_ionisation = on`, separately from the δ-rays.
 - Annihilation in flight is not simulated.

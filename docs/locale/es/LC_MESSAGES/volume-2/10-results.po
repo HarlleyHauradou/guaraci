@@ -42,8 +42,8 @@ msgstr "incertidumbre relativa (1σ) de cada vóxel"
 msgid "`<probe>.csv`"
 msgstr ""
 
-msgid "`volume_dose` and `spectrum`"
-msgstr "`volume_dose` y `spectrum`"
+msgid "`volume_dose`, `spectrum` and `pulse_height`"
+msgstr "`volume_dose`, `spectrum` y `pulse_height`"
 
 msgid "Units of the results"
 msgstr "Unidades de los resultados"
