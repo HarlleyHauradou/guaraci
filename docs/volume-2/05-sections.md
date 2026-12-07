@@ -26,6 +26,8 @@ Keys marked with * are required. The default value applies when the key is omitt
 | `photon_cut` | energy | 1 keV | below this, a photon deposits its energy on the spot; bremsstrahlung photons are produced above it (at least 1 keV) |
 | `electron_cut` | energy | 10 keV | below this, an electron or positron deposits its energy on the spot; knock-on electrons (δ-rays) are produced above it. Minimum 1 keV |
 | `particles` | list | from the list | transported particles: `photon`, `electron`, `positron` (like the MODE card of MCNP) |
+| `fluorescence` | on/off | on with `photon_electron`, off with `photon_local` | photoelectric absorption per subshell and Compton scattering on bound electrons; the vacancies relax by X-rays and Auger electrons (atomic relaxation data of ENDF/B-VIII.0, downloaded on first use). With `off`, the photo-electron takes the whole photon energy |
+| `electron_impact_ionisation` | on/off | off | electrons and positrons also leave inner-shell vacancies, which relax in the same way. Needs `fluorescence = on` and electron transport |
 
 | List | What it does |
 |---|---|

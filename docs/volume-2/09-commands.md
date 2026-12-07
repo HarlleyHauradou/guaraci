@@ -10,7 +10,7 @@
 | `guaraci run <input> --offline` | never downloads data; fails if something is missing |
 | `guaraci data list` | available and installed libraries |
 | `guaraci data install <library>` | downloads, checks and converts a library |
-| `guaraci data install <lib> --kind <photoatomic\|decay> --from <file>` | installs from a file already downloaded |
+| `guaraci data install <lib> --kind <photoatomic\|decay\|electron\|relaxation> --from <file>` | installs one part, from a file already downloaded |
 | `guaraci data path` | folder where the data is stored |
 | `guaraci info units` | every unit |
 | `guaraci info materials [filter]` | materials of the database |

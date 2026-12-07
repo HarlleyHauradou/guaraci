@@ -24,8 +24,8 @@ msgstr "**Seções de choque dos elementos:** lidas das tabelas ENDF com interpo
 msgid "**Process switched off:** with `rayleigh = off`, for example, the process is simply left out of μ, which is the same as removing it from the physics."
 msgstr "**Processo desligado:** com `rayleigh = off`, por exemplo, o processo simplesmente fica fora de μ, o que equivale a removê-lo da física."
 
-msgid "**Choice of the target atom:** the Compton and Rayleigh parts of each element are also stored. The atom is sampled with probability nᵢσᵢ(E)/Σⱼnⱼσⱼ(E)."
-msgstr "**Escolha do átomo-alvo:** as parcelas de Compton e Rayleigh de cada elemento também são guardadas. O átomo é sorteado com probabilidade nᵢσᵢ(E)/Σⱼnⱼσⱼ(E)."
+msgid "**Choice of the target atom:** the Compton, Rayleigh and photoelectric parts of each element are also stored. The atom is sampled with probability nᵢσᵢ(E)/Σⱼnⱼσⱼ(E) (for the photoelectric effect, only with `fluorescence = on`)."
+msgstr "**Escolha do átomo alvo:** as partes Compton, Rayleigh e fotoelétrica de cada elemento também são guardadas. O átomo é sorteado com probabilidade nᵢσᵢ(E)/Σⱼnⱼσⱼ(E) (no efeito fotoelétrico, só com `fluorescence = on`)."
 
 msgid "Free path"
 msgstr "Caminho livre"
@@ -36,8 +36,23 @@ msgstr "A distância até a próxima interação é s = −ln(ξ)/μ(E). Se s fo
 msgid "Photoelectric effect"
 msgstr "Efeito fotoelétrico"
 
-msgid "The photon is absorbed. Its whole energy, binding energy included (fluorescence is not emitted in this version), goes to a photo-electron. The photo-electron is transported (chapter 7) with the list `photon_electron`, and deposited on the spot with `photon_local`."
-msgstr "O fóton é absorvido. Toda a sua energia, incluindo a de ligação (a fluorescência não é emitida nesta versão), vai para um fotoelétron. O fotoelétron é transportado (capítulo 7) com a lista `photon_electron` e depositado no local com `photon_local`."
+msgid "The photon is absorbed. With `fluorescence = on` (the default with the list `photon_electron`):"
+msgstr "O fóton é absorvido. Com `fluorescence = on` (o padrão com a lista `photon_electron`):"
+
+msgid "The atom is chosen with probability nᵢσ_pe,i(E)/Σⱼnⱼσ_pe,j(E)."
+msgstr "O átomo é escolhido com probabilidade nᵢσ_pe,i(E)/Σⱼnⱼσ_pe,j(E)."
+
+msgid "The subshell is chosen with probability proportional to its photoelectric cross section at the photon energy (MT 534 and up of the photo-atomic data)."
+msgstr "A subcamada é escolhida com probabilidade proporcional à sua seção de choque fotoelétrica na energia do fóton (MT 534 em diante dos dados fotoatômicos)."
+
+msgid "The photo-electron leaves with E − B, where B is the EADL binding energy of the subshell (the edge of the photo-atomic data if the subshell is not in the relaxation data), in the direction given by the Sauter–Gavrila distribution (chapter 7)."
+msgstr "O fotoelétron sai com E − B, onde B é a energia de ligação da subcamada no EADL (a borda dos dados fotoatômicos se a subcamada não estiver nos dados de relaxação), na direção dada pela distribuição de Sauter–Gavrila (capítulo 7)."
+
+msgid "The vacancy left in the subshell relaxes (see *Atomic relaxation* below)."
+msgstr "A vacância deixada na subcamada relaxa (ver *Relaxação atômica* abaixo)."
+
+msgid "With `fluorescence = off`, the photo-electron takes the whole photon energy, binding energy included, as in versions 0.1 and 0.2. The photo-electron is transported (chapter 7) with the list `photon_electron`, and deposited on the spot with `photon_local`."
+msgstr "Com `fluorescence = off`, o fotoelétron leva toda a energia do fóton, incluindo a de ligação, como nas versões 0.1 e 0.2. O fotoelétron é transportado (capítulo 7) com a lista `photon_electron`, e depositado no local com `photon_local`."
 
 msgid "Compton scattering"
 msgstr "Espalhamento Compton"
@@ -51,8 +66,14 @@ msgstr "Com probabilidade α₁/(α₁ + α₂), α₁ = −ln ε₀ e α₂ = (
 msgid "Accept with probability g = 1 − ε sin²θ / (1 + ε²)."
 msgstr "Aceita-se com probabilidade g = 1 − ε sen²θ / (1 + ε²)."
 
-msgid "With `compton = klein_nishina_sf` (the default), a second rejection uses the incoherent scattering function: accept with probability S(x, Z)/Z, where x = (E/hc) sin(θ/2). This reduces scattering at small angles, where the binding of the electron matters. The energy E − E′ goes to the electron, which is transported or deposited on the spot depending on the physics list. Doppler broadening is not simulated."
-msgstr "Com `compton = klein_nishina_sf` (o padrão), uma segunda rejeição usa a função de espalhamento incoerente: aceita-se com probabilidade S(x, Z)/Z, onde x = (E/hc) sen(θ/2). Isso reduz o espalhamento em ângulos pequenos, onde a ligação do elétron importa. A energia E − E′ vai para o elétron, que é transportado ou depositado no local, conforme a lista de física. O alargamento Doppler não é simulado."
+msgid "With `compton = klein_nishina_sf` (the default), a second rejection uses the incoherent scattering function: accept with probability S(x, Z)/Z, where x = (E/hc) sin(θ/2). This reduces scattering at small angles, where the binding of the electron matters. The energy T = E − E′ goes to the electron, which is transported or deposited on the spot depending on the physics list."
+msgstr "Com `compton = klein_nishina_sf` (o padrão), uma segunda rejeição usa a função de espalhamento incoerente: aceita-se com probabilidade S(x, Z)/Z, onde x = (E/hc) sen(θ/2). Isso reduz o espalhamento em ângulos pequenos, onde a ligação do elétron importa. A energia T = E − E′ vai para o elétron, que é transportado ou depositado no local conforme a lista de física."
+
+msgid "With `fluorescence = on`, the electron is bound: among the subshells of the atom bound by less than T, one is chosen with probability proportional to its number of electrons; the electron leaves with T − B and the vacancy relaxes. This is done only for atoms whose K shell is bound by more than the relaxation cut-off (see below): in light atoms such as H, C, N and O every vacancy would deposit its binding energy on the spot anyway."
+msgstr "Com `fluorescence = on`, o elétron é ligado: entre as subcamadas do átomo com ligação menor que T, uma é escolhida com probabilidade proporcional ao seu número de elétrons; o elétron sai com T − B e a vacância relaxa. Isso só é feito nos átomos cuja camada K tem ligação maior que o corte de relaxação (ver abaixo): em átomos leves como H, C, N e O, toda vacância depositaria de qualquer modo a sua energia de ligação no local."
+
+msgid "Doppler broadening is not simulated: the energy of the scattered photon is the Klein-Nishina one, whatever the momentum of the bound electron."
+msgstr "O alargamento Doppler não é simulado: a energia do fóton espalhado é a de Klein-Nishina, qualquer que seja o momento do elétron ligado."
 
 msgid "Rayleigh scattering"
 msgstr "Espalhamento Rayleigh"
@@ -81,6 +102,36 @@ msgstr "**`photon_electron`:** o elétron e o pósitron dividem E − 2mₑc² e
 msgid "**`photon_local`:** the kinetic energy of the pair, E − 2mₑc², is deposited on the spot, and two photons of mₑc² leave in opposite, isotropic directions."
 msgstr "**`photon_local`:** a energia cinética do par, E − 2mₑc², é depositada no local, e dois fótons de mₑc² saem em direções opostas e isotrópicas."
 
+msgid "Atomic relaxation"
+msgstr "Relaxação atômica"
+
+msgid "A vacancy left by a photoelectric absorption, a Compton scattering or (with `electron_impact_ionisation = on`, chapter 7) an electron collision is filled by the transitions of the EADL (chapter 4), module `atom.rs`:"
+msgstr "Uma vacância deixada por uma absorção fotoelétrica, um espalhamento Compton ou (com `electron_impact_ionisation = on`, capítulo 7) uma colisão de elétron é preenchida pelas transições do EADL (capítulo 4), módulo `atom.rs`:"
+
+msgid "**Radiative transition:** an X-ray leaves with the energy of the transition, in an isotropic direction, and the vacancy moves to the subshell the electron came from."
+msgstr "**Transição radiativa:** um raio X sai com a energia da transição, numa direção isotrópica, e a vacância passa para a subcamada de onde veio o elétron."
+
+msgid "**Non-radiative transition (Auger, Coster–Kronig):** an electron leaves with the energy of the transition, isotropically, and two vacancies remain: the subshell the filling electron came from and that of the emitted electron."
+msgstr "**Transição não radiativa (Auger, Coster–Kronig):** um elétron sai com a energia da transição, isotropicamente, e ficam duas vacâncias: a da subcamada de onde veio o elétron que preencheu e a do elétron emitido."
+
+msgid "The transition is sampled with its probability; the vacancies are kept on a stack and followed until none is left."
+msgstr "A transição é sorteada com a sua probabilidade; as vacâncias ficam numa pilha e são seguidas até não sobrar nenhuma."
+
+msgid "Cut-offs:"
+msgstr "Cortes:"
+
+msgid "**Relaxation cut-off:** a vacancy in a subshell bound by less than the photon cut-off (or the electron cut-off, if lower and electrons are transported) is not followed: its binding energy is deposited on the spot. No particle above the cut-offs could come out of it."
+msgstr "**Corte de relaxação:** uma vacância numa subcamada com ligação menor que o corte de fótons (ou o de elétrons, se for menor e os elétrons forem transportados) não é seguida: a sua energia de ligação é depositada no local. Dela não poderia sair nenhuma partícula acima dos cortes."
+
+msgid "**Emitted particles:** an X-ray below `photon_cut`, or an Auger electron below `electron_cut` (or any Auger electron with the list `photon_local`), deposits its energy on the spot."
+msgstr "**Partículas emitidas:** um raio X abaixo de `photon_cut`, ou um elétron Auger abaixo de `electron_cut` (ou qualquer elétron Auger com a lista `photon_local`), deposita a sua energia no local."
+
+msgid "Energy balance: the EADL transition energies do not always equal the differences of its binding energies (they come from separate calculations; for lead, Kα₂ is 73.04 keV). The difference is deposited on the spot when positive and, when negative, added to the emitted energy of the balance (chapter 10 of Volume II), so that the balance stays exact. The cascade of a K vacancy conserves energy exactly, and its K fluorescence yield is that of the EADL (chapter 9)."
+msgstr "Balanço de energia: as energias das transições do EADL nem sempre são iguais às diferenças das suas energias de ligação (vêm de cálculos separados; no chumbo, o Kα₂ tem 73,04 keV). A diferença é depositada no local quando positiva e, quando negativa, somada à energia emitida do balanço (capítulo 10 do Volume II), para que o balanço continue exato. A cascata de uma vacância K conserva a energia exatamente, e o seu rendimento de fluorescência K é o do EADL (capítulo 9)."
+
+msgid "The X-rays and Auger electrons of a radioactive decay are not produced this way yet: they are the lines of the decay data (see below)."
+msgstr "Os raios X e elétrons Auger de um decaimento radioativo ainda não são produzidos assim: são as linhas dos dados de decaimento (ver abaixo)."
+
 msgid "Energy cut-off"
 msgstr "Corte de energia"
 
@@ -102,8 +153,8 @@ msgstr "**Aniquilação:** quando os pósitrons não são transportados, as linh
 msgid "**Electrons:**"
 msgstr "**Elétrons:**"
 
-msgid "with `beta = transport` (the default) and the list `photon_electron`, β particles and conversion and Auger electrons are emitted and transported (chapter 7);"
-msgstr "com `beta = transport` (o padrão) e a lista `photon_electron`, as partículas β e os elétrons de conversão e Auger são emitidos e transportados (capítulo 7);"
+msgid "with `beta = transport` (the default) and the list `photon_electron`, β particles and conversion and Auger electrons are emitted and transported (chapter 7); the X-rays and Auger electrons of the decay are lines of the decay data, not an atomic relaxation cascade;"
+msgstr "com `beta = transport` (o padrão) e a lista `photon_electron`, as partículas β e os elétrons de conversão e Auger são emitidos e transportados (capítulo 7); os raios X e elétrons Auger do decaimento são linhas dos dados de decaimento, não uma cascata de relaxação atômica;"
 
 msgid "with `beta = local`, or with the list `photon_local`, the mean energy per decay carried by light particles, ⟨E_LP⟩ from ENDF (β⁻, β⁺, Auger and conversion electrons), is deposited at the decay point;"
 msgstr "com `beta = local`, ou com a lista `photon_local`, a energia média por decaimento carregada por partículas leves, ⟨E_LP⟩ do ENDF (elétrons β⁻, β⁺, Auger e de conversão), é depositada no ponto de decaimento;"

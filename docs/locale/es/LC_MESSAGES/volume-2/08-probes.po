@@ -45,6 +45,15 @@ msgstr ""
 msgid "photon fluence spectrum in the volume (`.csv`)"
 msgstr "espectro de fluencia de fotones en el volumen (`.csv`)"
 
+msgid "`pulse_height`"
+msgstr ""
+
+msgid "`in`* or `volumes`*, `emax` (1000 keV), `bins` (1000)"
+msgstr "`in`* o `volumes`*, `emax` (1000 keV), `bins` (1000)"
+
+msgid "distribution of the energy deposited per history in a detector: the pulse-height spectrum (`.csv`)"
+msgstr "distribución de la energía depositada por historia en un detector: el espectro de altura de pulso (`.csv`)"
+
 msgid "`output` changes the name of the output file (default: `<name>.mhd` or `<name>.csv`)."
 msgstr "`output` cambia el nombre del archivo de salida (por defecto: `<name>.mhd` o `<name>.csv`)."
 
@@ -74,4 +83,16 @@ msgstr "usa el estimador de longitud de trayectoria (fluencia = suma de longitud
 
 msgid "the `fluence_per_keV` column divides by the bin width."
 msgstr "la columna `fluence_per_keV` divide por el ancho del bin."
+
+msgid "**`pulse_height`:**"
+msgstr ""
+
+msgid "the energy deposited in the detector (one volume with `in`, or the sum of several with `volumes = [crystal, window]`) is added up over each history and counted in one bin at the end of the history, like the F8 tally of MCNP;"
+msgstr "la energía depositada en el detector (un volumen con `in`, o la suma de varios con `volumes = [crystal, window]`) se suma a lo largo de cada historia y se cuenta en un bin al final de la historia, como el tally F8 de MCNP;"
+
+msgid "the columns `pulses` and `pulses_per_keV` give the counts per history (per second, or in total, with `activity`); there is no detector resolution, which can be applied afterwards;"
+msgstr "las columnas `pulses` y `pulses_per_keV` dan las cuentas por historia (por segundo, o en total, con `activity`); no hay resolución del detector, que se puede aplicar después;"
+
+msgid "the report gives the fraction of histories that deposit nothing in the detector and the fraction above `emax`."
+msgstr "el informe da la fracción de historias que no depositan nada en el detector y la fracción por encima de `emax`."
 

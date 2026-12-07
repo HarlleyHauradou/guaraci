@@ -1,13 +1,14 @@
 //! A complete, validated simulation: geometry, materials, physics tables,
 //! sources and probes, built from a [`Config`] and the nuclear data.
 
+use crate::atom::{Atom, ImpactIonisation};
 use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
 use crate::physics::{Component, ElementSampling, Grid, Material, Processes, AVOGADRO};
 use crate::vec3::Vec3;
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
-use guaraci_data::library::{DecayData, ElectronData, PhotonData};
+use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
 use guaraci_data::{NuclideId, PhotonKind};
 use guaraci_input::config::{
     BetaMode, Composition, Config, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
@@ -107,19 +108,33 @@ pub enum Probe {
         bins: usize,
         volume_cm3: f64,
     },
+    /// Energy deposited per history in `volumes` (together), in `bins` bins
+    /// from 0 to `emax`. The two extra cells count the histories that
+    /// deposit nothing and those above `emax`.
+    PulseHeight {
+        name: String,
+        output: String,
+        volumes: Vec<usize>,
+        emax: f64,
+        bins: usize,
+    },
 }
 
 impl Probe {
     pub fn name(&self) -> &str {
         match self {
-            Probe::DoseGrid { name, .. } | Probe::VolumeDose { name, .. } | Probe::Spectrum { name, .. } => name,
+            Probe::DoseGrid { name, .. }
+            | Probe::VolumeDose { name, .. }
+            | Probe::Spectrum { name, .. }
+            | Probe::PulseHeight { name, .. } => name,
         }
     }
     pub fn output(&self) -> &str {
         match self {
-            Probe::DoseGrid { output, .. } | Probe::VolumeDose { output, .. } | Probe::Spectrum { output, .. } => {
-                output
-            }
+            Probe::DoseGrid { output, .. }
+            | Probe::VolumeDose { output, .. }
+            | Probe::Spectrum { output, .. }
+            | Probe::PulseHeight { output, .. } => output,
         }
     }
     /// Number of accumulator cells.
@@ -128,6 +143,7 @@ impl Probe {
             Probe::DoseGrid { dims, .. } => dims[0] * dims[1] * dims[2],
             Probe::VolumeDose { volumes, .. } => volumes.len(),
             Probe::Spectrum { bins, .. } => *bins,
+            Probe::PulseHeight { bins, .. } => bins + 2,
         }
     }
 }
@@ -149,6 +165,9 @@ pub struct Problem {
     pub volume_slots: Vec<Vec<(usize, usize)>>,
     /// Per volume: spectrum probes scoring track length there.
     pub spectrum_slots: Vec<Vec<usize>>,
+    /// Per volume: pulse-height probes adding the energy deposited there.
+    pub pulse_slots: Vec<Vec<usize>>,
+    pub has_pulse_height: bool,
     pub max_energy: f64,
     /// Electrons and positrons are transported.
     pub electrons: bool,
@@ -157,6 +176,16 @@ pub struct Problem {
     pub egrid: Grid,
     /// Electron tables, one per entry of `materials` (empty without electron transport).
     pub emats: Vec<ElectronMaterial>,
+    /// Subshells and relaxation data, one per entry of `elements`.
+    pub atoms: Vec<Atom>,
+    /// Subshell vacancies and atomic relaxation are simulated.
+    pub fluorescence: bool,
+    /// Subshell vacancies of hard electron collisions, one per material
+    /// (empty when electron impact ionisation is off).
+    pub impact: Vec<ImpactIonisation>,
+    /// Vacancies in subshells bound by less than this are not followed: their
+    /// binding energy is deposited on the spot (MeV).
+    pub relax_cut: f64,
 }
 
 /// Mass fractions by Z from a material definition.
@@ -300,6 +329,7 @@ impl Problem {
         photon: &PhotonData,
         decay: Option<&DecayData>,
         electron: Option<&ElectronData>,
+        relaxation: Option<&RelaxationData>,
     ) -> Result<Problem, Vec<Diagnostic>> {
         let mut errs = Vec::new();
         let electrons_on = c.physics.electrons && electron.is_some();
@@ -471,6 +501,11 @@ impl Problem {
             materials.push(Material::new(name, density, comps, &element_data, &grid, processes));
         }
         let elements: Vec<ElementSampling> = element_data.iter().map(|e| ElementSampling::new(e)).collect();
+        let fluorescence = c.physics.fluorescence && relaxation.is_some();
+        let atoms: Vec<Atom> = element_data
+            .iter()
+            .map(|e| Atom::new(e, relaxation.and_then(|r| r.get(&e.z))))
+            .collect();
 
         // ---- electron tables
         let electron_cut = c.physics.electron_cut;
@@ -507,6 +542,24 @@ impl Problem {
                     electron_cut,
                     brem_cut,
                 ));
+            }
+        }
+        let relax_cut = if electrons_on {
+            c.physics.photon_cut.min(electron_cut)
+        } else {
+            c.physics.photon_cut
+        }
+        .max(1e-6);
+        let mut impact = Vec::new();
+        if electrons_on && fluorescence && c.physics.electron_impact_ionisation {
+            let edata = electron.expect("checked");
+            for m in &materials {
+                let comps: Vec<_> = m
+                    .components
+                    .iter()
+                    .filter_map(|comp| edata.get(&comp.z).map(|el| (comp.element, comp.atom_density, el)))
+                    .collect();
+                impact.push(ImpactIonisation::new(&egrid, &atoms, &comps, relax_cut));
             }
         }
         let mat_index = |name: &str| materials.iter().position(|m: &Material| m.name == name).unwrap_or(0);
@@ -641,6 +694,7 @@ impl Problem {
         let mut probes = Vec::new();
         let mut volume_slots = vec![Vec::new(); nvol];
         let mut spectrum_slots = vec![Vec::new(); nvol];
+        let mut pulse_slots = vec![Vec::new(); nvol];
         for p in &c.probes {
             let pi = probes.len();
             match &p.kind {
@@ -739,12 +793,30 @@ impl Problem {
                         volume_cm3: geometry.region_volume(v),
                     });
                 }
+                ProbeKind::PulseHeight { volumes, emax, bins } => {
+                    let mut ids = Vec::new();
+                    for v in volumes {
+                        let Some(i) = geometry.index(&v.node) else { continue };
+                        if !ids.contains(&i) {
+                            pulse_slots[i].push(pi);
+                            ids.push(i);
+                        }
+                    }
+                    probes.push(Probe::PulseHeight {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        volumes: ids,
+                        emax: *emax,
+                        bins: *bins,
+                    });
+                }
             }
         }
 
         if !errs.is_empty() {
             return Err(errs);
         }
+        let has_pulse_height = probes.iter().any(|p| matches!(p, Probe::PulseHeight { .. }));
         Ok(Problem {
             geometry,
             grid,
@@ -758,11 +830,17 @@ impl Problem {
             compton_sf: processes.compton_sf,
             volume_slots,
             spectrum_slots,
+            has_pulse_height,
+            pulse_slots,
             max_energy,
             electrons: electrons_on,
             electron_cut,
             egrid,
             emats,
+            atoms,
+            fluorescence,
+            impact,
+            relax_cut,
         })
     }
 

@@ -10,10 +10,12 @@ pub mod elements;
 pub mod endf;
 pub mod library;
 pub mod photon;
+pub mod relaxation;
 
 pub use decay::{NuclideDecay, PhotonKind, PhotonLine};
 pub use elements::NuclideId;
-pub use photon::{ElementPhoton, Table};
+pub use photon::{ElementPhoton, PhotoSubshell, Table};
+pub use relaxation::{ElementRelaxation, Subshell, Transition};
 
 #[cfg(test)]
 mod tests;

@@ -173,6 +173,30 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
     let _ = writeln!(o, "  rayleigh       {}", onoff(p.rayleigh));
     let _ = writeln!(o, "  pair           {}", onoff(p.pair));
     let _ = writeln!(o, "  photon cut     {}", energy(p.photon_cut));
+    if p.fluorescence {
+        let _ = writeln!(
+            o,
+            "  fluorescence   on: photoelectric absorption per subshell, Compton scattering on bound\n\
+             \x20                electrons; vacancies relax by X-rays and Auger electrons (EADL,\n\
+             \x20                ENDF/B-VIII.0 atomic relaxation data: {})",
+            if installed(&dir, "endfb8", Kind::Relaxation).is_some() {
+                "installed"
+            } else {
+                "will be downloaded on the first run"
+            }
+        );
+        if p.electron_impact_ionisation {
+            let _ = writeln!(
+                o,
+                "  electron impact ionisation  on: inner-shell vacancies along electron steps (EEDL)"
+            );
+        }
+    } else {
+        let _ = writeln!(
+            o,
+            "  fluorescence   off: the photoelectron takes the whole photon energy"
+        );
+    }
     if p.electrons {
         let _ = writeln!(
             o,
@@ -336,6 +360,11 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
             ProbeKind::Spectrum { region, emax, bins } => {
                 format!("photon spectrum in {}, 0–{} in {bins} bins", region.node, energy(*emax))
             }
+            ProbeKind::PulseHeight { volumes, emax, bins } => format!(
+                "pulse-height spectrum (energy deposited per history) in {}, 0–{} in {bins} bins",
+                volumes.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(" + "),
+                energy(*emax)
+            ),
         };
         let _ = writeln!(o, "  {}  {what}  -> {}", pr.name.node, pr.output);
     }

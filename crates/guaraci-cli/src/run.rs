@@ -4,7 +4,7 @@ use crate::data::ensure;
 use crate::{check, report, BUILTINS};
 use guaraci_core::problem::{Normalization, Probe, Problem, MEV_TO_J};
 use guaraci_cpu::{Options, Results, RngChoice};
-use guaraci_data::library::{data_dir, load_decay, load_electron, load_photon, Kind, Provenance};
+use guaraci_data::library::{data_dir, load_decay, load_electron, load_photon, load_relaxation, Kind, Provenance};
 use guaraci_input::config::{Backend, Emission, RngKind};
 use guaraci_input::{load, Config, Diagnostic};
 use std::fmt::Write as _;
@@ -51,10 +51,18 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
     if config.physics.electrons {
         ensure("endfb8", Kind::Electron, offline)?;
     }
+    if config.physics.fluorescence {
+        ensure("endfb8", Kind::Relaxation, offline)?;
+    }
     let dir = data_dir();
     let (photon_prov, photon) = load_photon(&dir, &lib).map_err(|e| eprintln!("error: {e}"))?;
     let electron = if config.physics.electrons {
         Some(load_electron(&dir, "endfb8").map_err(|e| eprintln!("error: {e}"))?)
+    } else {
+        None
+    };
+    let relaxation = if config.physics.fluorescence {
+        Some(load_relaxation(&dir, "endfb8").map_err(|e| eprintln!("error: {e}"))?)
     } else {
         None
     };
@@ -71,6 +79,7 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
         &photon,
         decay.as_ref().map(|d| &d.1),
         electron.as_ref().map(|d| &d.1),
+        relaxation.as_ref().map(|d| &d.1),
     )
     .map_err(|d: Vec<Diagnostic>| report(&d, &prog.sources))?;
     drop(photon);
@@ -149,6 +158,7 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
         &photon_prov,
         decay.as_ref().map(|d| &d.0),
         electron.as_ref().map(|d| &d.0),
+        relaxation.as_ref().map(|d| &d.0),
         &files,
         &args.input,
     );
@@ -351,6 +361,29 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
             std::fs::write(out.join(output), s)?;
             Ok(vec![output.clone()])
         }
+        Probe::PulseHeight { output, emax, bins, .. } => {
+            let (scale, unit) = match p.normalization {
+                Normalization::PerDecay => (1.0, "per history"),
+                Normalization::PerSecond { activity } => (activity, "s^-1"),
+                Normalization::Total { decays } => (decays, "counts"),
+            };
+            let mut s = "energy_low_keV,energy_high_keV,pulses,pulses_per_keV,unit,uncertainty_percent\n".to_string();
+            let w = emax / *bins as f64 * 1e3;
+            for b in 0..*bins {
+                let (m, e) = r.mean_and_error(pi, b);
+                let _ = writeln!(
+                    s,
+                    "{:.4},{:.4},{:.6e},{:.6e},{unit},{:.3}",
+                    b as f64 * w,
+                    (b + 1) as f64 * w,
+                    m * scale,
+                    m * scale / w,
+                    if m > 0.0 { 100.0 * e / m } else { f64::NAN }
+                );
+            }
+            std::fs::write(out.join(output), s)?;
+            Ok(vec![output.clone()])
+        }
     }
 }
 
@@ -465,6 +498,19 @@ fn summary(p: &Problem, r: &Results) -> String {
                     total / volume_cm3
                 );
             }
+            Probe::PulseHeight { name, bins, emax, .. } => {
+                let (zero, _) = r.mean_and_error(pi, *bins);
+                let (above, _) = r.mean_and_error(pi, bins + 1);
+                let _ = writeln!(
+                    o,
+                    "  probe {name}: {:.4} of the histories deposit energy in the detector, {:.4} above {} keV; \
+                     {:.4} deposit nothing",
+                    1.0 - zero,
+                    above,
+                    (emax * 1e6).round() / 1e3,
+                    zero
+                );
+            }
         }
     }
     o
@@ -479,6 +525,7 @@ fn report_text(
     photon: &Provenance,
     decay: Option<&Provenance>,
     electron: Option<&Provenance>,
+    relaxation: Option<&Provenance>,
     files: &[String],
     input: &Path,
 ) -> String {
@@ -530,6 +577,14 @@ fn report_text(
         let _ = writeln!(
             o,
             "  mean excitation      ICRU Report 37 (Bragg rule, condensed-phase values)"
+        );
+    }
+    if let Some(e) = relaxation {
+        let _ = writeln!(o, "  atomic relaxation    {} — {}", e.title, e.source);
+        let _ = writeln!(
+            o,
+            "                       sha256 {}, installed {}",
+            e.sha256, e.installed
         );
     }
     let _ = writeln!(

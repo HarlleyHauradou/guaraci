@@ -45,6 +45,15 @@ msgstr ""
 msgid "photon fluence spectrum in the volume (`.csv`)"
 msgstr "espectro de fluência de fótons no volume (`.csv`)"
 
+msgid "`pulse_height`"
+msgstr ""
+
+msgid "`in`* or `volumes`*, `emax` (1000 keV), `bins` (1000)"
+msgstr "`in`* ou `volumes`*, `emax` (1000 keV), `bins` (1000)"
+
+msgid "distribution of the energy deposited per history in a detector: the pulse-height spectrum (`.csv`)"
+msgstr "distribuição da energia depositada por história num detector: o espectro de altura de pulso (`.csv`)"
+
 msgid "`output` changes the name of the output file (default: `<name>.mhd` or `<name>.csv`)."
 msgstr "`output` muda o nome do arquivo de saída (padrão: `<name>.mhd` ou `<name>.csv`)."
 
@@ -74,4 +83,16 @@ msgstr "usa o estimador de comprimento de trajetória (fluência = soma dos comp
 
 msgid "the `fluence_per_keV` column divides by the bin width."
 msgstr "a coluna `fluence_per_keV` divide pela largura do bin."
+
+msgid "**`pulse_height`:**"
+msgstr ""
+
+msgid "the energy deposited in the detector (one volume with `in`, or the sum of several with `volumes = [crystal, window]`) is added up over each history and counted in one bin at the end of the history, like the F8 tally of MCNP;"
+msgstr "a energia depositada no detector (um volume com `in`, ou a soma de vários com `volumes = [crystal, window]`) é somada ao longo de cada história e contada num bin ao fim da história, como o tally F8 do MCNP;"
+
+msgid "the columns `pulses` and `pulses_per_keV` give the counts per history (per second, or in total, with `activity`); there is no detector resolution, which can be applied afterwards;"
+msgstr "as colunas `pulses` e `pulses_per_keV` dão as contagens por história (por segundo, ou no total, com `activity`); não há resolução do detector, que pode ser aplicada depois;"
+
+msgid "the report gives the fraction of histories that deposit nothing in the detector and the fraction above `emax`."
+msgstr "o relatório dá a fração de histórias que não depositam nada no detector e a fração acima de `emax`."
 

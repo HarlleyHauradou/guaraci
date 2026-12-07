@@ -71,6 +71,8 @@ seed = 2026
 [physics]
 list = photon_electron
 electron_cut = 10 keV
+# no fluorescence, as in the other codes
+fluorescence = off
 
 [material Slab]
 density = {rho} g/cm3
@@ -233,7 +235,7 @@ STOP RING= 1
 :start source inputs:
 INCIDENT PARTICLE= electron
 SOURCE NUMBER= 0                   # parallel beam along z on the front face
-SOURCE OPTIONS= 0.0, 0.0, 0.0, 1.0 # radius 0: a pencil beam
+SOURCE OPTIONS= 0.0, 0.0, 0.0, 1.0 # radius 0: the whole face (DOSRZnrc); per unit fluence, as a pencil beam
 INCIDENT ENERGY= monoenergetic
 INCIDENT KINETIC ENERGY(MEV)= {energy}
 :stop source inputs:

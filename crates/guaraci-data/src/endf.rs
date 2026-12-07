@@ -22,6 +22,10 @@ pub fn parse_real(field: &str) -> Option<f64> {
     if let Ok(v) = t.parse() {
         return Some(v);
     }
+    // Fortran double-precision exponent (`3.82558D-4`, used by the EADL files)
+    if t.contains(['D', 'd']) {
+        return t.replace(['D', 'd'], "E").parse().ok();
+    }
     // insert the missing `E` before an exponent sign that is not the leading sign
     let bytes = t.as_bytes();
     for i in 1..bytes.len() {
@@ -221,5 +225,6 @@ mod tests {
         assert_eq!(parse_real(" .001000000"), Some(0.001));
         assert_eq!(parse_real(" 897244443."), Some(897244443.0));
         assert_eq!(parse_real("           "), Some(0.0));
+        assert_eq!(parse_real(" 3.82558D-4"), Some(3.82558e-4));
     }
 }
