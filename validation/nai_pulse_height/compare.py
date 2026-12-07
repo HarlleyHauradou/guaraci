@@ -136,7 +136,15 @@ def fluka(path, c):
             continue
         r1, r2, r3 = rec[0], rec[1], rec[2]
         wsize = len(r1) - 112 - 4                         # WEIPRI: 4 or 8 bytes
-        ncase = struct.unpack("<i", r1[112 + wsize:116 + wsize])[0]
+        # primaries of this process: the START card of its input (the layout
+        # of NCASE in the first record differs between FLUKA versions)
+        ncase = None
+        for inp in glob.glob(os.path.join(os.path.dirname(f), "*.inp")):
+            m = re.search(r"^START\s+(\S+)", open(inp).read(), re.M)
+            if m:
+                ncase = int(float(m.group(1)))
+        if ncase is None:
+            ncase = struct.unpack("<i", r1[112 + wsize:116 + wsize])[0]
         rsize = (len(r2) - 4 - 10 - 4) // 3               # EMIN, EBIN, ECUT: 4 or 8 bytes
         fmt = "<f" if rsize == 4 else "<d"
         nbin = struct.unpack("<i", r2[14:18])[0]
