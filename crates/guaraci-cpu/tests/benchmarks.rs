@@ -166,6 +166,44 @@ fn pulse_height_in_nai() {
     assert!(escape[1] < 0.2 * escape[0], "without fluorescence: {}", escape[1]);
 }
 
+/// Energy-loss straggling: with a high cut-off (100 keV) the depth-dose curve
+/// of a 1 MeV electron beam in water stays close to the one with a low cut-off
+/// (10 keV); without straggling its fall-off is far too steep.
+#[test]
+fn straggling_restores_the_fall_off() {
+    let input = |cut: &str, straggling: &str| {
+        format!(
+            "[physics]\nelectron_cut = {cut}\nstraggling = {straggling}\nfluorescence = off\n\
+             [material Vac]\ndensity = 1e-10 g/cm3\ncomposition = {{ H = 1 }}\n\
+             [world]\nmaterial = Vac\nsize = 30\n\
+             [volume slab]\nshape = box\nsize = [20, 20, 0.6] cm\ncenter = [0, 0, 0.3] cm\nmaterial = Water\n\
+             [source]\nparticle = electron\nenergy = 1 MeV\nposition = [0, 0, -0.001] cm\ndirection = [0, 0, 1]\n\
+             [probe depth]\ntype = dose_grid\nin = slab\nvoxel = [20, 20, 0.02] cm\n"
+        )
+    };
+    let curve = |cut: &str, straggling: &str| -> Option<Vec<f64>> {
+        let p = problem(&input(cut, straggling))?;
+        let r = run(&p, &options(100_000, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+        Some(r.total.cells[0].clone())
+    };
+    let Some(reference) = curve("10 keV", "on") else { return };
+    let max = reference.iter().cloned().fold(0.0, f64::max);
+    // the fall-off: slices between 5 % and 50 % of the maximum, beyond it
+    let peak = reference.iter().position(|&x| x == max).unwrap();
+    let fall: Vec<usize> = (peak..reference.len())
+        .filter(|&i| reference[i] > 0.05 * max && reference[i] < 0.5 * max)
+        .collect();
+    let rms =
+        |c: &[f64]| (fall.iter().map(|&i| (c[i] / reference[i] - 1.0).powi(2)).sum::<f64>() / fall.len() as f64).sqrt();
+    let with = rms(&curve("100 keV", "on").unwrap());
+    let without = rms(&curve("100 keV", "off").unwrap());
+    assert!(with < 0.06, "fall-off with straggling: rms {with}");
+    assert!(
+        without > 2.0 * with,
+        "fall-off without straggling: rms {without} (with: {with})"
+    );
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])
