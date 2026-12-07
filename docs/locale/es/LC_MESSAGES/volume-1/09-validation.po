@@ -297,6 +297,81 @@ msgstr "−1,07 %"
 msgid "The collision part is the Bethe formula, so the agreement checks the mean excitation energy and the density effect. At 10 MeV, the small excess comes from the radiative stopping power of EEDL. Tolerance of the test: 2 %."
 msgstr "La parte de colisión es la fórmula de Bethe, así que la concordancia comprueba la energía media de excitación y el efecto de densidad. A 10 MeV, el pequeño exceso viene del poder de frenado radiativo de EEDL. Tolerancia de la prueba: 2 %."
 
+msgid "Electron elastic transport cross sections vs ELSEPA"
+msgstr "Secciones eficaces de transporte elástico de electrones frente a ELSEPA"
+
+msgid "In the gap of the EEDL angular tables, the transport cross sections of the converted data (without the (Z + 1)/Z factor of chapter 7) are compared with ELSEPA (Salvat, Jablonski and Powell, Comput. Phys. Commun. 165 (2005) 157; Dirac partial waves, Dirac–Fock density, Furness–McCarthy exchange), test `elastic_transport_in_the_table_gap`:"
+msgstr "En el hueco de las tablas angulares del EEDL, las secciones eficaces de transporte de los datos convertidos (sin el factor (Z + 1)/Z del capítulo 7) se comparan con ELSEPA (Salvat, Jablonski y Powell, Comput. Phys. Commun. 165 (2005) 157; ondas parciales de Dirac, densidad de Dirac–Fock, intercambio de Furness–McCarthy), prueba `elastic_transport_in_the_table_gap`:"
+
+msgid "Element"
+msgstr "Elemento"
+
+msgid "0.5 MeV"
+msgstr "0,5 MeV"
+
+msgid "5 MeV"
+msgstr ""
+
+msgid "O"
+msgstr ""
+
+msgid "+2.7 %"
+msgstr "+2,7 %"
+
+msgid "+2.1 %"
+msgstr "+2,1 %"
+
+msgid "+0.8 %"
+msgstr "+0,8 %"
+
+msgid "−1.4 %"
+msgstr "−1,4 %"
+
+msgid "Al"
+msgstr ""
+
+msgid "+3.7 %"
+msgstr "+3,7 %"
+
+msgid "+3.3 %"
+msgstr "+3,3 %"
+
+msgid "+2.2 %"
+msgstr "+2,2 %"
+
+msgid "+0.3 %"
+msgstr "+0,3 %"
+
+msgid "Au"
+msgstr ""
+
+msgid "+2.6 %"
+msgstr "+2,6 %"
+
+msgid "+5.3 %"
+msgstr "+5,3 %"
+
+msgid "+8.3 %"
+msgstr "+8,3 %"
+
+msgid "within 15 %"
+msgstr "dentro del 15 %"
+
+msgid "Tolerances: 5 % for O and Al, 15 % for Au, whose EEDL value at 10 MeV is itself 18 % above ELSEPA. With the earlier log-log interpolation of 1 − ⟨cos θ⟩, O was +20 % and Au −10 % at 1 MeV."
+msgstr "Tolerancias: 5 % para O y Al, 15 % para Au, cuyo valor del EEDL a 10 MeV ya está un 18 % por encima de ELSEPA. Con la antigua interpolación log-log de 1 − ⟨cos θ⟩, O quedaba en +20 % y Au en −10 % a 1 MeV."
+
+msgid "Energy-loss straggling"
+msgstr "Fluctuación de la pérdida de energía (straggling)"
+
+msgid "**Variance:** the closed-form second moment of the Møller and Bhabha cross sections below the cut-off equals the numerical integral within 0.2 % (electrons and positrons, 15 keV to 10 MeV)."
+msgstr "**Varianza:** el segundo momento en forma cerrada de las secciones eficaces de Møller y Bhabha por debajo del corte es igual a la integral numérica dentro del 0,2 % (electrones y positrones, de 15 keV a 10 MeV)."
+
+msgid "**Sampling:** the sampled soft loss has the requested mean (1 %) and variance (2–3 %) in its three regimes."
+msgstr "**Muestreo:** la pérdida blanda muestreada tiene la media (1 %) y la varianza (2–3 %) pedidas en sus tres regímenes."
+
+msgid "**Independence of the cut-off** (test `straggling_restores_the_fall_off`): for a 1 MeV beam on water, the fall-off of the depth-dose computed with `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with straggling and by 10.6 % without it."
+msgstr "**Independencia del corte** (prueba `straggling_restores_the_fall_off`): para un haz de 1 MeV en agua, la caída de la dosis en profundidad calculada con `electron_cut = 100 keV` difiere de la curva de 10 keV en un 3,5 % (rms) con straggling y en un 10,6 % sin él."
+
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Muestreo Compton frente a Klein-Nishina"
 
@@ -420,12 +495,6 @@ msgstr "+6,5 %"
 msgid "+7.1 %"
 msgstr "+7,1 %"
 
-msgid "+2.6 %"
-msgstr "+2,6 %"
-
-msgid "+3.3 %"
-msgstr "+3,3 %"
-
 msgid "+3.8 %"
 msgstr "+3,8 %"
 
@@ -435,17 +504,11 @@ msgstr "+5,8 %"
 msgid "+1.9 %"
 msgstr "+1,9 %"
 
-msgid "+0.3 %"
-msgstr "+0,3 %"
-
 msgid "80 keV"
 msgstr ""
 
 msgid "+3.9 %"
 msgstr "+3,9 %"
-
-msgid "+2.1 %"
-msgstr "+2,1 %"
 
 msgid "+4.4 %"
 msgstr "+4,4 %"
@@ -459,12 +522,6 @@ msgstr "+1,0 %"
 msgid "+2.3 %"
 msgstr "+2,3 %"
 
-msgid "+3.7 %"
-msgstr "+3,7 %"
-
-msgid "+0.8 %"
-msgstr "+0,8 %"
-
 msgid "+0.5 %"
 msgstr "+0,5 %"
 
@@ -473,9 +530,6 @@ msgstr ""
 
 msgid "−2.0 %"
 msgstr "−2,0 %"
-
-msgid "+2.2 %"
-msgstr "+2,2 %"
 
 msgid "160 keV"
 msgstr ""
@@ -626,9 +680,6 @@ msgstr "0,7 MeV"
 
 msgid "+0.2 %"
 msgstr "+0,2 %"
-
-msgid "+5.3 %"
-msgstr "+5,3 %"
 
 msgid "4 MeV"
 msgstr ""

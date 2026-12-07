@@ -63,6 +63,36 @@ The collision part is the Bethe formula, so the agreement checks the mean
 excitation energy and the density effect. At 10 MeV, the small excess comes
 from the radiative stopping power of EEDL. Tolerance of the test: 2 %.
 
+## Electron elastic transport cross sections vs ELSEPA
+
+In the gap of the EEDL angular tables, the transport cross sections of the
+converted data (without the (Z + 1)/Z factor of chapter 7) are compared with
+ELSEPA (Salvat, Jablonski and Powell, Comput. Phys. Commun. 165 (2005) 157;
+Dirac partial waves, Dirac–Fock density, Furness–McCarthy exchange), test
+`elastic_transport_in_the_table_gap`:
+
+| Element | 0.5 MeV | 1 MeV | 2 MeV | 5 MeV |
+|---|---|---|---|---|
+| O | +2.7 % | +2.1 % | +0.8 % | −1.4 % |
+| Al | +3.7 % | +3.3 % | +2.2 % | +0.3 % |
+| Au | +2.6 % | +5.3 % | +8.3 % | within 15 % |
+
+Tolerances: 5 % for O and Al, 15 % for Au, whose EEDL value at 10 MeV is
+itself 18 % above ELSEPA. With the earlier log-log interpolation of
+1 − ⟨cos θ⟩, O was +20 % and Au −10 % at 1 MeV.
+
+## Energy-loss straggling
+
+- **Variance:** the closed-form second moment of the Møller and Bhabha cross
+  sections below the cut-off equals the numerical integral within 0.2 %
+  (electrons and positrons, 15 keV to 10 MeV).
+- **Sampling:** the sampled soft loss has the requested mean (1 %) and
+  variance (2–3 %) in its three regimes.
+- **Independence of the cut-off** (test `straggling_restores_the_fall_off`):
+  for a 1 MeV beam on water, the fall-off of the depth-dose computed with
+  `electron_cut = 100 keV` differs from the 10 keV curve by 3.5 % (rms) with
+  straggling and by 10.6 % without it.
+
 ## Compton sampling vs Klein-Nishina
 
 For S(x) = Z (free electrons), the distribution of cos θ in 20 bins is compared

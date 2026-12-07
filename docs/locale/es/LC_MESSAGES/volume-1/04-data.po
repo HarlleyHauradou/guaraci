@@ -39,8 +39,8 @@ msgstr "escribe `<GUARACI_DATA>/<library>/<kind>.bin`, con un encabezado de proc
 msgid "deletes the downloaded file."
 msgstr "borra el archivo descargado."
 
-msgid "The format version of each kind (photo-atomic 2, decay 3, electron 5, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
-msgstr "La versión del formato de cada tipo (fotoatómico 2, desintegración 3, electrones 5, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos en un formato antiguo se convierten de nuevo en el primer uso."
+msgid "The format version of each kind (photo-atomic 2, decay 3, electron 6, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
+msgstr "La versión del formato de cada tipo (fotoatómico 2, desintegración 3, electrones 6, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos en un formato antiguo se convierten de nuevo en el primer uso."
 
 msgid "Library"
 msgstr "Biblioteca"
@@ -249,8 +249,8 @@ msgstr "excitación e ionización por subcapa: un poder de frenado de colisión,
 msgid "ionisation cross section of each subshell, kept on the grid for electron impact ionisation (chapter 7)"
 msgstr "sección eficaz de ionización de cada subcapa, guardada en la malla para la ionización por impacto de electrones (capítulo 7)"
 
-msgid "The value 1 − ⟨cos θ⟩ is interpolated log-log between the tabulated energies."
-msgstr "El valor 1 − ⟨cos θ⟩ se interpola en log-log entre las energías tabuladas."
+msgid "Between close tabulated energies, 1 − ⟨cos θ⟩ is interpolated log-log; across the gap of the angular tables (256 keV to 10 MeV), the ratio of the transport cross section to the screened Rutherford one is interpolated instead (chapter 7)."
+msgstr "Entre energías tabuladas próximas, 1 − ⟨cos θ⟩ se interpola en log-log; en el hueco de las tablas angulares (de 256 keV a 10 MeV), se interpola en su lugar la razón entre la sección eficaz de transporte y la de Rutherford apantallado (capítulo 7)."
 
 msgid "Atomic relaxation data (MF28 MT533)"
 msgstr "Datos de relajación atómica (MF28 MT533)"

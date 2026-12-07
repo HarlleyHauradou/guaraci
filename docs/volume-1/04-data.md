@@ -20,7 +20,7 @@ The installation process:
    (source, SHA-256, date, format version, number of entries);
 5. deletes the downloaded file.
 
-The format version of each kind (photo-atomic 2, decay 3, electron 5, atomic
+The format version of each kind (photo-atomic 2, decay 3, electron 6, atomic
 relaxation 1) changes when the stored structures change; data of an older
 format is converted again on first use.
 
@@ -91,7 +91,9 @@ Guaraci derives on a grid from 100 eV to 100 MeV (40 points per decade):
 | MF23/MF26 MT528, MT534+ | excitation and subshell ionisation: a collision stopping power, converted but not used for transport (the Bethe formula is used, see chapter 7) |
 | MF23 MT534+ | ionisation cross section of each subshell, kept on the grid for electron impact ionisation (chapter 7) |
 
-The value 1 − ⟨cos θ⟩ is interpolated log-log between the tabulated energies.
+Between close tabulated energies, 1 − ⟨cos θ⟩ is interpolated log-log; across
+the gap of the angular tables (256 keV to 10 MeV), the ratio of the transport
+cross section to the screened Rutherford one is interpolated instead (chapter 7).
 
 ## Atomic relaxation data (MF28 MT533)
 
