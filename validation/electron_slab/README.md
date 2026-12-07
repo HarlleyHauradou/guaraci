@@ -52,7 +52,8 @@ number of backscattered electrons; `comparison.csv` and `comparison.png`.
 ## Results (1 MeV, 10⁶ electrons)
 
 Run on the same laptop as the vial benchmark (Intel Core i5-13450HX), with
-Guaraci 0.2.1 + the electron transport of the `transport-physics` branch,
+Guaraci 0.2.1 + the electron transport of the `transport-physics` branch
+(stage 3: straggling, elastic transport cross section, atomic electrons),
 GATE 10.1.1 (Geant4 11.4, option4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2.
 
 **Fraction of the beam energy absorbed in the slab** (deviation from the mean
@@ -60,25 +61,36 @@ of the other three codes):
 
 | Slab | Guaraci | GATE 10 | EGSnrc | FLUKA |
 |---|---|---|---|---|
-| water | 0.983 (+0.05 %) | 0.987 (+0.61 %) | 0.979 (−0.51 %) | 0.981 (−0.15 %) |
-| aluminium | 0.944 (−0.40 %) | 0.952 (+0.67 %) | 0.948 (+0.14 %) | 0.944 (−0.41 %) |
-| gold | 0.657 (−0.17 %) | 0.642 (−3.3 %) | 0.645 (−2.7 %) | 0.689 (+6.3 %) |
+| water | 0.983 (+0.07 %) | 0.987 (+0.60 %) | 0.979 (−0.52 %) | 0.981 (−0.15 %) |
+| aluminium | 0.945 (−0.28 %) | 0.952 (+0.63 %) | 0.948 (+0.10 %) | 0.944 (−0.45 %) |
+| gold | 0.626 (−5.0 %) | 0.642 (−1.8 %) | 0.645 (−1.1 %) | 0.689 (+8.1 %) |
 
 **Depth-dose curve:** root-mean-square deviation of each code from the mean of
 the other three, over the slices above 10 % of the maximum:
 
 | Slab | Guaraci | GATE 10 | EGSnrc | FLUKA |
 |---|---|---|---|---|
-| water | 3.0 % | 6.7 % | 5.2 % | 1.7 % |
-| aluminium | 2.2 % | 2.9 % | 2.6 % | 3.3 % |
-| gold | 1.6 % | 9.5 % | 9.5 % | 21 % |
+| water | 1.0 % | 5.8 % | 6.4 % | 1.7 % |
+| aluminium | 2.3 % | 3.0 % | 2.6 % | 3.2 % |
+| gold | 11 % | 6.1 % | 6.2 % | 23 % |
 
-- In the three slabs, Guaraci is the closest or among the closest to the other
-  codes.
-- In gold, the reference codes themselves differ by up to 50 % beyond the
-  maximum: FLUKA puts more energy deeper, GATE and EGSnrc less; Guaraci is
-  between them.
-- Backscattered electrons per incident electron (Guaraci): water 0.037,
-  aluminium 0.111, gold 0.452.
+- **Water and aluminium:** Guaraci is the closest code to the others (1.0 %
+  and 2.3 %).
+- **Gold:** EGSnrc and GATE agree with each other within 0.6 %, and FLUKA puts
+  much more energy at depth (25 % from them). Guaraci is 4.8 % from the mean of
+  EGSnrc and GATE, with a little more backscattering: it absorbs 0.626 of the
+  beam energy, against 0.642 and 0.645. The rest comes from the EEDL data, whose
+  transport cross section of gold is 5 to 8 % above ELSEPA between 1 and 2 MeV.
+- **Version 0.3 (stage 3):** the elastic transport cross section between the
+  EEDL angular tables (256 keV to 10 MeV) and the deflection by the atomic
+  electrons, Z(Z + 1) (chapter 7 of Volume I). Before them, Guaraci was 8.9 %
+  from EGSnrc and GATE in gold (it penetrated too deep, with too little
+  backscattering), and its good agreement in water (3.0 %) came from two errors
+  that compensated each other. Energy-loss straggling changes these curves by
+  less than 2 %.
+- Backscattered electrons per incident electron (Guaraci): water 0.036,
+  aluminium 0.109, gold 0.489.
+
+![Depth-dose curves](../../docs/_static/validation/electron_slab.png)
 - The last slice of EGSnrc reads 0 (the listing does not give it); its energy
   is negligible (10⁻⁵ of the beam).
