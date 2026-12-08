@@ -82,6 +82,9 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
         relaxation.as_ref().map(|d| &d.1),
     )
     .map_err(|d: Vec<Diagnostic>| report(&d, &prog.sources))?;
+    if !problem.warnings.is_empty() {
+        report(&problem.warnings, &prog.sources);
+    }
     drop(photon);
 
     // ---- output directory

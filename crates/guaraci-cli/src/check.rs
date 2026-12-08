@@ -320,14 +320,39 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
                 match &decay {
                     Some((prov, d)) => match d.get(id) {
                         Some(n) => {
+                            let alphas = if n.mean_heavy_energy > 0.0 {
+                                format!(", {} in alphas and recoils", sig_energy(n.mean_heavy_energy))
+                            } else {
+                                String::new()
+                            };
                             let _ = writeln!(
                                 o,
-                                "      half-life {}; per decay: {} in photons, {} in electrons ({})",
+                                "      half-life {}; per decay: {} in photons, {} in electrons{alphas} ({})",
                                 half_life(n.half_life),
                                 sig_energy(n.discrete_photon_energy()),
                                 sig_energy(n.mean_electron_energy),
                                 prov.title
                             );
+                            if s.chain {
+                                let (chain, notes) = guaraci_core::problem::decay_chain(d, n);
+                                let members = chain
+                                    .iter()
+                                    .skip(1)
+                                    .map(|(m, w)| format!("{} ({})", m.id, trim(*w)))
+                                    .collect::<Vec<_>>();
+                                let _ = writeln!(
+                                    o,
+                                    "      chain in secular equilibrium, decays per decay of {id}: {}",
+                                    if members.is_empty() {
+                                        "no radioactive daughters".to_string()
+                                    } else {
+                                        members.join(", ")
+                                    }
+                                );
+                                for note in notes {
+                                    let _ = writeln!(o, "      note: {note}");
+                                }
+                            }
                             for l in n.photons.iter().take(4) {
                                 let _ = writeln!(
                                     o,
@@ -341,8 +366,7 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
                                 let _ = writeln!(o, "      ... {} more lines", n.photons.len() - 4);
                             }
                             if n.photons.is_empty() {
-                                let _ =
-                                    writeln!(o, "      no photons: all energy is deposited locally in this version");
+                                let _ = writeln!(o, "      no photon lines");
                             }
                         }
                         None => {

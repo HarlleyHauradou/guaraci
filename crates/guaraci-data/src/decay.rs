@@ -49,11 +49,64 @@ pub struct ElectronLine {
     pub intensity: f64,
 }
 
+/// A discrete alpha line.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub struct AlphaLine {
+    /// Kinetic energy of the alpha, MeV.
+    pub energy: f64,
+    /// Alphas per decay.
+    pub intensity: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct DecayMode {
     /// ENDF RTYP, e.g. 1 = β⁻, 2 = β⁺/EC, 3 = IT, 4 = α; 1.5 = β⁻ then n.
     pub rtyp: f64,
+    /// Isomeric state of the daughter (ENDF RFS).
+    pub rfs: f64,
     pub branching: f64,
+}
+
+impl DecayMode {
+    /// The successive decays of this mode (the digits of RTYP): 1 β⁻, 2 β⁺ or
+    /// EC, 3 isomeric transition, 4 α, 5 neutron, 6 spontaneous fission,
+    /// 7 proton.
+    pub fn steps(&self) -> Vec<u8> {
+        let s = format!("{:.6}", self.rtyp);
+        s.trim_end_matches('0')
+            .chars()
+            .filter(|c| c.is_ascii_digit())
+            .map(|c| c as u8 - b'0')
+            .collect()
+    }
+
+    /// The daughter nuclide of `parent` by this mode; `None` for spontaneous
+    /// fission or an unknown mode.
+    pub fn daughter(&self, parent: NuclideId) -> Option<NuclideId> {
+        let (mut z, mut a) = (parent.z as i64, parent.a as i64);
+        for d in self.steps() {
+            match d {
+                1 => z += 1,
+                2 => z -= 1,
+                3 => {}
+                4 => {
+                    z -= 2;
+                    a -= 4;
+                }
+                5 => a -= 1,
+                7 => {
+                    z -= 1;
+                    a -= 1;
+                }
+                _ => return None,
+            }
+        }
+        (z > 0 && a >= z).then(|| NuclideId {
+            z: z as u32,
+            a: a as u32,
+            isomer: self.rfs.round().max(0.0) as u32,
+        })
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -76,6 +129,8 @@ pub struct NuclideDecay {
     pub betas: Vec<BetaBranch>,
     /// Conversion and Auger electrons.
     pub electrons: Vec<ElectronLine>,
+    /// Alpha lines.
+    pub alphas: Vec<AlphaLine>,
     /// Mean β energy per decay given by the library (ERAV × FD of STYP 1 and 2), MeV.
     pub mean_beta_energy: f64,
 }
@@ -120,6 +175,7 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
         .chunks(6)
         .map(|m| DecayMode {
             rtyp: m[0],
+            rfs: m[1],
             branching: m[4],
         })
         .collect();
@@ -128,6 +184,7 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
     let mut has_continuous_photons = false;
     let mut betas = Vec::new();
     let mut electrons = Vec::new();
+    let mut alphas = Vec::new();
     let mut mean_beta_energy = 0.0;
     for _ in 0..nsp {
         let (sc, sv) = r.list()?;
@@ -183,6 +240,10 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
                         energy: lc.c1 * 1e-6,
                         intensity: fd * ri,
                     }),
+                    4 if ri > 0.0 => alphas.push(AlphaLine {
+                        energy: lc.c1 * 1e-6,
+                        intensity: fd * ri,
+                    }),
                     _ => {}
                 }
             }
@@ -210,6 +271,7 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
         has_continuous_photons,
         betas,
         electrons,
+        alphas,
         mean_beta_energy,
     }))
 }

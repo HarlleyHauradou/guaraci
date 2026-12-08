@@ -10,7 +10,7 @@ use crate::vec3::Vec3;
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
 use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
-use guaraci_data::{NuclideId, PhotonKind};
+use guaraci_data::{NuclideDecay, NuclideId, PhotonKind};
 use guaraci_input::config::{
     BetaMode, Composition, Config, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
 };
@@ -197,6 +197,66 @@ pub struct Problem {
     pub agrid: Grid,
     /// Alpha tables, one per entry of `materials` (empty without alpha sources).
     pub amats: Vec<AlphaMaterial>,
+    /// Notes for the user that do not stop the run (e.g. on decay chains).
+    pub warnings: Vec<Diagnostic>,
+}
+
+/// Half-life (s) above which a daughter is treated as stable in a chain
+/// without a note (about 3×10⁷ years).
+const PRACTICALLY_STABLE: f64 = 1e15;
+
+/// Mass of the alpha particle over the atomic mass unit.
+const ALPHA_MASS_U: f64 = 4.0015;
+
+/// The members of the decay chain of `parent` in secular equilibrium: every
+/// radioactive nuclide reached by its decay modes, with its number of decays
+/// per decay of the parent (the products of the branching ratios along every
+/// path). The chain stops at stable nuclides and at daughters that live
+/// longer than the parent, for which secular equilibrium does not hold. Also
+/// returns notes on the daughters where it stopped for that reason or for
+/// lack of data.
+pub fn decay_chain<'a>(data: &'a DecayData, parent: &'a NuclideDecay) -> (Vec<(&'a NuclideDecay, f64)>, Vec<String>) {
+    let mut order: Vec<NuclideId> = Vec::new();
+    let mut weight: BTreeMap<NuclideId, f64> = BTreeMap::new();
+    let mut notes = std::collections::BTreeSet::new();
+    let mut stack = vec![(parent.id, 1.0)];
+    let mut steps = 0;
+    while let Some((id, w)) = stack.pop() {
+        steps += 1;
+        if steps > 100_000 || w < 1e-12 {
+            continue;
+        }
+        if !weight.contains_key(&id) {
+            order.push(id);
+        }
+        *weight.entry(id).or_insert(0.0) += w;
+        let n = &data[&id];
+        for m in &n.modes {
+            let Some(d) = m.daughter(id) else { continue };
+            match data.get(&d) {
+                Some(dn) if dn.is_stable() => {}
+                // only daughters that live less than the parent can be in
+                // secular equilibrium with it (e.g. Bi-209, 2×10¹⁹ years in
+                // the library, ends the chain of Ac-225)
+                Some(dn) if dn.half_life > parent.half_life => {
+                    // nuclides that live longer than ~30 million years are
+                    // stable in practice: no note for them
+                    if dn.half_life < PRACTICALLY_STABLE {
+                        notes.insert(format!(
+                            "the chain stops at {d}, which lives longer than {} (no secular equilibrium)",
+                            parent.id
+                        ));
+                    }
+                }
+                Some(_) => stack.push((d, w * m.branching)),
+                None => {
+                    notes.insert(format!("no decay data for {d}: the chain stops there"));
+                }
+            }
+        }
+    }
+    let members = order.iter().map(|id| (&data[id], weight[id])).collect();
+    (members, notes.into_iter().collect())
 }
 
 /// Mass fractions by Z from a material definition.
@@ -343,6 +403,7 @@ impl Problem {
         relaxation: Option<&RelaxationData>,
     ) -> Result<Problem, Vec<Diagnostic>> {
         let mut errs = Vec::new();
+        let mut warnings = Vec::new();
         let electrons_on = c.physics.electrons && electron.is_some();
 
         // ---- sources first: they decide the energy range of the tables
@@ -352,58 +413,81 @@ impl Problem {
             let (label, lines, local, betas, electron_lines) = match &s.emission {
                 Emission::Nuclide { id, span } => match decay.and_then(|d| d.get(id)) {
                     Some(n) => {
-                        let positrons = n.betas.iter().any(|b| b.kind == BetaKind::Plus);
-                        let lines: Vec<Line> = n
-                            .photons
-                            .iter()
-                            // transported positrons create their own annihilation photons
-                            .filter(|l| !(transport_e && positrons && l.kind == PhotonKind::Annihilation))
-                            .map(|l| Line {
-                                energy: l.energy,
-                                intensity: l.intensity,
-                                kind: if l.kind == PhotonKind::Annihilation {
-                                    LineKind::Annihilation
-                                } else {
-                                    LineKind::Single
-                                },
-                            })
-                            .collect();
                         if n.is_stable() {
                             errs.push(Diagnostic::error(format!("{id} is stable: it does not decay")).at(*span));
                         }
-                        let local = match s.beta {
-                            BetaMode::Off => 0.0,
-                            BetaMode::Local => n.mean_electron_energy,
-                            BetaMode::Transport if !electrons_on => n.mean_electron_energy,
-                            BetaMode::Transport => 0.0,
-                        };
-                        let (betas, elines) = if transport_e {
-                            (
-                                n.betas
-                                    .iter()
-                                    .map(|b| {
-                                        let positron = b.kind == BetaKind::Plus;
-                                        let zd = if positron { id.z.saturating_sub(1) } else { id.z + 1 };
-                                        BetaEmitter {
-                                            spectrum: BetaSpectrum::new(b.endpoint, zd, positron, b.forbiddenness),
-                                            intensity: b.intensity,
-                                            positron,
-                                        }
-                                    })
-                                    .collect(),
-                                n.electrons
-                                    .iter()
-                                    .map(|e| Line {
-                                        energy: e.energy,
-                                        intensity: e.intensity,
-                                        kind: LineKind::Single,
-                                    })
-                                    .collect(),
-                            )
+                        let members = if s.chain {
+                            let (m, notes) = decay_chain(decay.expect("found above"), n);
+                            warnings.extend(notes.into_iter().map(|w| Diagnostic::warning(w).at(*span)));
+                            m
                         } else {
-                            (vec![], vec![])
+                            vec![(n, 1.0)]
                         };
-                        (id.to_string(), lines, local, betas, elines)
+                        let transport_a = electrons_on && s.alpha == BetaMode::Transport;
+                        let (mut lines, mut local, mut betas, mut elines) = (Vec::new(), 0.0, Vec::new(), Vec::new());
+                        for &(m, w) in &members {
+                            let positrons = m.betas.iter().any(|b| b.kind == BetaKind::Plus);
+                            lines.extend(
+                                m.photons
+                                    .iter()
+                                    // transported positrons create their own annihilation photons
+                                    .filter(|l| !(transport_e && positrons && l.kind == PhotonKind::Annihilation))
+                                    .map(|l| Line {
+                                        energy: l.energy,
+                                        intensity: w * l.intensity,
+                                        kind: if l.kind == PhotonKind::Annihilation {
+                                            LineKind::Annihilation
+                                        } else {
+                                            LineKind::Single
+                                        },
+                                    }),
+                            );
+                            local += w * match s.beta {
+                                BetaMode::Off => 0.0,
+                                BetaMode::Local => m.mean_electron_energy,
+                                BetaMode::Transport if !electrons_on => m.mean_electron_energy,
+                                BetaMode::Transport => 0.0,
+                            };
+                            if transport_e {
+                                betas.extend(m.betas.iter().map(|b| {
+                                    let positron = b.kind == BetaKind::Plus;
+                                    let zd = if positron { m.id.z.saturating_sub(1) } else { m.id.z + 1 };
+                                    BetaEmitter {
+                                        spectrum: BetaSpectrum::new(b.endpoint, zd, positron, b.forbiddenness),
+                                        intensity: w * b.intensity,
+                                        positron,
+                                    }
+                                }));
+                                elines.extend(m.electrons.iter().map(|e| Line {
+                                    energy: e.energy,
+                                    intensity: w * e.intensity,
+                                    kind: LineKind::Single,
+                                }));
+                            }
+                            // alphas, and the recoil of the daughter nucleus (deposited on the spot)
+                            let mass_ratio = ALPHA_MASS_U / (m.id.a as f64 - 4.0).max(1.0);
+                            for a in &m.alphas {
+                                let recoil = a.energy * mass_ratio;
+                                match s.alpha {
+                                    BetaMode::Off => {}
+                                    BetaMode::Transport if transport_a => {
+                                        elines.push(Line {
+                                            energy: a.energy,
+                                            intensity: w * a.intensity,
+                                            kind: LineKind::Alpha,
+                                        });
+                                        local += w * a.intensity * recoil;
+                                    }
+                                    _ => local += w * a.intensity * (a.energy + recoil),
+                                }
+                            }
+                        }
+                        let label = if members.len() > 1 {
+                            format!("{id} + {} daughters in equilibrium", members.len() - 1)
+                        } else {
+                            id.to_string()
+                        };
+                        (label, lines, local, betas, elines)
                     }
                     None => {
                         errs.push(nuclide_missing(*id, *span, decay.is_some()));
@@ -888,6 +972,7 @@ impl Problem {
             alpha_cut,
             agrid,
             amats,
+            warnings,
         })
     }
 
