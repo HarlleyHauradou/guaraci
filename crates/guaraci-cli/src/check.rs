@@ -333,6 +333,13 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
                                 sig_energy(n.mean_electron_energy),
                                 prov.title
                             );
+                            if s.atomic_cascade {
+                                let _ = writeln!(
+                                    o,
+                                    "      X-rays and Auger electrons from the atomic cascade (EADL) of the\n\
+                                     \x20     electron-capture and internal-conversion vacancies"
+                                );
+                            }
                             if s.chain {
                                 let (chain, notes) = guaraci_core::problem::decay_chain(d, n);
                                 let members = chain

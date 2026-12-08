@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 pub fn format_version(kind: Kind) -> u32 {
     match kind {
         Kind::Photoatomic => 2,
-        Kind::Decay => 4,
+        Kind::Decay => 5,
         Kind::Electron => 6,
         Kind::Relaxation => 1,
     }

@@ -20,6 +20,18 @@ pub struct PhotonLine {
     /// Photons per decay.
     pub intensity: f64,
     pub kind: PhotonKind,
+    /// Internal conversion coefficients of a gamma line: total, K shell and
+    /// L shell (ENDF RICC, RICK, RICL); zero when not given.
+    pub conversion: [f64; 3],
+}
+
+/// An electron-capture branch.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub struct CaptureBranch {
+    /// Decay energy of the branch (ENDF ER), MeV.
+    pub energy: f64,
+    /// Electron captures per decay (RI − RIS: the branch without its positrons).
+    pub intensity: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -131,6 +143,8 @@ pub struct NuclideDecay {
     pub electrons: Vec<ElectronLine>,
     /// Alpha lines.
     pub alphas: Vec<AlphaLine>,
+    /// Electron-capture branches.
+    pub captures: Vec<CaptureBranch>,
     /// Mean β energy per decay given by the library (ERAV × FD of STYP 1 and 2), MeV.
     pub mean_beta_energy: f64,
 }
@@ -185,6 +199,7 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
     let mut betas = Vec::new();
     let mut electrons = Vec::new();
     let mut alphas = Vec::new();
+    let mut captures = Vec::new();
     let mut mean_beta_energy = 0.0;
     for _ in 0..nsp {
         let (sc, sv) = r.list()?;
@@ -207,10 +222,12 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
                 };
                 if let Some(kind) = kind {
                     if ri > 0.0 {
+                        let at = |i: usize| lv.get(i).copied().unwrap_or(0.0).max(0.0);
                         photons.push(PhotonLine {
                             energy: lc.c1 * 1e-6,
                             intensity: fd * ri,
                             kind,
+                            conversion: if styp == 0 { [at(6), at(8), at(10)] } else { [0.0; 3] },
                         });
                     }
                 }
@@ -225,6 +242,12 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
                     2 => {
                         // RI counts β⁺ and EC together; RIS is the positron intensity
                         let ris = lv.get(4).copied().unwrap_or(0.0);
+                        if ri - ris > 0.0 {
+                            captures.push(CaptureBranch {
+                                energy: lc.c1 * 1e-6,
+                                intensity: fd * (ri - ris),
+                            });
+                        }
                         if ris > 0.0 {
                             // for β⁺ the library gives the decay energy Q_EC of the branch;
                             // the positron endpoint is Q_EC − 2 mₑc²
@@ -272,6 +295,7 @@ pub fn read_decay(file: &str, text: &str) -> Result<Option<NuclideDecay>, EndfEr
         betas,
         electrons,
         alphas,
+        captures,
         mean_beta_energy,
     }))
 }

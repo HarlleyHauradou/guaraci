@@ -129,6 +129,21 @@ impl Atom {
         }
     }
 
+    /// Fluorescence yield of subshell `i`: the probability that its vacancy is
+    /// filled by a radiative transition.
+    pub fn fluorescence_yield(&self, i: usize) -> f64 {
+        let s = &self.shells[i];
+        let mut prev = 0.0;
+        let mut w = 0.0;
+        for (t, &c) in s.transitions.iter().zip(&s.cdf) {
+            if t.radiative {
+                w += c - prev;
+            }
+            prev = c;
+        }
+        w
+    }
+
     /// Binding energy of the innermost subshell (0 without relaxation data).
     pub fn k_binding(&self) -> f64 {
         self.shells.first().map(|s| s.binding).unwrap_or(0.0)

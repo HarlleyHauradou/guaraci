@@ -278,6 +278,27 @@ pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<P
         t.emitted += n as f64 * line.energy;
     }
 
+    // electron captures and conversion electrons with their atomic cascade
+    // (`atomic = cascade`): the binding energy of the vacancy is part of the
+    // decay energy
+    for v in &src.vacancies {
+        let atom = &p.decay_atoms[v.atom];
+        for _ in 0..count(v.intensity, rng) {
+            let u = rng.uniform();
+            let &(shell, _, e) = v
+                .choices
+                .iter()
+                .find(|c| u < c.1)
+                .unwrap_or(&v.choices[v.choices.len() - 1]);
+            if e > 0.0 {
+                t.emitted += e;
+                emit_electron(p, pos, isotropic(rng), e, vol, t, stack);
+            }
+            t.emitted += atom.shells[shell].binding;
+            vacancy(p, atom, shell, pos, vol, rng, t, stack);
+        }
+    }
+
     while let Some(part) = stack.pop() {
         match part.kind {
             Kind::Photon => transport_photon(p, part, rng, t, stack),

@@ -372,6 +372,53 @@ fn decay_chains_in_equilibrium() {
     );
 }
 
+/// The atomic cascade of the electron-capture and conversion vacancies
+/// (`atomic = cascade`) against the mean X-ray and electron lines of the
+/// library: energy and number of the photons and electrons that leave a
+/// vacuum world, per decay (cut-offs of 1 keV).
+#[test]
+fn decay_cascade_matches_the_library_lines() {
+    if relaxation_data().is_none() {
+        return;
+    }
+    let out = |nuclide: &str, atomic: &str| -> Option<[f64; 4]> {
+        let text = format!(
+            "[physics]\nelectron_cut = 1 keV\nphoton_cut = 1 keV\n\
+             [material Vac]\ndensity = 1e-10 g/cm3\ncomposition = {{ H = 1 }}\n\
+             [world]\nmaterial = Vac\nsize = 10\n\
+             [source]\nnuclide = {nuclide}\natomic = {atomic}\nposition = [0, 0, 0]\n"
+        );
+        let p = problem(&text)?;
+        let n = 100_000;
+        let r = run(&p, &options(n, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+        let t = &r.total;
+        assert!(((t.emitted - t.deposited - t.escaped) / t.emitted).abs() < 1e-9);
+        let n = n as f64;
+        Some([
+            t.escaped_energy[0] / n,
+            t.escaped_count[0] as f64 / n,
+            t.escaped_energy[1] / n,
+            t.escaped_count[1] as f64 / n,
+        ])
+    };
+    for nuclide in ["I-125", "In-111", "Tc-99m"] {
+        let (Some(lines), Some(cascade)) = (out(nuclide, "lines"), out(nuclide, "cascade")) else {
+            return;
+        };
+        for (k, what) in ["photon energy", "photons", "electron energy", "electrons"]
+            .iter()
+            .enumerate()
+        {
+            assert!(
+                (cascade[k] / lines[k] - 1.0).abs() < 0.03,
+                "{nuclide}, {what}: cascade {} against lines {}",
+                cascade[k],
+                lines[k]
+            );
+        }
+    }
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])

@@ -352,3 +352,12 @@ fn chain_and_alpha_keys() {
     let lines = MAIN.replace("nuclide = Tc99m", "energy = 140 keV\nchain = equilibrium");
     assert!(first_error(&lines).contains("chain"));
 }
+
+#[test]
+fn atomic_key() {
+    assert!(!config(MAIN).unwrap().sources[0].atomic_cascade);
+    let text = MAIN.replace("nuclide = Tc99m", "nuclide = Tc99m\natomic = cascade");
+    assert!(config(&text).unwrap().sources[0].atomic_cascade);
+    let lines = MAIN.replace("nuclide = Tc99m", "energy = 140 keV\natomic = cascade");
+    assert!(first_error(&lines).contains("atomic"));
+}

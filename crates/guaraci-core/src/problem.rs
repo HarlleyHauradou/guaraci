@@ -57,6 +57,21 @@ pub struct BetaEmitter {
     pub positron: bool,
 }
 
+/// An emission of a radioactive decay that leaves a vacancy in the atom
+/// (`atomic = cascade`): an electron capture, or the emission of a
+/// conversion electron.
+#[derive(Debug, Clone)]
+pub struct DecayVacancy {
+    /// Index into `Problem::decay_atoms`.
+    pub atom: usize,
+    /// Events per decay.
+    pub intensity: f64,
+    /// (subshell index in the atom, cumulative probability, kinetic energy of
+    /// the electron emitted with the vacancy: the conversion electron, or 0
+    /// for a capture).
+    pub choices: Vec<(usize, f64, f64)>,
+}
+
 #[derive(Debug, Clone)]
 pub struct Source {
     pub name: String,
@@ -69,6 +84,9 @@ pub struct Source {
     pub electron_lines: Vec<Line>,
     /// Energy deposited at the decay point, MeV per decay.
     pub local_energy: f64,
+    /// Electron captures and conversion electrons followed by an atomic
+    /// relaxation cascade (`atomic = cascade`).
+    pub vacancies: Vec<DecayVacancy>,
     pub place: Where,
     /// Beam direction; isotropic emission when `None`.
     pub direction: Option<Vec3>,
@@ -199,6 +217,134 @@ pub struct Problem {
     pub amats: Vec<AlphaMaterial>,
     /// Notes for the user that do not stop the run (e.g. on decay chains).
     pub warnings: Vec<Diagnostic>,
+    /// Atoms of the decay daughters whose vacancies relax (`atomic = cascade`).
+    pub decay_atoms: Vec<Atom>,
+}
+
+/// EADL designators of the subshells used by the decay cascade.
+const SHELL_K: u32 = 1;
+const SHELL_L1: u32 = 3;
+const SHELL_M1: u32 = 8;
+const SHELL_N1: u32 = 16;
+
+fn shell_of(atom: &Atom, designator: u32) -> Option<usize> {
+    atom.shells.iter().position(|s| s.designator == designator)
+}
+
+/// The vacancies of one nuclide for the cascade (`atomic = cascade`), with
+/// `w` decays per source decay:
+/// - conversion electrons of the gamma lines, with the K and L conversion
+///   coefficients of the library (L vacancies in L1, the rest in M1), in the
+///   atom of the daughter of the main decay mode;
+/// - electron captures, in the atom Z − 1. The probability of K capture is
+///   inferred from the library: the K vacancies given by its K X-rays and the
+///   fluorescence yield ω_K of the EADL, minus those of conversion, per
+///   capture; the rest goes to L1, M1 and N1 in the ratio 1/n³ (hydrogenic
+///   density at the nucleus), only in subshells bound by less than the decay
+///   energy of the branch.
+fn decay_vacancies(
+    m: &NuclideDecay,
+    w: f64,
+    atoms: &mut Vec<Atom>,
+    make: &dyn Fn(u32) -> Option<Atom>,
+) -> Vec<DecayVacancy> {
+    let mut atom_of = |z: u32| -> Option<usize> {
+        if let Some(i) = atoms.iter().position(|a| a.z == z) {
+            return Some(i);
+        }
+        atoms.push(make(z)?);
+        Some(atoms.len() - 1)
+    };
+    let main = m
+        .modes
+        .iter()
+        .max_by(|a, b| a.branching.total_cmp(&b.branching))
+        .and_then(|md| md.daughter(m.id))
+        .map(|d| d.z)
+        .unwrap_or(m.id.z);
+    let main_atom = atom_of(main);
+    let capture_atom = if m.captures.is_empty() || m.id.z < 2 {
+        None
+    } else {
+        atom_of(m.id.z - 1)
+    };
+    let atoms: &Vec<Atom> = atoms;
+    let mut out = Vec::new();
+    let mut k_conversion = 0.0;
+    if let Some(ai) = main_atom {
+        let atom = &atoms[ai];
+        for l in m.photons.iter().filter(|l| l.kind == PhotonKind::Gamma) {
+            let [total, k, ll] = l.conversion;
+            if total <= 0.0 {
+                continue;
+            }
+            for (designator, alpha) in [(SHELL_K, k), (SHELL_L1, ll), (SHELL_M1, (total - k - ll).max(0.0))] {
+                let Some(s) = shell_of(atom, designator) else { continue };
+                let e = l.energy - atom.shells[s].binding;
+                if alpha > 0.0 && e > 0.0 {
+                    out.push(DecayVacancy {
+                        atom: ai,
+                        intensity: w * l.intensity * alpha,
+                        choices: vec![(s, 1.0, e)],
+                    });
+                    if designator == SHELL_K && main + 1 == m.id.z {
+                        k_conversion += l.intensity * alpha;
+                    }
+                }
+            }
+        }
+    }
+    let Some(ai) = capture_atom else { return out };
+    let atom = &atoms[ai];
+    let Some(k) = shell_of(atom, SHELL_K) else { return out };
+    let bk = atom.shells[k].binding;
+    let wk = atom.fluorescence_yield(k);
+    let kx: f64 = m
+        .photons
+        .iter()
+        .filter(|l| l.kind == PhotonKind::XRay && l.energy > 0.5 * bk)
+        .map(|l| l.intensity)
+        .sum();
+    let k_allowed: f64 = m.captures.iter().filter(|c| c.energy > bk).map(|c| c.intensity).sum();
+    let pk = if wk > 0.0 && k_allowed > 0.0 {
+        ((kx / wk - k_conversion) / k_allowed).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    for c in &m.captures {
+        let mut parts: Vec<(usize, f64)> = Vec::new();
+        let p_k = if c.energy > bk { pk } else { 0.0 };
+        if p_k > 0.0 {
+            parts.push((k, p_k));
+        }
+        let outer: Vec<(usize, f64)> = [(SHELL_L1, 1.0 / 8.0), (SHELL_M1, 1.0 / 27.0), (SHELL_N1, 1.0 / 64.0)]
+            .into_iter()
+            .filter_map(|(d, r)| shell_of(atom, d).map(|s| (s, r)))
+            .filter(|&(s, _)| atom.shells[s].binding < c.energy)
+            .collect();
+        let norm: f64 = outer.iter().map(|x| x.1).sum();
+        if norm > 0.0 {
+            parts.extend(outer.iter().map(|&(s, r)| (s, (1.0 - p_k) * r / norm)));
+        }
+        let total: f64 = parts.iter().map(|x| x.1).sum();
+        if total <= 0.0 {
+            continue;
+        }
+        let mut acc = 0.0;
+        let choices = parts
+            .iter()
+            .map(|&(s, p)| {
+                acc += p / total;
+                (s, acc, 0.0)
+            })
+            .collect();
+        out.push(DecayVacancy {
+            atom: ai,
+            intensity: w * c.intensity,
+            choices,
+        });
+    }
+    out
 }
 
 /// Half-life (s) above which a daughter is treated as stable in a chain
@@ -408,8 +554,11 @@ impl Problem {
 
         // ---- sources first: they decide the energy range of the tables
         let mut sources = Vec::new();
+        let mut decay_atoms: Vec<Atom> = Vec::new();
+        let mut source_vacancies: Vec<Vec<DecayVacancy>> = Vec::new();
         for s in &c.sources {
             let transport_e = electrons_on && s.beta == BetaMode::Transport;
+            let mut vacs: Vec<DecayVacancy> = Vec::new();
             let (label, lines, local, betas, electron_lines) = match &s.emission {
                 Emission::Nuclide { id, span } => match decay.and_then(|d| d.get(id)) {
                     Some(n) => {
@@ -424,14 +573,30 @@ impl Problem {
                             vec![(n, 1.0)]
                         };
                         let transport_a = electrons_on && s.alpha == BetaMode::Transport;
+                        let cascade = s.atomic_cascade && transport_e && relaxation.is_some();
+                        if s.atomic_cascade && !cascade {
+                            errs.push(
+                                Diagnostic::error(
+                                    "`atomic = cascade` needs electron transport and atomic relaxation data",
+                                )
+                                .at(*span)
+                                .help("use `list = photon_electron`, `fluorescence = on` and `beta = transport`"),
+                            );
+                        }
+                        let make_atom = |z: u32| -> Option<Atom> {
+                            let r = relaxation?.get(&z)?;
+                            Some(Atom::new(photon.get(&z)?, Some(r)))
+                        };
                         let (mut lines, mut local, mut betas, mut elines) = (Vec::new(), 0.0, Vec::new(), Vec::new());
                         for &(m, w) in &members {
                             let positrons = m.betas.iter().any(|b| b.kind == BetaKind::Plus);
                             lines.extend(
                                 m.photons
                                     .iter()
-                                    // transported positrons create their own annihilation photons
+                                    // transported positrons create their own annihilation photons;
+                                    // with the cascade, the X-rays come from the relaxation
                                     .filter(|l| !(transport_e && positrons && l.kind == PhotonKind::Annihilation))
+                                    .filter(|l| !(cascade && l.kind == PhotonKind::XRay))
                                     .map(|l| Line {
                                         energy: l.energy,
                                         intensity: w * l.intensity,
@@ -458,11 +623,16 @@ impl Problem {
                                         positron,
                                     }
                                 }));
-                                elines.extend(m.electrons.iter().map(|e| Line {
-                                    energy: e.energy,
-                                    intensity: w * e.intensity,
-                                    kind: LineKind::Single,
-                                }));
+                                if cascade {
+                                    // conversion and Auger electrons come from the vacancies
+                                    vacs.extend(decay_vacancies(m, w, &mut decay_atoms, &make_atom));
+                                } else {
+                                    elines.extend(m.electrons.iter().map(|e| Line {
+                                        energy: e.energy,
+                                        intensity: w * e.intensity,
+                                        kind: LineKind::Single,
+                                    }));
+                                }
                             }
                             // alphas, and the recoil of the daughter nucleus (deposited on the spot)
                             let mass_ratio = ALPHA_MASS_U / (m.id.a as f64 - 4.0).max(1.0);
@@ -533,6 +703,7 @@ impl Problem {
                 }
             };
             sources.push((s, label, lines, local, betas, electron_lines));
+            source_vacancies.push(vacs);
         }
         let max_energy = sources
             .iter()
@@ -757,7 +928,7 @@ impl Problem {
             }
         }
         let mut out_sources = Vec::new();
-        for (s, label, lines, local, betas, electron_lines) in sources {
+        for ((s, label, lines, local, betas, electron_lines), vacancies) in sources.into_iter().zip(source_vacancies) {
             let place = match &s.placement {
                 Placement::Point(p) => {
                     let p = Vec3::from_array(*p);
@@ -794,6 +965,7 @@ impl Problem {
                 betas,
                 electron_lines,
                 local_energy: local,
+                vacancies,
                 place,
                 direction: s.direction.map(Vec3::from_array),
                 weight,
@@ -973,6 +1145,7 @@ impl Problem {
             agrid,
             amats,
             warnings,
+            decay_atoms,
         })
     }
 
