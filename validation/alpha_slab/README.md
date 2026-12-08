@@ -37,10 +37,15 @@ done
 
 - **GATE:** uses `G4EmStandardPhysics_option4`, which has the ICRU 49 and
   ICRU 90 stopping powers for alphas and nuclear stopping, with production cuts
-  of 1 µm.
-- **FLUKA:** uses `DEFAULTS PRECISIO`, a `4-HELIUM` beam (total kinetic
+  of 1 µm. The alpha step is limited to half a slice in the slab. The default
+  step function for light ions allows steps of up to 20 µm near the end of the
+  range, and with them the Bragg peak is smeared (in gold, the curve came out
+  flat).
+- **FLUKA:** uses `DEFAULTS HADROTHE`, a `4-HELIUM` beam (total kinetic
   energy), alphas followed down to 10 keV (`PART-THR`), δ-rays above 10 keV
   (`DELTARAY`) and at most 2 % energy loss per step (`FLUKAFIX`).
+  `DEFAULTS PRECISIO` would need the pointwise neutron library, which is a
+  separate download.
 
 ## 3. Compare
 
