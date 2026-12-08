@@ -48,8 +48,8 @@ msgstr "Qué funciona hoy"
 msgid "**Physics**"
 msgstr "**Física**"
 
-msgid "photons: photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production; electrons and positrons: mixed condensed history with δ-rays, bremsstrahlung, multiple scattering and annihilation"
-msgstr "fotones: efecto fotoeléctrico, Compton (Klein-Nishina con S(x,Z)), Rayleigh (factores de forma), producción de pares; electrones y positrones: historia condensada mixta con rayos δ, bremsstrahlung, dispersión múltiple y aniquilación"
+msgid "photons: photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production; electrons and positrons: mixed condensed history with δ-rays, bremsstrahlung, multiple scattering and annihilation; alphas: continuous slowing down with the ICRU 49 stopping powers and straggling"
+msgstr "fotones: efecto fotoeléctrico, Compton (Klein-Nishina con S(x,Z)), Rayleigh (factores de forma), producción de pares; electrones y positrones: historia condensada mixta con rayos δ, bremsstrahlung, dispersión múltiple y aniquilación; alfas: frenado continuo con los poderes de frenado del ICRU 49 y straggling"
 
 msgid "**Sources**"
 msgstr "**Fuentes**"

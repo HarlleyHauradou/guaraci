@@ -209,8 +209,27 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
              \x20                (Bethe, ICRU 37 mean excitation energies); δ-rays above the cut-off (Møller,\n\
              \x20                Bhabha) and bremsstrahlung photons above the photon cut (library spectra)\n\
              \x20                produced one by one; multiple scattering matched to the elastic transport\n\
-             \x20                mean free path; positrons annihilate at rest into two 511 keV photons"
+             \x20                mean free path; positrons annihilate in flight (Heitler) or at rest into\n\
+             \x20                two photons; pairs share the energy by the Bethe–Heitler cross section"
         );
+        let alphas = c.sources.iter().any(|s| {
+            matches!(
+                s.emission,
+                guaraci_input::config::Emission::Lines {
+                    particle: guaraci_input::config::SourceParticle::Alpha,
+                    ..
+                }
+            )
+        });
+        if alphas {
+            let _ = writeln!(
+                o,
+                "  alphas         transported, cut-off {}\n\
+                 \x20                continuous slowing down: ICRU 49 electronic stopping (Bethe above 8 MeV)\n\
+                 \x20                and ZBL nuclear stopping; straggling; δ-rays above the electron cut-off",
+                energy(p.alpha_cut)
+            );
+        }
     } else {
         let _ = writeln!(
             o,

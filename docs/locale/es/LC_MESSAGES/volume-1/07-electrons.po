@@ -3,8 +3,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: es\n"
 
-msgid "7. Electron and positron physics"
-msgstr "7\\. Física de los electrones y positrones"
+msgid "7. Electron, positron and alpha physics"
+msgstr "7\\. Física de electrones, positrones y alfas"
 
 msgid "Module `guaraci-core/src/electron.rs`, used by `transport.rs`. Units: MeV, cm, g/cm³. Electrons and positrons are transported with the physics list `photon_electron` (the default); with `photon_local` they deposit their energy where they are created."
 msgstr "Módulo `guaraci-core/src/electron.rs`, usado por `transport.rs`. Unidades: MeV, cm, g/cm³. Los electrones y positrones se transportan con la lista de física `photon_electron` (la predeterminada); con `photon_local`, depositan su energía donde se crean."
@@ -363,6 +363,51 @@ msgstr "**Fotones de aniquilación:** las líneas de 511 keV de la biblioteca de
 msgid "Check: the mean β energy of the main I-131 branch (endpoint 606.3 keV) is 191.6 keV (ENSDF), and the F-18 positron spectrum has a mean of 250 keV. For first-forbidden unique branches the shape factor p² + q² leaves out the Coulomb correction λ₂, and the mean is a little high: 946 keV for the main Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %)."
 msgstr "Comprobación: la energía β media de la rama principal del I-131 (punto final 606,3 keV) es 191,6 keV (ENSDF), y el espectro de positrones del F-18 tiene una media de 250 keV. En las ramas primeras prohibidas únicas, el factor de forma p² + q² deja fuera la corrección coulombiana λ₂, y la media queda algo alta: 946 keV en la rama principal del Y-90, frente a 933 keV en ENDF/B-VIII.0 (+1,4 %)."
 
+msgid "Alpha particles"
+msgstr "Partículas alfa"
+
+msgid "Alphas (sources with `particle = alpha`) are transported with the list `photon_electron`; with `photon_local` they deposit their energy where they are emitted. Module `guaraci-core/src/alpha.rs`."
+msgstr "Las alfas (fuentes con `particle = alpha`) se transportan con la lista `photon_electron`; con `photon_local` depositan su energía donde se emiten. Módulo `guaraci-core/src/alpha.rs`."
+
+msgid "**Electronic stopping power:**"
+msgstr "**Poder de frenado electrónico:**"
+
+msgid "up to 8 MeV, the parametrisation of ICRU Report 49 for helium ions in the elements (Ziegler type, five coefficients per element, Z = 1–92; the values tabulated in Geant4), combined by the Bragg rule;"
+msgstr "hasta 8 MeV, la parametrización del ICRU Report 49 para iones de helio en los elementos (tipo Ziegler, cinco coeficientes por elemento, Z = 1–92; los valores tabulados en Geant4), combinados por la regla de Bragg;"
+
+msgid "in condensed materials (density above 0.01 g/cm³) the hydrogen and oxygen terms are multiplied by the ratio of the ICRU 49 parametrisation of liquid water to the Bragg sum of its atoms. The elemental fits are for gases, and this phase factor removes most of the difference: without it, liquid water and muscle come out 14 % too high at 10 keV and 5–9 % at 0.5–1 MeV. The factor is used up to 1 MeV and goes linearly in ln E to 1 at 4 MeV;"
+msgstr "en materiales condensados (densidad por encima de 0,01 g/cm³) los términos del hidrógeno y del oxígeno se multiplican por el cociente entre la parametrización del ICRU 49 para el agua líquida y la suma de Bragg de sus átomos. Los ajustes de los elementos son para gases, y este factor de fase elimina la mayor parte de la diferencia: sin él, el agua líquida y el músculo quedan un 14 % altos a 10 keV y un 5–9 % a 0,5–1 MeV. El factor se usa hasta 1 MeV y va linealmente en ln E hasta 1 a 4 MeV;"
+
+msgid "above 8 MeV, the Bethe formula with the Bloch and density-effect corrections, multiplied by 1 + c · (8 MeV)/E with c chosen so that the two agree at 8 MeV (this factor stands for the shell and Barkas corrections)."
+msgstr "por encima de 8 MeV, la fórmula de Bethe con las correcciones de Bloch y del efecto de densidad, multiplicada por 1 + c · (8 MeV)/E con c elegido para que ambas coincidan a 8 MeV (este factor hace las veces de las correcciones de capa y de Barkas)."
+
+msgid "**Nuclear stopping power:** the universal screening of Ziegler, Biersack and Littmark (ZBL), by the Bragg rule. It is below 2 % of the total above 100 keV."
+msgstr "**Poder de frenado nuclear:** el apantallamiento universal de Ziegler, Biersack y Littmark (ZBL), por la regla de Bragg. Queda por debajo del 2 % del total por encima de 100 keV."
+
+msgid "**Transport:** continuous slowing down in steps that lose at most 10 % of the energy and end at volume boundaries. The energy lost is spread along the step in eight parts that follow the mean loss (range table), each at a uniform point of its part."
+msgstr "**Transporte:** frenado continuo en pasos que pierden como máximo el 10 % de la energía y terminan en las fronteras de los volúmenes. La energía perdida se reparte a lo largo del paso en ocho partes que siguen la pérdida media (tabla de alcance), cada una en un punto uniforme de su parte."
+
+msgid "**Straggling:** the soft electronic loss fluctuates with the Bohr variance of the collisions below the δ-ray threshold, sampled as for electrons."
+msgstr "**Straggling:** la pérdida electrónica suave fluctúa con la varianza de Bohr de las colisiones por debajo del umbral de los rayos δ, muestreada como para los electrones."
+
+msgid "**δ-rays:** above `electron_cut`, from the cross section of a spin-0 particle on free electrons (maximum transfer 2mₑc²β²γ²/(1 + 2γmₑ/M + (mₑ/M)²), about 3 keV for 5.5 MeV alphas, so with the default cut-off there are none)."
+msgstr "**Rayos δ:** por encima de `electron_cut`, por la sección eficaz de una partícula de espín 0 sobre electrones libres (transferencia máxima 2mₑc²β²γ²/(1 + 2γmₑ/M + (mₑ/M)²), cerca de 3 keV para alfas de 5,5 MeV, de modo que con el corte por defecto no hay ninguno)."
+
+msgid "**Multiple scattering:** a deflection at the end of each step, sampled as for electrons (screened Rutherford shape with ⟨cos θ⟩ = exp(−s/λ₁)). The transport mean free path λ₁ comes from screened Rutherford scattering on the nuclei, with the screening of Molière for a projectile of charge 2; the recoil of the nucleus is neglected. This deflection matters for slow alphas in heavy elements: in gold, a Gaussian of Rossi width made the end of the Bragg curve 8 % too sharp against GATE."
+msgstr "**Dispersión múltiple:** una deflexión al final de cada paso, muestreada como para los electrones (forma de Rutherford apantallado con ⟨cos θ⟩ = exp(−s/λ₁)). El recorrido libre medio de transporte λ₁ viene de la dispersión de Rutherford apantallada en los núcleos, con el apantallamiento de Molière para un proyectil de carga 2; el retroceso del núcleo se desprecia. Esta deflexión importa para alfas lentas en elementos pesados: en el oro, una gaussiana con la anchura de Rossi dejaba el final de la curva de Bragg un 8 % demasiado abrupto frente a GATE."
+
+msgid "**Cut-off:** below `alpha_cut` (default 10 keV, minimum 1 keV) the alpha deposits its energy on the spot."
+msgstr "**Corte:** por debajo de `alpha_cut` (por defecto 10 keV, mínimo 1 keV) la alfa deposita su energía en el sitio."
+
+msgid "**Accuracy** (chapter 9), against ASTAR from 10 keV to 10 MeV:"
+msgstr "**Exactitud** (capítulo 9), frente a ASTAR de 10 keV a 10 MeV:"
+
+msgid "electronic stopping powers within 2.5 % in water, muscle, adipose tissue, aluminium, copper and air, and within 4 % in bone and A-150;"
+msgstr "poderes de frenado electrónico dentro del 2,5 % en agua, músculo, tejido adiposo, aluminio, cobre y aire, y dentro del 4 % en hueso y A-150;"
+
+msgid "CSDA ranges at 5.5 MeV within 1 % in all of these, and in gold."
+msgstr "alcances CSDA a 5,5 MeV dentro del 1 % en todos ellos, y en el oro."
+
 msgid "Limitations"
 msgstr "Limitaciones"
 
@@ -374,4 +419,22 @@ msgstr "Los rayos δ se producen en electrones libres (se desprecia el enlace at
 
 msgid "Annihilation in flight and at rest gives two photons only (the three-photon annihilation, about 0.3 %, is neglected), with the atomic electron at rest (the small angular spread from its motion, about 0.5°, is neglected)."
 msgstr "Las aniquilaciones en vuelo y en reposo dan solo dos fotones (la aniquilación en tres fotones, cerca del 0,3 %, se desprecia), con el electrón atómico en reposo (la pequeña dispersión angular debida a su movimiento, cerca de 0,5°, se desprecia)."
+
+msgid "**Alphas:**"
+msgstr "**Alfas:**"
+
+msgid "There is no charge exchange: the effective charge at low energy enters only through the ICRU 49 fit."
+msgstr "No hay intercambio de carga: la carga efectiva a baja energía entra solo a través del ajuste del ICRU 49."
+
+msgid "Above 8 MeV the stopping power of heavy elements lacks the shell correction (gold: +7 % at 20 MeV). Alphas from radioactive decay are below 9 MeV."
+msgstr "Por encima de 8 MeV falta la corrección de capa en el poder de frenado de los elementos pesados (oro: +7 % a 20 MeV). Las alfas de la desintegración radiactiva están por debajo de 9 MeV."
+
+msgid "Below 100 keV, the elemental fit for gold is 7–15 % below ASTAR."
+msgstr "Por debajo de 100 keV, el ajuste del oro queda un 7–15 % por debajo de ASTAR."
+
+msgid "Nuclear reactions are not simulated."
+msgstr "Las reacciones nucleares no se simulan."
+
+msgid "The recoil nuclei of nuclear stopping deposit their energy on the spot."
+msgstr "Los núcleos de retroceso del frenado nuclear depositan su energía en el sitio."
 

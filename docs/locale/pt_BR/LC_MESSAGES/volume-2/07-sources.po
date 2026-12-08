@@ -39,8 +39,8 @@ msgstr ""
 msgid "lines of your own (intensity = particles per decay; default 1)"
 msgstr "linhas definidas por você (intensidade = partículas por decaimento; padrão 1)"
 
-msgid "With `energy`, the key `particle` chooses what is emitted: `photon` (the default), `electron` or `positron`. Electron and positron sources need the list `photon_electron`:"
-msgstr "Com `energy`, a chave `particle` escolhe o que é emitido: `photon` (o padrão), `electron` ou `positron`. Fontes de elétrons e de pósitrons precisam da lista `photon_electron`:"
+msgid "With `energy`, the key `particle` chooses what is emitted: `photon` (the default), `electron`, `positron` or `alpha`. Electron and positron sources need the list `photon_electron`. Alpha sources are transported with `photon_electron`, and with `photon_local` deposit their energy at the emission point:"
+msgstr "Com `energy`, a chave `particle` escolhe o que é emitido: `photon` (o padrão), `electron`, `positron` ou `alpha`. Fontes de elétrons e pósitrons precisam da lista `photon_electron`. Fontes de alfas são transportadas com `photon_electron` e, com `photon_local`, depositam sua energia no ponto de emissão:"
 
 msgid "The nuclide name can be written in several equivalent ways: `I-131`, `I131`, `131I`, `i-131`; for isomers, `Tc-99m`, `Tc99m`, `99mTc`. To see the data of a nuclide:"
 msgstr "O nome do nuclídeo pode ser escrito de várias formas equivalentes: `I-131`, `I131`, `131I`, `i-131`; para isômeros, `Tc-99m`, `Tc99m`, `99mTc`. Para ver os dados de um nuclídeo:"

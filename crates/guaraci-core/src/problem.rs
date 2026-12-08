@@ -1,6 +1,7 @@
 //! A complete, validated simulation: geometry, materials, physics tables,
 //! sources and probes, built from a [`Config`] and the nuclear data.
 
+use crate::alpha::AlphaMaterial;
 use crate::atom::{Atom, ImpactIonisation};
 use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
@@ -26,6 +27,8 @@ pub enum LineKind {
     Annihilation,
     /// A positron line (only in `Source::electron_lines`).
     Positron,
+    /// An alpha line (only in `Source::electron_lines`).
+    Alpha,
 }
 
 #[derive(Debug, Clone)]
@@ -188,6 +191,12 @@ pub struct Problem {
     /// Vacancies in subshells bound by less than this are not followed: their
     /// binding energy is deposited on the spot (MeV).
     pub relax_cut: f64,
+    /// Alphas below this energy deposit locally (MeV).
+    pub alpha_cut: f64,
+    /// Energy grid of the alpha tables.
+    pub agrid: Grid,
+    /// Alpha tables, one per entry of `materials` (empty without alpha sources).
+    pub amats: Vec<AlphaMaterial>,
 }
 
 /// Mass fractions by Z from a material definition.
@@ -404,6 +413,7 @@ impl Problem {
                 Emission::Lines { particle, lines: ls } => {
                     let kind = match particle {
                         SourceParticle::Positron => LineKind::Positron,
+                        SourceParticle::Alpha => LineKind::Alpha,
                         _ => LineKind::Single,
                     };
                     let lines: Vec<Line> = ls
@@ -419,6 +429,11 @@ impl Problem {
                         (label, lines, 0.0, vec![], vec![])
                     } else if electrons_on {
                         (label, vec![], 0.0, vec![], lines)
+                    } else if *particle == SourceParticle::Alpha {
+                        // without charged-particle transport alphas deposit
+                        // their energy where they are emitted
+                        let local = lines.iter().map(|l| l.energy * l.intensity).sum();
+                        (label, vec![], local, vec![], vec![])
                     } else {
                         errs.push(
                             Diagnostic::error(format!(
@@ -544,6 +559,32 @@ impl Problem {
                     electron_cut,
                     brem_cut,
                 ));
+            }
+        }
+        // ---- alpha tables (only with alpha sources)
+        let alpha_cut = c.physics.alpha_cut;
+        let max_alpha = sources
+            .iter()
+            .flat_map(|(_, _, _, _, _, el)| el.iter().filter(|l| l.kind == LineKind::Alpha).map(|l| l.energy))
+            .fold(0.0f64, f64::max);
+        let agrid = Grid::new(alpha_cut * 0.999, max_alpha.max(alpha_cut * 2.0) * 1.01, 200);
+        let mut amats = Vec::new();
+        if max_alpha > 0.0 {
+            for m in &materials {
+                let comps: Vec<_> = m
+                    .components
+                    .iter()
+                    .map(|comp| {
+                        (
+                            comp.z,
+                            comp.mass_fraction,
+                            photon[&comp.z].atomic_mass,
+                            comp.atom_density,
+                        )
+                    })
+                    .collect();
+                let i_override = c.material(&m.name).and_then(|d| d.mean_excitation).map(|e| e * 1e6);
+                amats.push(AlphaMaterial::new(&agrid, m.density, &comps, i_override, electron_cut));
             }
         }
         let relax_cut = if electrons_on {
@@ -844,6 +885,9 @@ impl Problem {
             impact,
             relax_cut,
             straggling: c.physics.straggling,
+            alpha_cut,
+            agrid,
+            amats,
         })
     }
 

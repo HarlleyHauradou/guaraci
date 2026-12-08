@@ -180,8 +180,8 @@ msgstr "lista"
 msgid "from the list"
 msgstr "según la lista"
 
-msgid "transported particles: `photon`, `electron`, `positron` (like the MODE card of MCNP)"
-msgstr "partículas transportadas: `photon`, `electron`, `positron` (como la tarjeta MODE de MCNP)"
+msgid "transported particles: `photon`, `electron`, `positron`, `alpha` (like the MODE card of MCNP); charged particles are transported together"
+msgstr "partículas transportadas: `photon`, `electron`, `positron`, `alpha` (como la tarjeta MODE de MCNP); las partículas cargadas se transportan juntas"
 
 msgid "`fluorescence`"
 msgstr ""
@@ -191,6 +191,12 @@ msgstr "on con `photon_electron`, off con `photon_local`"
 
 msgid "photoelectric absorption per subshell and Compton scattering on bound electrons; the vacancies relax by X-rays and Auger electrons (atomic relaxation data of ENDF/B-VIII.0, downloaded on first use). With `off`, the photo-electron takes the whole photon energy"
 msgstr "absorción fotoeléctrica por subcapa y dispersión Compton en electrones ligados; las vacantes se relajan por rayos X y electrones Auger (datos de relajación atómica de ENDF/B-VIII.0, descargados en el primer uso). Con `off`, el fotoelectrón lleva toda la energía del fotón"
+
+msgid "`alpha_cut`"
+msgstr ""
+
+msgid "below this, an alpha deposits its energy on the spot. Minimum 1 keV"
+msgstr "por debajo de esto, una alfa deposita su energía en el sitio. Mínimo 1 keV"
 
 msgid "`straggling`"
 msgstr ""

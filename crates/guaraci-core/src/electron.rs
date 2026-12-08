@@ -814,7 +814,7 @@ fn lerp(v: &[f64], (i, f): (usize, f64)) -> f64 {
 }
 
 /// Energy for a given range by inverting a monotonic range table.
-fn energy_at_range(grid: &Grid, range: &[f64], r: f64) -> f64 {
+pub(crate) fn energy_at_range(grid: &Grid, range: &[f64], r: f64) -> f64 {
     if r <= range[0] {
         return grid.energies[0] * (r / range[0].max(1e-300)).max(0.0);
     }

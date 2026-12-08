@@ -621,7 +621,7 @@ fn report_text(
         t.escaped / n,
         100.0 * t.escaped / t.emitted.max(1e-300)
     );
-    for (k, name) in ["photons", "electrons", "positrons"].iter().enumerate() {
+    for (k, name) in ["photons", "electrons", "positrons", "alphas"].iter().enumerate() {
         if t.escaped_count[k] > 0 {
             let _ = writeln!(
                 o,

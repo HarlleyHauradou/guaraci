@@ -393,6 +393,105 @@ msgstr "**Fotones:** la energía y el momento se conservan en cada aniquilación
 msgid "**Fraction in flight** (test `positron_annihilation_in_flight`): 1 MeV positrons in water, with the 511 keV photons counted far away. 3.35 % of the positrons annihilate in flight, against 3.55 % from the CSDA estimate 1 − exp(−∫ Σ_an/S dE). The simulation is a little lower, as expected: the δ-rays shorten the path of the positron."
 msgstr "**Fracción en vuelo** (prueba `positron_annihilation_in_flight`): positrones de 1 MeV en agua, con los fotones de 511 keV contados lejos. El 3,35 % de los positrones se aniquila en vuelo, frente al 3,55 % de la estimación CSDA 1 − exp(−∫ Σ_an/S dE). La simulación queda un poco por debajo, como se espera: los rayos δ acortan el camino del positrón."
 
+msgid "Alpha particles"
+msgstr "Partículas alfa"
+
+msgid "**Stopping power and range** (test `stopping_and_range_vs_astar`), against NIST ASTAR (ICRU Report 49):"
+msgstr "**Poder de frenado y alcance** (prueba `stopping_and_range_vs_astar`), frente a NIST ASTAR (ICRU Report 49):"
+
+msgid "electronic stopping powers within 3 % from 1 to 20 MeV (gold to 8 MeV), and within 5 % at 100 keV, in water, muscle (ICRP), aluminium, gold and air;"
+msgstr "poderes de frenado electrónico dentro del 3 % de 1 a 20 MeV (oro hasta 8 MeV), y dentro del 5 % a 100 keV, en agua, músculo (ICRP), aluminio, oro y aire;"
+
+msgid "CSDA ranges at 5.5 and 8 MeV within 2 %, and at 1 MeV within 6 %."
+msgstr "alcances CSDA a 5,5 y 8 MeV dentro del 2 %, y a 1 MeV dentro del 6 %."
+
+msgid "**δ-rays** (test `delta_rays`): the energy lost above the cut-off and the cross section equal the integrals of the spin-0 cross section, and the sampled δ-ray energies have its mean."
+msgstr "**Rayos δ** (prueba `delta_rays`): la energía perdida por encima del corte y la sección eficaz son iguales a las integrales de la sección eficaz de espín 0, y las energías muestreadas de los rayos δ tienen su media."
+
+msgid "**Bragg curve** (test `alpha_bragg_curve_in_water`): 5.5 MeV alphas in water."
+msgstr "**Curva de Bragg** (prueba `alpha_bragg_curve_in_water`): alfas de 5,5 MeV en agua."
+
+msgid "The energy balance closes to 10⁻⁹."
+msgstr "El balance de energía cierra a 10⁻⁹."
+
+msgid "The distal 50 % point is within 3 % of the ASTAR projected range (43.18 µm). It lies about 1 µm before it, because the stopping power halves below 0.1 MeV, whose residual range is 1.4 µm."
+msgstr "El punto distal del 50 % queda dentro del 3 % del alcance proyectado de ASTAR (43,18 µm). Queda cerca de 1 µm antes, porque el poder de frenado cae a la mitad por debajo de 0,1 MeV, cuyo alcance residual es 1,4 µm."
+
+msgid "The peak is at 38–39 µm."
+msgstr "El pico está en 38–39 µm."
+
+msgid "**Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium and gold, against GATE 10 (option4) and FLUKA 4.5. The table gives the distal 50 % point of the Bragg curve (µm)."
+msgstr "**Benchmark** `validation/alpha_slab/`: alfas de 5,5 MeV en agua, aluminio y oro, frente a GATE 10 (option4) y FLUKA 4.5. La tabla da el punto distal del 50 % de la curva de Bragg (µm)."
+
+msgid "Slab"
+msgstr "Placa"
+
+msgid "GATE 10"
+msgstr ""
+
+msgid "FLUKA"
+msgstr ""
+
+msgid "ASTAR projected range"
+msgstr "Alcance proyectado (ASTAR)"
+
+msgid "water"
+msgstr "agua"
+
+msgid "42.25"
+msgstr "42,25"
+
+msgid "42.53"
+msgstr "42,53"
+
+msgid "45.40"
+msgstr "45,40"
+
+msgid "43.18"
+msgstr "43,18"
+
+msgid "aluminium"
+msgstr "aluminio"
+
+msgid "24.26"
+msgstr "24,26"
+
+msgid "24.27"
+msgstr "24,27"
+
+msgid "24.30"
+msgstr "24,30"
+
+msgid "24.45"
+msgstr "24,45"
+
+msgid "gold"
+msgstr "oro"
+
+msgid "9.32"
+msgstr "9,32"
+
+msgid "9.30"
+msgstr "9,30"
+
+msgid "9.60"
+msgstr "9,60"
+
+msgid "9.38"
+msgstr "9,38"
+
+msgid "Guaraci and GATE agree within 0.4 % (aluminium), 1.3 % (gold) and 2.9 % (water: ICRU 49 against ICRU 90) from the entrance to the peak."
+msgstr "Guaraci y GATE coinciden dentro del 0,4 % (aluminio), 1,3 % (oro) y 2,9 % (agua: ICRU 49 frente a ICRU 90) desde la entrada hasta el pico."
+
+msgid "FLUKA agrees in aluminium. In water it deposits 3–4 % less at the entrance and its range is 7 % longer."
+msgstr "FLUKA coincide en el aluminio. En agua deposita un 3–4 % menos en la entrada y su alcance es un 7 % mayor."
+
+msgid "![Bragg curves of 5.5 MeV alphas](../_static/validation/alpha_slab.png)"
+msgstr "![Curvas de Bragg de alfas de 5,5 MeV](../_static/validation/alpha_slab.png)"
+
+msgid "Bragg curves of 5.5 MeV alphas"
+msgstr "Curvas de Bragg de alfas de 5,5 MeV"
+
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Muestreo Compton frente a Klein-Nishina"
 
@@ -756,13 +855,7 @@ msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.
 msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
 msgstr "Energía depositada por partícula emitida. Δ es la desviación respecto de la media de los otros tres códigos; la incertidumbre estadística es inferior al 0,2 % en todos los códigos."
 
-msgid "GATE 10"
-msgstr ""
-
 msgid "EGSnrc"
-msgstr ""
-
-msgid "FLUKA"
 msgstr ""
 
 msgid "I-131, water (keV per photon)"
@@ -945,12 +1038,6 @@ msgstr "El [benchmark de la placa](https://github.com/HarlleyHauradou/guaraci/tr
 msgid "At 1 MeV (10⁶ electrons), the fraction of the beam energy absorbed in the slab (deviation from the mean of the other three codes) is:"
 msgstr "A 1 MeV (10⁶ electrones), la fracción de la energía del haz absorbida en la placa (desviación respecto de la media de los otros tres códigos) es:"
 
-msgid "Slab"
-msgstr "Placa"
-
-msgid "water"
-msgstr "agua"
-
 msgid "0.983 (+0.07 %)"
 msgstr "0,983 (+0,07 %)"
 
@@ -963,9 +1050,6 @@ msgstr "0,979 (−0,52 %)"
 msgid "0.981 (−0.15 %)"
 msgstr "0,981 (−0,15 %)"
 
-msgid "aluminium"
-msgstr "aluminio"
-
 msgid "0.945 (−0.28 %)"
 msgstr "0,945 (−0,28 %)"
 
@@ -977,9 +1061,6 @@ msgstr "0,948 (+0,10 %)"
 
 msgid "0.944 (−0.45 %)"
 msgstr "0,944 (−0,45 %)"
-
-msgid "gold"
-msgstr "oro"
 
 msgid "0.626 (−5.0 %)"
 msgstr "0,626 (−5,0 %)"

@@ -94,7 +94,7 @@ guaraci run thyroid       # runs and writes dose, uncertainties and a report
 
 | | |
 |---|---|
-| **Physics** | photons: photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production; electrons and positrons: mixed condensed history with δ-rays, bremsstrahlung, multiple scattering and annihilation |
+| **Physics** | photons: photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production; electrons and positrons: mixed condensed history with δ-rays, bremsstrahlung, multiple scattering and annihilation; alphas: continuous slowing down with the ICRU 49 stopping powers and straggling |
 | **Sources** | 3821 nuclides of ENDF/B-VIII.0 (γ, X, β⁻, β⁺, conversion and Auger electrons), user-defined photon, electron and positron lines, activity and duration |
 | **Geometry** | nested boxes, spheres, cylinders and ellipsoids, with overlap checks |
 | **Materials** | 372 materials of PNNL-15870 Rev. 1, chemical formulas and custom compositions |

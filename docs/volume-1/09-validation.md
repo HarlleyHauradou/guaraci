@@ -114,6 +114,40 @@ itself 18 % above ELSEPA. With the earlier log-log interpolation of
   1 − exp(−∫ Σ_an/S dE). The simulation is a little lower, as expected: the
   δ-rays shorten the path of the positron.
 
+## Alpha particles
+
+- **Stopping power and range** (test `stopping_and_range_vs_astar`), against
+  NIST ASTAR (ICRU Report 49):
+  - electronic stopping powers within 3 % from 1 to 20 MeV (gold to 8 MeV),
+    and within 5 % at 100 keV, in water, muscle (ICRP), aluminium, gold and
+    air;
+  - CSDA ranges at 5.5 and 8 MeV within 2 %, and at 1 MeV within 6 %.
+- **δ-rays** (test `delta_rays`): the energy lost above the cut-off and the
+  cross section equal the integrals of the spin-0 cross section, and the
+  sampled δ-ray energies have its mean.
+- **Bragg curve** (test `alpha_bragg_curve_in_water`): 5.5 MeV alphas in water.
+  - The energy balance closes to 10⁻⁹.
+  - The distal 50 % point is within 3 % of the ASTAR projected range
+    (43.18 µm). It lies about 1 µm before it, because the stopping power halves
+    below 0.1 MeV, whose residual range is 1.4 µm.
+  - The peak is at 38–39 µm.
+- **Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium
+  and gold, against GATE 10 (option4) and FLUKA 4.5. The table gives the
+  distal 50 % point of the Bragg curve (µm).
+
+  | Slab | Guaraci | GATE 10 | FLUKA | ASTAR projected range |
+  |---|---|---|---|---|
+  | water | 42.25 | 42.53 | 45.40 | 43.18 |
+  | aluminium | 24.26 | 24.27 | 24.30 | 24.45 |
+  | gold | 9.32 | 9.30 | 9.60 | 9.38 |
+
+  - Guaraci and GATE agree within 0.4 % (aluminium), 1.3 % (gold) and 2.9 %
+    (water: ICRU 49 against ICRU 90) from the entrance to the peak.
+  - FLUKA agrees in aluminium. In water it deposits 3–4 % less at the
+    entrance and its range is 7 % longer.
+
+  ![Bragg curves of 5.5 MeV alphas](../_static/validation/alpha_slab.png)
+
 ## Compton sampling vs Klein-Nishina
 
 For S(x) = Z (free electrons), the distribution of cos θ in 20 bins is compared
