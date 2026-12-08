@@ -420,8 +420,77 @@ msgstr "El punto distal del 50 % queda dentro del 3 % del alcance proyectado de 
 msgid "The peak is at 38–39 µm."
 msgstr "El pico está en 38–39 µm."
 
-msgid "**Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at 42.3, 24.3 and 9.3 µm, against the ASTAR projected ranges of 43.18, 24.45 and 9.38 µm."
-msgstr "**Benchmark** `validation/alpha_slab/`: alfas de 5,5 MeV en agua, aluminio y oro, frente a GATE y FLUKA. Solo Guaraci: puntos distales del 50 % en 42,3, 24,3 y 9,3 µm, frente a los alcances proyectados de ASTAR de 43,18, 24,45 y 9,38 µm."
+msgid "**Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium and gold, against GATE 10 (option4) and FLUKA 4.5. The table gives the distal 50 % point of the Bragg curve (µm)."
+msgstr "**Benchmark** `validation/alpha_slab/`: alfas de 5,5 MeV en agua, aluminio y oro, frente a GATE 10 (option4) y FLUKA 4.5. La tabla da el punto distal del 50 % de la curva de Bragg (µm)."
+
+msgid "Slab"
+msgstr "Placa"
+
+msgid "GATE 10"
+msgstr ""
+
+msgid "FLUKA"
+msgstr ""
+
+msgid "ASTAR projected range"
+msgstr "Alcance proyectado (ASTAR)"
+
+msgid "water"
+msgstr "agua"
+
+msgid "42.25"
+msgstr "42,25"
+
+msgid "42.53"
+msgstr "42,53"
+
+msgid "45.40"
+msgstr "45,40"
+
+msgid "43.18"
+msgstr "43,18"
+
+msgid "aluminium"
+msgstr "aluminio"
+
+msgid "24.26"
+msgstr "24,26"
+
+msgid "24.27"
+msgstr "24,27"
+
+msgid "24.30"
+msgstr "24,30"
+
+msgid "24.45"
+msgstr "24,45"
+
+msgid "gold"
+msgstr "oro"
+
+msgid "9.32"
+msgstr "9,32"
+
+msgid "9.30"
+msgstr "9,30"
+
+msgid "9.60"
+msgstr "9,60"
+
+msgid "9.38"
+msgstr "9,38"
+
+msgid "Guaraci and GATE agree within 0.4 % (aluminium), 1.3 % (gold) and 2.9 % (water: ICRU 49 against ICRU 90) from the entrance to the peak."
+msgstr "Guaraci y GATE coinciden dentro del 0,4 % (aluminio), 1,3 % (oro) y 2,9 % (agua: ICRU 49 frente a ICRU 90) desde la entrada hasta el pico."
+
+msgid "FLUKA agrees in aluminium. In water it deposits 3–4 % less at the entrance and its range is 7 % longer."
+msgstr "FLUKA coincide en el aluminio. En agua deposita un 3–4 % menos en la entrada y su alcance es un 7 % mayor."
+
+msgid "![Bragg curves of 5.5 MeV alphas](../_static/validation/alpha_slab.png)"
+msgstr "![Curvas de Bragg de alfas de 5,5 MeV](../_static/validation/alpha_slab.png)"
+
+msgid "Bragg curves of 5.5 MeV alphas"
+msgstr "Curvas de Bragg de alfas de 5,5 MeV"
 
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Muestreo Compton frente a Klein-Nishina"
@@ -786,13 +855,7 @@ msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.
 msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
 msgstr "Energía depositada por partícula emitida. Δ es la desviación respecto de la media de los otros tres códigos; la incertidumbre estadística es inferior al 0,2 % en todos los códigos."
 
-msgid "GATE 10"
-msgstr ""
-
 msgid "EGSnrc"
-msgstr ""
-
-msgid "FLUKA"
 msgstr ""
 
 msgid "I-131, water (keV per photon)"
@@ -975,12 +1038,6 @@ msgstr "El [benchmark de la placa](https://github.com/HarlleyHauradou/guaraci/tr
 msgid "At 1 MeV (10⁶ electrons), the fraction of the beam energy absorbed in the slab (deviation from the mean of the other three codes) is:"
 msgstr "A 1 MeV (10⁶ electrones), la fracción de la energía del haz absorbida en la placa (desviación respecto de la media de los otros tres códigos) es:"
 
-msgid "Slab"
-msgstr "Placa"
-
-msgid "water"
-msgstr "agua"
-
 msgid "0.983 (+0.07 %)"
 msgstr "0,983 (+0,07 %)"
 
@@ -993,9 +1050,6 @@ msgstr "0,979 (−0,52 %)"
 msgid "0.981 (−0.15 %)"
 msgstr "0,981 (−0,15 %)"
 
-msgid "aluminium"
-msgstr "aluminio"
-
 msgid "0.945 (−0.28 %)"
 msgstr "0,945 (−0,28 %)"
 
@@ -1007,9 +1061,6 @@ msgstr "0,948 (+0,10 %)"
 
 msgid "0.944 (−0.45 %)"
 msgstr "0,944 (−0,45 %)"
-
-msgid "gold"
-msgstr "oro"
 
 msgid "0.626 (−5.0 %)"
 msgstr "0,626 (−5,0 %)"

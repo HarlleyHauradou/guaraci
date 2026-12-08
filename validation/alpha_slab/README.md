@@ -67,14 +67,56 @@ For each case, `compare.py` prints:
 
 It also writes `comparison.csv` and `comparison.png`.
 
-## Guaraci alone (5.5 MeV, 2 × 10⁴ alphas)
+## Results (5.5 MeV, 10⁵ alphas)
 
-| Slab | Peak (µm) | Distal 50 % (µm) | ASTAR projected range (µm) |
-|---|---|---|---|
-| water | 38.5 | 42.3 | 43.18 |
-| aluminium | 22.4 | 24.3 | 24.45 |
-| gold | 8.2 | 9.3 | 9.38 |
+These were run on the same laptop as the other benchmarks (Intel Core
+i5-13450HX). The versions were the Guaraci of the `transport-physics` branch
+(stage 6), GATE 10.1.1 (Geant4 11.4, option4) and FLUKA 4.5.2.
 
-For alphas, the distal 50 % point lies about 1 µm before the end of the range.
-The stopping power halves below 0.1 MeV, and the residual range at that energy
-is 1.4 µm in water.
+**Distal 50 % point of the Bragg curve (µm):**
+
+| Slab | Guaraci | GATE 10 | FLUKA | ASTAR projected range |
+|---|---|---|---|---|
+| water | 42.25 | 42.53 | 45.40 | 43.18 |
+| aluminium | 24.26 | 24.27 | 24.30 | 24.45 |
+| gold | 9.32 | 9.30 | 9.60 | 9.38 |
+
+**Guaraci against GATE:**
+
+| Slab | Largest deviation, from the entrance to the peak | Distal 50 % point |
+|---|---|---|
+| water | 2.9 % | −0.7 % |
+| aluminium | 0.4 % | −0.05 % |
+| gold | 1.3 % | +0.3 % |
+
+- **Aluminium:** the three codes agree within 1.1 % up to the peak and within
+  0.2 % in the distal 50 % point.
+- **Gold:** Guaraci and GATE agree within 1.3 %. FLUKA's peak is 7 % lower and
+  its fall-off wider, so its distal point is 3 % deeper.
+- **Water:** Guaraci uses ICRU 49 and GATE (`G4_WATER`) uses ICRU 90. They are
+  within 2.9 % up to the peak. FLUKA deposits 3–4 % less at the entrance and
+  its range is 7 % longer, even with the mean excitation energy of ASTAR
+  (75 eV, `MAT-PROP`). This is FLUKA's stopping power for alphas in water, and
+  the other two codes agree with each other and with ASTAR.
+- **Distal 50 % point:** for alphas it lies about 1 µm before the end of the
+  range. The stopping power halves below 0.1 MeV, and the residual range at
+  that energy is 1.4 µm in water.
+
+**Changes in Guaraci from this benchmark:**
+- **Deflection.** It started as a Gaussian of Rossi width. Now it uses the
+  transport mean free path of screened Rutherford scattering on the nuclei.
+  The Gaussian made the end of the Bragg curve in gold 8 % too sharp against
+  GATE.
+- **Deposition.** The energy lost in a step was put at one point of the step.
+  Now it is spread along the step, which removed a staircase pattern in the
+  thin slices.
+
+**Changes to the inputs of the other codes:**
+- **GATE:** the step is limited to half a slice. The default step function of
+  option4 smeared the Bragg peak, and in gold the curve came out flat. Water
+  is `G4_WATER`: a water built from the elements comes out 10 % high near the
+  peak.
+- **FLUKA:** `DEFAULTS HADROTHE`, because `PRECISIO` needs the pointwise
+  neutron library.
+
+![Bragg curves of 5.5 MeV alphas](../../docs/_static/validation/alpha_slab.png)

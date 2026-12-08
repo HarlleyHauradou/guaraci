@@ -132,9 +132,21 @@ itself 18 % above ELSEPA. With the earlier log-log interpolation of
     below 0.1 MeV, whose residual range is 1.4 µm.
   - The peak is at 38–39 µm.
 - **Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium
-  and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at
-  42.3, 24.3 and 9.3 µm, against the ASTAR projected ranges of 43.18, 24.45
-  and 9.38 µm.
+  and gold, against GATE 10 (option4) and FLUKA 4.5. The table gives the
+  distal 50 % point of the Bragg curve (µm).
+
+  | Slab | Guaraci | GATE 10 | FLUKA | ASTAR projected range |
+  |---|---|---|---|---|
+  | water | 42.25 | 42.53 | 45.40 | 43.18 |
+  | aluminium | 24.26 | 24.27 | 24.30 | 24.45 |
+  | gold | 9.32 | 9.30 | 9.60 | 9.38 |
+
+  - Guaraci and GATE agree within 0.4 % (aluminium), 1.3 % (gold) and 2.9 %
+    (water: ICRU 49 against ICRU 90) from the entrance to the peak.
+  - FLUKA agrees in aluminium. In water it deposits 3–4 % less at the
+    entrance and its range is 7 % longer.
+
+  ![Bragg curves of 5.5 MeV alphas](../_static/validation/alpha_slab.png)
 
 ## Compton sampling vs Klein-Nishina
 
