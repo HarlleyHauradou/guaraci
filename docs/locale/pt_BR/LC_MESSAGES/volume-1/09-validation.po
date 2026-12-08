@@ -525,6 +525,60 @@ msgstr "Dados de decaimento"
 msgid "See [chapter 4](04-data.md#reference-tests)."
 msgstr "Veja o [capítulo 4](04-data.md#reference-tests)."
 
+msgid "**Decay chains** (test `decay_chains_in_equilibrium`):"
+msgstr "**Cadeias de decaimento** (teste `decay_chains_in_equilibrium`):"
+
+msgid "Parent"
+msgstr "Pai"
+
+msgid "Alphas per decay"
+msgstr "Alfas por decaimento"
+
+msgid "Daughters checked"
+msgstr "Filhos verificados"
+
+msgid "Where the chain stops"
+msgstr "Onde a cadeia para"
+
+msgid "Ac-225"
+msgstr ""
+
+msgid "4"
+msgstr ""
+
+msgid "Fr-221, At-217, Bi-213, Po-213, Pb-209"
+msgstr ""
+
+msgid "before Bi-209 (2 × 10¹⁹ years in the library)"
+msgstr "antes do Bi-209 (2 × 10¹⁹ anos na biblioteca)"
+
+msgid "Ra-223"
+msgstr ""
+
+msgid "Rn-219, Po-215, Pb-211, Bi-211, Tl-207"
+msgstr ""
+
+msgid "Pb-207 is stable"
+msgstr "o Pb-207 é estável"
+
+msgid "Pb-212"
+msgstr ""
+
+msgid "1"
+msgstr ""
+
+msgid "Bi-212, Po-212, Tl-208"
+msgstr ""
+
+msgid "Pb-208 is stable"
+msgstr "o Pb-208 é estável"
+
+msgid "No member lives longer than the parent."
+msgstr "Nenhum membro vive mais que o pai."
+
+msgid "A Ra-223 source with its chain emits, per decay, the sum of the mean energies of the members in the library weighted by their decays (28.2 MeV) within 1 %, and the energy balance closes."
+msgstr "Uma fonte de Ra-223 com a sua cadeia emite, por decaimento, a soma das energias médias dos membros na biblioteca ponderadas pelos seus decaimentos (28,2 MeV) dentro de 1 %, e o balanço de energia fecha."
+
 msgid "Absorbed fractions in spheres (Stabin and Konijnenberg, 2000)"
 msgstr "Frações absorvidas em esferas (Stabin e Konijnenberg, 2000)"
 

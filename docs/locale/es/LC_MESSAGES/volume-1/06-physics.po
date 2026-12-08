@@ -180,6 +180,12 @@ msgstr "con `beta = local`, o con la lista `photon_local`, la energía media por
 msgid "with `beta = off`, it is ignored."
 msgstr "con `beta = off`, se ignora."
 
+msgid "**Alphas:** the alpha lines of the library are emitted like the electron lines. With `alpha = transport` and the list `photon_electron` they are transported (chapter 7); otherwise their energy is deposited at the decay point. The recoil nucleus deposits E_α · M_α/M_daughter on the spot."
+msgstr "**Alfas:** las líneas alfa de la biblioteca se emiten como las líneas de electrones. Con `alpha = transport` y la lista `photon_electron` se transportan (capítulo 7); si no, su energía se deposita en el punto de la desintegración. El núcleo de retroceso deposita E_α · M_α/M_hijo en el sitio."
+
+msgid "**Decay chains** (`chain = equilibrium`): every radioactive daughter is added with its number of decays per decay of the parent (the product of the branching ratios along each path). Its lines are added to those of the parent and are, like them, independent of each other. The chain stops at stable nuclides and at daughters that live longer than the parent."
+msgstr "**Cadenas de desintegración** (`chain = equilibrium`): cada hijo radiactivo se añade con su número de desintegraciones por desintegración del padre (el producto de las razones de ramificación a lo largo de cada camino). Sus líneas se suman a las del padre y son, como ellas, independientes entre sí. La cadena se detiene en los nucleidos estables y en los hijos que viven más que el padre."
+
 msgid "**Position and direction:**"
 msgstr "**Posición y dirección:**"
 

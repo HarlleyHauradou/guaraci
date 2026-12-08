@@ -68,6 +68,41 @@ Without `activity`, results are per decay.
 
 With the list `photon_local`, `beta = transport` falls back to `local`.
 
+## Alphas and decay chains
+
+| Key | Default | Description |
+|---|---|---|
+| `alpha` | `transport` | `transport`: the alpha lines of the nuclide are emitted and transported (chapter 7 of Volume I); `local`: their energy is deposited at the decay point; `off`: ignored |
+| `chain` | `off` | `equilibrium`: the source also emits every radioactive daughter in secular equilibrium with the nuclide; `off`: only the nuclide |
+
+- **Recoil:** the recoil nucleus of an alpha decay always deposits its energy
+  at the decay point, E_R = E_α · M_α / M_daughter (about 100 keV).
+- **`photon_local`:** with this list, `alpha = transport` falls back to
+  `local`.
+- **How a chain is built:** each daughter is emitted with its number of
+  decays per decay of the parent: the product of the branching ratios along
+  every path that reaches it.
+- **Activity:** `activity` is that of the parent, and the results are per
+  decay of the parent.
+- **Where the chain stops:** at stable nuclides, and at daughters that live
+  longer than the parent, because secular equilibrium does not hold for
+  them. The second case gets a note. `guaraci check` lists the members.
+
+```gci
+[source]
+nuclide = Ac-225
+chain = equilibrium      # Fr-221, At-217, Bi-213, Po-213, Tl-209, Pb-209
+in = tumour
+```
+
+- **Ac-225:** about 28.8 MeV per decay of the parent, with four alphas.
+- **Ra-223:** 28.2 MeV, four alphas.
+- **Pb-212:** 10.3 MeV, one alpha.
+
+The daughters are emitted where the parent decays. The recoil of the
+daughters (which can take them out of a cell) and the diffusion of Rn-219
+are not simulated.
+
 ## How emissions are treated
 
 | Emission | Example | `photon_electron` (default) | `photon_local` |
@@ -75,6 +110,7 @@ With the list `photon_local`, `beta = transport` falls back to `local`.
 | gamma and X-rays | I-131 364 keV, Tc-99m 140 keV | transported | transported |
 | β⁻, Auger and conversion electrons | I-131, Lu-177, Y-90 | transported | energy deposited at the decay point |
 | β⁺ | F-18, Ga-68 | positrons transported; they annihilate in flight or where they stop | positron energy deposited at the decay point; 511 keV pairs from the decay point |
+| α | Ac-225, Ra-223, Am-241 | alphas transported; recoil energy at the decay point | alpha and recoil energy deposited at the decay point |
 
 Local deposition is a good approximation when the voxel is much larger than
 the electron range: about 0.3 mm for C-14, 2–3 mm for I-131 and up to 11 mm

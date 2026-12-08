@@ -167,6 +167,15 @@ For each decay:
     decay carried by light particles, ⟨E_LP⟩ from ENDF (β⁻, β⁺, Auger and
     conversion electrons), is deposited at the decay point;
   - with `beta = off`, it is ignored.
+- **Alphas:** the alpha lines of the library are emitted like the electron
+  lines. With `alpha = transport` and the list `photon_electron` they are
+  transported (chapter 7); otherwise their energy is deposited at the decay
+  point. The recoil nucleus deposits E_α · M_α/M_daughter on the spot.
+- **Decay chains** (`chain = equilibrium`): every radioactive daughter is
+  added with its number of decays per decay of the parent (the product of the
+  branching ratios along each path). Its lines are added to those of the
+  parent and are, like them, independent of each other. The chain stops at
+  stable nuclides and at daughters that live longer than the parent.
 - **Position and direction:**
   - for a source with `in = volume`, the position is uniform in the region of
     the volume (the solid minus its daughters), sampled by rejection in its

@@ -108,6 +108,51 @@ msgstr "`transport`: las partículas β⁻ y β⁺ (espectros según la teoría 
 msgid "With the list `photon_local`, `beta = transport` falls back to `local`."
 msgstr "Con la lista `photon_local`, `beta = transport` pasa a funcionar como `local`."
 
+msgid "Alphas and decay chains"
+msgstr "Alfas y cadenas de desintegración"
+
+msgid "`alpha`"
+msgstr ""
+
+msgid "`transport`: the alpha lines of the nuclide are emitted and transported (chapter 7 of Volume I); `local`: their energy is deposited at the decay point; `off`: ignored"
+msgstr "`transport`: las líneas alfa del nucleido se emiten y se transportan (capítulo 7 del Volumen I); `local`: su energía se deposita en el punto de la desintegración; `off`: se ignoran"
+
+msgid "`chain`"
+msgstr ""
+
+msgid "`off`"
+msgstr ""
+
+msgid "`equilibrium`: the source also emits every radioactive daughter in secular equilibrium with the nuclide; `off`: only the nuclide"
+msgstr "`equilibrium`: la fuente también emite cada hijo radiactivo en equilibrio secular con el nucleido; `off`: solo el nucleido"
+
+msgid "**Recoil:** the recoil nucleus of an alpha decay always deposits its energy at the decay point, E_R = E_α · M_α / M_daughter (about 100 keV)."
+msgstr "**Retroceso:** el núcleo de retroceso de una desintegración alfa siempre deposita su energía en el punto de la desintegración, E_R = E_α · M_α / M_hijo (cerca de 100 keV)."
+
+msgid "**`photon_local`:** with this list, `alpha = transport` falls back to `local`."
+msgstr "**`photon_local`:** con esta lista, `alpha = transport` pasa a `local`."
+
+msgid "**How a chain is built:** each daughter is emitted with its number of decays per decay of the parent: the product of the branching ratios along every path that reaches it."
+msgstr "**Cómo se construye la cadena:** cada hijo se emite con su número de desintegraciones por desintegración del padre: el producto de las razones de ramificación a lo largo de cada camino que llega a él."
+
+msgid "**Activity:** `activity` is that of the parent, and the results are per decay of the parent."
+msgstr "**Actividad:** `activity` es la del padre, y los resultados son por desintegración del padre."
+
+msgid "**Where the chain stops:** at stable nuclides, and at daughters that live longer than the parent, because secular equilibrium does not hold for them. The second case gets a note. `guaraci check` lists the members."
+msgstr "**Dónde se detiene la cadena:** en los nucleidos estables y en los hijos que viven más que el padre, porque para ellos no vale el equilibrio secular. El segundo caso genera un aviso. `guaraci check` lista los miembros."
+
+msgid "**Ac-225:** about 28.8 MeV per decay of the parent, with four alphas."
+msgstr "**Ac-225:** cerca de 28,8 MeV por desintegración del padre, con cuatro alfas."
+
+msgid "**Ra-223:** 28.2 MeV, four alphas."
+msgstr "**Ra-223:** 28,2 MeV, cuatro alfas."
+
+msgid "**Pb-212:** 10.3 MeV, one alpha."
+msgstr "**Pb-212:** 10,3 MeV, una alfa."
+
+msgid "The daughters are emitted where the parent decays. The recoil of the daughters (which can take them out of a cell) and the diffusion of Rn-219 are not simulated."
+msgstr "Los hijos se emiten donde se desintegra el padre. El retroceso de los hijos (que puede sacarlos de una célula) y la difusión del Rn-219 no se simulan."
+
 msgid "How emissions are treated"
 msgstr "Cómo se tratan las emisiones"
 
@@ -149,6 +194,18 @@ msgstr "positrones transportados; se aniquilan en vuelo o donde se detienen"
 
 msgid "positron energy deposited at the decay point; 511 keV pairs from the decay point"
 msgstr "energía del positrón depositada en el punto de decaimiento; pares de 511 keV desde el punto de decaimiento"
+
+msgid "α"
+msgstr ""
+
+msgid "Ac-225, Ra-223, Am-241"
+msgstr ""
+
+msgid "alphas transported; recoil energy at the decay point"
+msgstr "alfas transportadas; energía de retroceso en el punto de la desintegración"
+
+msgid "alpha and recoil energy deposited at the decay point"
+msgstr "energía de las alfas y del retroceso depositada en el punto de la desintegración"
 
 msgid "Local deposition is a good approximation when the voxel is much larger than the electron range: about 0.3 mm for C-14, 2–3 mm for I-131 and up to 11 mm for Y-90 in tissue. Below that, use electron transport."
 msgstr "La deposición local es una buena aproximación cuando el vóxel es mucho mayor que el alcance del electrón: unos 0,3 mm para el C-14, 2–3 mm para el I-131 y hasta 11 mm para el Y-90 en tejido. Por debajo, use el transporte de electrones."

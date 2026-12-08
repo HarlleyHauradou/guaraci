@@ -179,6 +179,19 @@ With an F-18 source in tissue containing cortical bone:
 
 See [chapter 4](04-data.md#reference-tests).
 
+**Decay chains** (test `decay_chains_in_equilibrium`):
+
+| Parent | Alphas per decay | Daughters checked | Where the chain stops |
+|---|---|---|---|
+| Ac-225 | 4 | Fr-221, At-217, Bi-213, Po-213, Pb-209 | before Bi-209 (2 × 10¹⁹ years in the library) |
+| Ra-223 | 4 | Rn-219, Po-215, Pb-211, Bi-211, Tl-207 | Pb-207 is stable |
+| Pb-212 | 1 | Bi-212, Po-212, Tl-208 | Pb-208 is stable |
+
+- No member lives longer than the parent.
+- A Ra-223 source with its chain emits, per decay, the sum of the mean
+  energies of the members in the library weighted by their decays (28.2 MeV)
+  within 1 %, and the energy balance closes.
+
 ## Absorbed fractions in spheres (Stabin and Konijnenberg, 2000)
 
 **Reference:** M.G. Stabin and M.W. Konijnenberg, *Re-evaluation of absorbed

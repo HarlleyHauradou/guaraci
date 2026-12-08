@@ -39,8 +39,8 @@ msgstr "escribe `<GUARACI_DATA>/<library>/<kind>.bin`, con un encabezado de proc
 msgid "deletes the downloaded file."
 msgstr "borra el archivo descargado."
 
-msgid "The format version of each kind (photo-atomic 2, decay 3, electron 6, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
-msgstr "La versión del formato de cada tipo (fotoatómico 2, desintegración 3, electrones 6, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos en un formato antiguo se convierten de nuevo en el primer uso."
+msgid "The format version of each kind (photo-atomic 2, decay 4, electron 6, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
+msgstr "La versión de formato de cada tipo (fotoatómico 2, desintegración 4, electrones 6, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos de un formato anterior se convierten de nuevo en el primer uso."
 
 msgid "Library"
 msgstr "Biblioteca"
@@ -180,8 +180,8 @@ msgstr "Datos de decaimiento (MF8 MT457)"
 msgid "For each nuclide, Guaraci keeps:"
 msgstr "De cada nucleido, Guaraci guarda:"
 
-msgid "the half-life and the decay modes (RTYP, branching ratio);"
-msgstr "el período de semidesintegración y los modos de decaimiento (RTYP, razón de ramificación);"
+msgid "the half-life and the decay modes (RTYP, branching ratio, isomeric state of the daughter RFS). The daughter follows from the digits of RTYP: 1 β⁻ (Z + 1), 2 β⁺ or electron capture (Z − 1), 3 isomeric transition, 4 α (Z − 2, A − 4), 5 neutron (A − 1), 7 proton (Z − 1, A − 1); 6 (spontaneous fission) has no single daughter;"
+msgstr "el periodo de semidesintegración y los modos de desintegración (RTYP, razón de ramificación, estado isomérico del hijo RFS). El hijo se deduce de los dígitos de RTYP: 1 β⁻ (Z + 1), 2 β⁺ o captura electrónica (Z − 1), 3 transición isomérica, 4 α (Z − 2, A − 4), 5 neutrón (A − 1), 7 protón (Z − 1, A − 1); 6 (fisión espontánea) no tiene un hijo único;"
 
 msgid "the mean energies per decay: light particles ⟨E_LP⟩ (β⁻, β⁺, Auger and conversion electrons), electromagnetic ⟨E_EM⟩ and heavy particles ⟨E_HP⟩;"
 msgstr "las energías medias por decaimiento: partículas ligeras ⟨E_LP⟩ (electrones β⁻, β⁺, Auger y de conversión), electromagnética ⟨E_EM⟩ y partículas pesadas ⟨E_HP⟩;"
@@ -207,8 +207,11 @@ msgstr "STYP 2 (β⁺): punto final = ER − 2mₑc², porque en este tipo ER es
 msgid "the transition type (allowed, first-forbidden unique...) for the spectrum shape;"
 msgstr "el tipo de transición (permitida, primera prohibida única...) para la forma del espectro;"
 
-msgid "the discrete electrons (STYP 8: conversion and Auger) and the mean β energy per decay."
-msgstr "los electrones discretos (STYP 8: conversión y Auger) y la energía β media por decaimiento."
+msgid "the discrete electrons (STYP 8: conversion and Auger) and the mean β energy per decay;"
+msgstr "los electrones discretos (STYP 8: conversión y Auger) y la energía β media por desintegración;"
+
+msgid "the alpha lines (STYP 4): energy ER and intensity FD × RI."
+msgstr "las líneas alfa (STYP 4): energía ER e intensidad FD × RI."
 
 msgid "Continuous photon spectra (rare) are flagged but not used yet."
 msgstr "Los espectros continuos de fotones (poco frecuentes) se señalan, pero aún no se usan."
@@ -323,6 +326,18 @@ msgstr ""
 
 msgid "96.7 % positrons, endpoint 633.5 keV"
 msgstr "96,7 % de positrones, punto final 633,5 keV"
+
+msgid "Ac-225 α"
+msgstr ""
+
+msgid "1 alpha per decay, mean energy 5.776 MeV; alphas + recoil = ⟨E_HP⟩ within 1 %; daughter Fr-221"
+msgstr "1 alfa por desintegración, energía media 5,776 MeV; alfas + retroceso = ⟨E_HP⟩ dentro del 1 %; hijo Fr-221"
+
+msgid "Bi-213"
+msgstr ""
+
+msgid "daughters Po-213 (β⁻, 97.8 %) and Tl-209 (α, 2.2 %)"
+msgstr "hijos Po-213 (β⁻, 97,8 %) y Tl-209 (α, 2,2 %)"
 
 msgid "water, EEDL"
 msgstr "agua, EEDL"
