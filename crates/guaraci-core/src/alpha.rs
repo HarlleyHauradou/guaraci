@@ -254,10 +254,24 @@ pub fn delta_cos(t: f64, w: f64) -> f64 {
     (w * (t + ALPHA_MASS + ELECTRON_MASS) / (pe * p)).clamp(-1.0, 1.0)
 }
 
-/// Radiation length (g/cm²) of an element (approximate formula of the PDG).
-fn radiation_length(z: u32, a: f64) -> f64 {
-    let z = z as f64;
-    716.4 * a / (z * (z + 1.0) * (287.0 / z.sqrt()).ln())
+/// Transport cross section (cm²) of the elastic scattering of an alpha of
+/// energy `t` (MeV) by an atom of atomic number `z`: screened Rutherford
+/// scattering on the nucleus, with the screening parameter of Molière (as for
+/// electrons, chapter 7) for a projectile of charge 2. The recoil of the
+/// target is neglected, and the atomic electrons, which deflect an alpha very
+/// little (by at most mₑ/M), are left out.
+pub fn nuclear_transport_cross_section(z: u32, t: f64) -> f64 {
+    const HC: f64 = 1.973_269_804e-11; // MeV·cm
+    const E2: f64 = 1.439_964_548e-13; // e²/(4πε₀), MeV·cm
+    const A0: f64 = 0.529_177_210_903e-8; // cm
+    const FINE: f64 = 1.0 / 137.035_999;
+    let zf = z as f64;
+    let pc = (t * (t + 2.0 * ALPHA_MASS)).sqrt();
+    let beta = pc / (t + ALPHA_MASS);
+    let a = 0.885 * A0 * zf.powf(-1.0 / 3.0);
+    let eta = (HC / (2.0 * pc * a)).powi(2) * (1.13 + 3.76 * (2.0 * FINE * zf / beta).powi(2));
+    let r = 2.0 * zf * E2 / (pc * beta);
+    2.0 * std::f64::consts::PI * r * r * ((1.0 + 1.0 / eta).ln() - 1.0 / (1.0 + eta))
 }
 
 /// Alpha tables of one material.
@@ -280,8 +294,9 @@ pub struct AlphaMaterial {
     pub range: Vec<f64>,
     /// CSDA range (electronic + nuclear stopping), cm.
     pub csda_range: Vec<f64>,
-    /// 1/X₀ (1/cm), for the multiple-scattering angle.
-    pub inv_radiation_length: f64,
+    /// 1/λ₁, the inverse transport mean free path of the elastic
+    /// scattering on the nuclei, 1/cm.
+    pub inv_transport: Vec<f64>,
 }
 
 #[inline]
@@ -337,7 +352,7 @@ impl AlphaMaterial {
             sigma_delta: vec![0.0; n],
             range: vec![0.0; n],
             csda_range: vec![0.0; n],
-            inv_radiation_length: density * components.iter().map(|c| c.1 / radiation_length(c.0, c.2)).sum::<f64>(),
+            inv_transport: vec![0.0; n],
         };
         for (k, &t) in grid.energies.iter().enumerate() {
             let el = electronic(t);
@@ -351,6 +366,10 @@ impl AlphaMaterial {
             m.stopping[k] = (el - hard_loss).max(0.05 * el) + nu;
             m.straggling[k] = var;
             m.sigma_delta[k] = sigma;
+            m.inv_transport[k] = components
+                .iter()
+                .map(|c| c.3 * nuclear_transport_cross_section(c.0, t))
+                .sum();
         }
         // S ∝ √E below the grid: R(E₀) = 2 E₀ / S(E₀); trapezoid in E above
         let restricted = m.stopping.clone();
@@ -399,18 +418,12 @@ impl AlphaMaterial {
     pub fn csda_range_at(&self, grid: &Grid, e: f64) -> f64 {
         lerp(&self.csda_range, grid.locate(e))
     }
-}
 
-/// Polar-angle cosine of the multiple-scattering deflection over a step `s`
-/// (cm) of an alpha of energy `t`: Gaussian projected angles with the Rossi
-/// width θ₀ = 13.6 MeV · 2/(βcp) · √(s/X₀).
-pub fn sample_scattering_cos(t: f64, s: f64, inv_x0: f64, rng: &mut impl Rng) -> f64 {
-    let p = (t * (t + 2.0 * ALPHA_MASS)).sqrt();
-    let beta = p / (t + ALPHA_MASS);
-    let theta0 = 13.6 * 2.0 / (beta * p) * (s * inv_x0).sqrt();
-    // space angle: θ² is exponential with mean 2θ₀²
-    let theta = theta0 * (-2.0 * (1.0 - rng.uniform()).ln()).sqrt();
-    theta.min(std::f64::consts::PI).cos()
+    /// Transport mean free path λ₁ of the elastic scattering (cm).
+    #[inline]
+    pub fn transport_mfp(&self, grid: &Grid, e: f64) -> f64 {
+        1.0 / lerp(&self.inv_transport, grid.locate(e)).max(1e-30)
+    }
 }
 
 #[cfg(test)]

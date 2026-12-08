@@ -1,10 +1,10 @@
 //! The history loop: sample a decay, follow every photon, score the probes.
 
-use crate::alpha::{self, delta_cos, sample_scattering_cos};
+use crate::alpha::{self, delta_cos};
 use crate::atom::{Atom, Emitted};
 use crate::electron::{
     brem_photon_direction, compton_electron_direction, delta_directions, sample_annihilation, sample_delta_energy,
-    sample_sauter, sample_soft_loss, sample_soft_scattering,
+    sample_multiple_scattering, sample_sauter, sample_soft_loss, sample_soft_scattering,
 };
 use crate::geometry::PUSH;
 use crate::physics::{interact, Interaction, ELECTRON_MASS};
@@ -749,6 +749,9 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
 /// Largest fraction of its energy an alpha loses in one step.
 const MAX_ALPHA_LOSS: f64 = 0.1;
 
+/// Parts in which the energy lost along an alpha step is deposited.
+const ALPHA_SUBSTEPS: usize = 8;
+
 /// Alpha particles: continuous slowing down with the restricted stopping
 /// power (electronic below the δ-ray threshold, plus nuclear), straggling of
 /// the soft electronic loss, δ-rays above the electron cut-off, and a Gaussian
@@ -794,7 +797,33 @@ fn transport_alpha(p: &Problem, mut a: Particle, rng: &mut impl Rng, t: &mut Tal
         } else {
             mean_after
         };
-        t.deposit(p, a.pos + a.dir * (path * rng.uniform()), a.vol, a.energy - e1);
+        // the loss is spread along the step as the mean energy falls (range
+        // table), in ALPHA_SUBSTEPS parts, each at a uniform point of its
+        // sub-segment; the parts are scaled to the (straggled) loss
+        let lost = a.energy - e1;
+        let mean_lost = a.energy - mean_after;
+        if lost > 0.0 {
+            let n = ALPHA_SUBSTEPS as f64;
+            let mut e_prev = a.energy;
+            for k in 1..=ALPHA_SUBSTEPS {
+                let s_k = path * k as f64 / n;
+                let e_k = if k == ALPHA_SUBSTEPS {
+                    mean_after
+                } else if r0 - s_k <= r_cut {
+                    p.alpha_cut
+                } else {
+                    am.energy_after(g, r0 - s_k)
+                };
+                let part = if mean_lost > 0.0 {
+                    (e_prev - e_k).max(0.0) * lost / mean_lost
+                } else {
+                    lost / n
+                };
+                let at = path * ((k - 1) as f64 + rng.uniform()) / n;
+                t.deposit(p, a.pos + a.dir * at, a.vol, part);
+                e_prev = e_k;
+            }
+        }
         a.pos = a.pos + a.dir * path;
         let e_mid = 0.5 * (a.energy + e1);
         a.energy = e1;
@@ -810,7 +839,7 @@ fn transport_alpha(p: &Problem, mut a: Particle, rng: &mut impl Rng, t: &mut Tal
             continue;
         }
         if a.energy > p.alpha_cut {
-            let cos = sample_scattering_cos(e_mid, path, am.inv_radiation_length, rng);
+            let cos = sample_multiple_scattering(path, am.transport_mfp(g, e_mid), rng);
             a.dir = a.dir.rotate(cos, 2.0 * std::f64::consts::PI * rng.uniform());
         }
         if hard_step && a.energy > p.alpha_cut && rng.uniform() * sigma_max < am.delta_at(g, a.energy) {

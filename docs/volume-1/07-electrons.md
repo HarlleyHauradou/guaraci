@@ -333,16 +333,22 @@ are emitted. Module `guaraci-core/src/alpha.rs`.
   Littmark (ZBL), by the Bragg rule. It is below 2 % of the total above
   100 keV.
 - **Transport:** continuous slowing down in steps that lose at most 10 % of the
-  energy and end at volume boundaries. The energy lost is deposited at a
-  uniform point of the step.
+  energy and end at volume boundaries. The energy lost is spread along the
+  step in eight parts that follow the mean loss (range table), each at a
+  uniform point of its part.
   - **Straggling:** the soft electronic loss fluctuates with the Bohr variance
     of the collisions below the δ-ray threshold, sampled as for electrons.
   - **δ-rays:** above `electron_cut`, from the cross section of a spin-0
     particle on free electrons (maximum transfer 2mₑc²β²γ²/(1 + 2γmₑ/M +
     (mₑ/M)²), about 3 keV for 5.5 MeV alphas, so with the default cut-off there
     are none).
-  - **Multiple scattering:** a Gaussian deflection at the end of each step,
-    with the width of Rossi, θ₀ = 13.6 MeV · 2/(βcp) · √(s/X₀).
+  - **Multiple scattering:** a deflection at the end of each step, sampled as
+    for electrons (screened Rutherford shape with ⟨cos θ⟩ = exp(−s/λ₁)). The
+    transport mean free path λ₁ comes from screened Rutherford scattering on
+    the nuclei, with the screening of Molière for a projectile of charge 2;
+    the recoil of the nucleus is neglected. This deflection matters for slow
+    alphas in heavy elements: in gold, a Gaussian of Rossi width made the end
+    of the Bragg curve 8 % too sharp against GATE.
   - **Cut-off:** below `alpha_cut` (default 10 keV, minimum 1 keV) the alpha
     deposits its energy on the spot.
 - **Accuracy** (chapter 9), against ASTAR from 10 keV to 10 MeV:

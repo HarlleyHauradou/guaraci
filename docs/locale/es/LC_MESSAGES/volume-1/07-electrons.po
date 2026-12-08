@@ -384,8 +384,8 @@ msgstr "por encima de 8 MeV, la fórmula de Bethe con las correcciones de Bloch 
 msgid "**Nuclear stopping power:** the universal screening of Ziegler, Biersack and Littmark (ZBL), by the Bragg rule. It is below 2 % of the total above 100 keV."
 msgstr "**Poder de frenado nuclear:** el apantallamiento universal de Ziegler, Biersack y Littmark (ZBL), por la regla de Bragg. Queda por debajo del 2 % del total por encima de 100 keV."
 
-msgid "**Transport:** continuous slowing down in steps that lose at most 10 % of the energy and end at volume boundaries. The energy lost is deposited at a uniform point of the step."
-msgstr "**Transporte:** frenado continuo en pasos que pierden como máximo el 10 % de la energía y terminan en las fronteras de los volúmenes. La energía perdida se deposita en un punto uniforme del paso."
+msgid "**Transport:** continuous slowing down in steps that lose at most 10 % of the energy and end at volume boundaries. The energy lost is spread along the step in eight parts that follow the mean loss (range table), each at a uniform point of its part."
+msgstr "**Transporte:** frenado continuo en pasos que pierden como máximo el 10 % de la energía y terminan en las fronteras de los volúmenes. La energía perdida se reparte a lo largo del paso en ocho partes que siguen la pérdida media (tabla de alcance), cada una en un punto uniforme de su parte."
 
 msgid "**Straggling:** the soft electronic loss fluctuates with the Bohr variance of the collisions below the δ-ray threshold, sampled as for electrons."
 msgstr "**Straggling:** la pérdida electrónica suave fluctúa con la varianza de Bohr de las colisiones por debajo del umbral de los rayos δ, muestreada como para los electrones."
@@ -393,8 +393,8 @@ msgstr "**Straggling:** la pérdida electrónica suave fluctúa con la varianza 
 msgid "**δ-rays:** above `electron_cut`, from the cross section of a spin-0 particle on free electrons (maximum transfer 2mₑc²β²γ²/(1 + 2γmₑ/M + (mₑ/M)²), about 3 keV for 5.5 MeV alphas, so with the default cut-off there are none)."
 msgstr "**Rayos δ:** por encima de `electron_cut`, por la sección eficaz de una partícula de espín 0 sobre electrones libres (transferencia máxima 2mₑc²β²γ²/(1 + 2γmₑ/M + (mₑ/M)²), cerca de 3 keV para alfas de 5,5 MeV, de modo que con el corte por defecto no hay ninguno)."
 
-msgid "**Multiple scattering:** a Gaussian deflection at the end of each step, with the width of Rossi, θ₀ = 13.6 MeV · 2/(βcp) · √(s/X₀)."
-msgstr "**Dispersión múltiple:** una deflexión gaussiana al final de cada paso, con la anchura de Rossi, θ₀ = 13,6 MeV · 2/(βcp) · √(s/X₀)."
+msgid "**Multiple scattering:** a deflection at the end of each step, sampled as for electrons (screened Rutherford shape with ⟨cos θ⟩ = exp(−s/λ₁)). The transport mean free path λ₁ comes from screened Rutherford scattering on the nuclei, with the screening of Molière for a projectile of charge 2; the recoil of the nucleus is neglected. This deflection matters for slow alphas in heavy elements: in gold, a Gaussian of Rossi width made the end of the Bragg curve 8 % too sharp against GATE."
+msgstr "**Dispersión múltiple:** una deflexión al final de cada paso, muestreada como para los electrones (forma de Rutherford apantallado con ⟨cos θ⟩ = exp(−s/λ₁)). El recorrido libre medio de transporte λ₁ viene de la dispersión de Rutherford apantallada en los núcleos, con el apantallamiento de Molière para un proyectil de carga 2; el retroceso del núcleo se desprecia. Esta deflexión importa para alfas lentas en elementos pesados: en el oro, una gaussiana con la anchura de Rossi dejaba el final de la curva de Bragg un 8 % demasiado abrupto frente a GATE."
 
 msgid "**Cut-off:** below `alpha_cut` (default 10 keV, minimum 1 keV) the alpha deposits its energy on the spot."
 msgstr "**Corte:** por debajo de `alpha_cut` (por defecto 10 keV, mínimo 1 keV) la alfa deposita su energía en el sitio."

@@ -420,8 +420,8 @@ msgstr "O ponto distal de 50 % fica dentro de 3 % do alcance projetado do ASTAR 
 msgid "The peak is at 38–39 µm."
 msgstr "O pico fica em 38–39 µm."
 
-msgid "**Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at 42.3, 24.3 and 9.2 µm, against the ASTAR projected ranges of 43.18, 24.45 and 9.38 µm."
-msgstr "**Benchmark** `validation/alpha_slab/`: alfas de 5,5 MeV em água, alumínio e ouro, contra GATE e FLUKA. Só o Guaraci: pontos distais de 50 % em 42,3, 24,3 e 9,2 µm, contra os alcances projetados do ASTAR de 43,18, 24,45 e 9,38 µm."
+msgid "**Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at 42.3, 24.3 and 9.3 µm, against the ASTAR projected ranges of 43.18, 24.45 and 9.38 µm."
+msgstr "**Benchmark** `validation/alpha_slab/`: alfas de 5,5 MeV em água, alumínio e ouro, contra GATE e FLUKA. Só o Guaraci: pontos distais de 50 % em 42,3, 24,3 e 9,3 µm, contra os alcances projetados do ASTAR de 43,18, 24,45 e 9,38 µm."
 
 msgid "Compton sampling vs Klein-Nishina"
 msgstr "Amostragem Compton × Klein-Nishina"

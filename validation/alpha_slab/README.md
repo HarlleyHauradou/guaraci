@@ -40,12 +40,16 @@ done
   of 1 µm. The alpha step is limited to half a slice in the slab. The default
   step function for light ions allows steps of up to 20 µm near the end of the
   range, and with them the Bragg peak is smeared (in gold, the curve came out
-  flat).
+  flat). Water is `G4_WATER`, for which Geant4 takes the ICRU data of liquid
+  water. A water built from the elements would use the Bragg sum of the
+  elemental fits, which are for gases, and comes out about 10 % too high near
+  the Bragg peak.
 - **FLUKA:** uses `DEFAULTS HADROTHE`, a `4-HELIUM` beam (total kinetic
   energy), alphas followed down to 10 keV (`PART-THR`), δ-rays above 10 keV
   (`DELTARAY`) and at most 2 % energy loss per step (`FLUKAFIX`).
   `DEFAULTS PRECISIO` would need the pointwise neutron library, which is a
-  separate download.
+  separate download. Water gets the mean excitation energy of ASTAR, 75 eV
+  (`MAT-PROP`).
 
 ## 3. Compare
 
@@ -69,7 +73,7 @@ It also writes `comparison.csv` and `comparison.png`.
 |---|---|---|---|
 | water | 38.5 | 42.3 | 43.18 |
 | aluminium | 22.4 | 24.3 | 24.45 |
-| gold | 8.2 | 9.2 | 9.38 |
+| gold | 8.2 | 9.3 | 9.38 |
 
 For alphas, the distal 50 % point lies about 1 µm before the end of the range.
 The stopping power halves below 0.1 MeV, and the residual range at that energy

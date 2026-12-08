@@ -133,7 +133,7 @@ itself 18 % above ELSEPA. With the earlier log-log interpolation of
   - The peak is at 38–39 µm.
 - **Benchmark** `validation/alpha_slab/`: 5.5 MeV alphas on water, aluminium
   and gold, against GATE and FLUKA. Guaraci alone: distal 50 % points at
-  42.3, 24.3 and 9.2 µm, against the ASTAR projected ranges of 43.18, 24.45
+  42.3, 24.3 and 9.3 µm, against the ASTAR projected ranges of 43.18, 24.45
   and 9.38 µm.
 
 ## Compton sampling vs Klein-Nishina
