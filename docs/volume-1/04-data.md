@@ -20,7 +20,7 @@ The installation process:
    (source, SHA-256, date, format version, number of entries);
 5. deletes the downloaded file.
 
-The format version of each kind (photo-atomic 2, decay 4, electron 6, atomic
+The format version of each kind (photo-atomic 2, decay 5, electron 6, atomic
 relaxation 1) changes when the stored structures change; data of an older
 format is converted again on first use.
 
@@ -71,12 +71,16 @@ For each nuclide, Guaraci keeps:
 - the mean energies per decay: light particles ⟨E_LP⟩ (β⁻, β⁺, Auger and
   conversion electrons), electromagnetic ⟨E_EM⟩ and heavy particles ⟨E_HP⟩;
 - the discrete photon lines, with absolute intensity = FD × RI:
-  - STYP 0 becomes **gamma**;
+  - STYP 0 becomes **gamma**, with its internal conversion coefficients:
+    total, K shell and L shell (RICC, RICK, RICL);
   - STYP 9 becomes **X-ray**, or **annihilation** when the energy is within 50 eV of 510.999 keV.
 - the β branches:
   - STYP 1 (β⁻): endpoint = ER, intensity = FD × RI;
   - STYP 2 (β⁺): endpoint = ER − 2mₑc², because for this type ER is the decay
     energy of the branch; intensity = FD × RIS (RI counts β⁺ and electron capture together);
+  - the electron-capture branches: decay energy ER and FD × (RI − RIS) captures
+    per decay. The library does not give the probability of capture in each
+    shell;
   - the transition type (allowed, first-forbidden unique...) for the spectrum shape;
 - the discrete electrons (STYP 8: conversion and Auger) and the mean β energy per decay;
 - the alpha lines (STYP 4): energy ER and intensity FD × RI.

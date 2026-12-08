@@ -39,8 +39,8 @@ msgstr "escribe `<GUARACI_DATA>/<library>/<kind>.bin`, con un encabezado de proc
 msgid "deletes the downloaded file."
 msgstr "borra el archivo descargado."
 
-msgid "The format version of each kind (photo-atomic 2, decay 4, electron 6, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
-msgstr "La versión de formato de cada tipo (fotoatómico 2, desintegración 4, electrones 6, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos de un formato anterior se convierten de nuevo en el primer uso."
+msgid "The format version of each kind (photo-atomic 2, decay 5, electron 6, atomic relaxation 1) changes when the stored structures change; data of an older format is converted again on first use."
+msgstr "La versión de formato de cada tipo (fotoatómico 2, desintegración 5, electrones 6, relajación atómica 1) cambia cuando cambian las estructuras almacenadas; los datos de un formato anterior se convierten de nuevo en el primer uso."
 
 msgid "Library"
 msgstr "Biblioteca"
@@ -189,8 +189,8 @@ msgstr "las energías medias por decaimiento: partículas ligeras ⟨E_LP⟩ (el
 msgid "the discrete photon lines, with absolute intensity = FD × RI:"
 msgstr "las líneas discretas de fotones, con intensidad absoluta = FD × RI:"
 
-msgid "STYP 0 becomes **gamma**;"
-msgstr "STYP 0 se convierte en **gamma**;"
+msgid "STYP 0 becomes **gamma**, with its internal conversion coefficients: total, K shell and L shell (RICC, RICK, RICL);"
+msgstr "STYP 0 pasa a **gamma**, con sus coeficientes de conversión interna: total, capa K y capa L (RICC, RICK, RICL);"
 
 msgid "STYP 9 becomes **X-ray**, or **annihilation** when the energy is within 50 eV of 510.999 keV."
 msgstr "STYP 9 se convierte en **rayo X**, o en **aniquilación** cuando la energía está a menos de 50 eV de 510,999 keV."
@@ -203,6 +203,9 @@ msgstr "STYP 1 (β⁻): punto final = ER, intensidad = FD × RI;"
 
 msgid "STYP 2 (β⁺): endpoint = ER − 2mₑc², because for this type ER is the decay energy of the branch; intensity = FD × RIS (RI counts β⁺ and electron capture together);"
 msgstr "STYP 2 (β⁺): punto final = ER − 2mₑc², porque en este tipo ER es la energía de decaimiento de la rama; intensidad = FD × RIS (RI cuenta β⁺ y captura electrónica juntos);"
+
+msgid "the electron-capture branches: decay energy ER and FD × (RI − RIS) captures per decay. The library does not give the probability of capture in each shell;"
+msgstr "las ramas de captura electrónica: energía de desintegración ER y FD × (RI − RIS) capturas por desintegración. La biblioteca no da la probabilidad de captura en cada capa;"
 
 msgid "the transition type (allowed, first-forbidden unique...) for the spectrum shape;"
 msgstr "el tipo de transición (permitida, primera prohibida única...) para la forma del espectro;"

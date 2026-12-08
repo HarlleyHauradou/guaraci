@@ -525,6 +525,45 @@ msgstr "Datos de decaimiento"
 msgid "See [chapter 4](04-data.md#reference-tests)."
 msgstr "Vea el [capítulo 4](04-data.md#reference-tests)."
 
+msgid "**Atomic cascade of the decay** (test `decay_cascade_matches_the_library_lines`): I-125, In-111 and Tc-99m in a vacuum world, with cut-offs of 1 keV. The test checks the energy and the number of photons and of electrons that leave the world per decay, with `atomic = cascade` against the library lines (`atomic = lines`). All agree within 3 %; most within 1 %."
+msgstr "**Cascada atómica de la desintegración** (prueba `decay_cascade_matches_the_library_lines`): I-125, In-111 y Tc-99m en un mundo de vacío, con cortes de 1 keV. La prueba verifica la energía y el número de fotones y de electrones que salen del mundo por desintegración, con `atomic = cascade` frente a las líneas de la biblioteca (`atomic = lines`). Todos coinciden dentro del 3 %; la mayoría dentro del 1 %."
+
+msgid "Nuclide"
+msgstr "Nucleido"
+
+msgid "Photons (keV / number)"
+msgstr "Fotones (keV / número)"
+
+msgid "Electrons (keV / number)"
+msgstr "Electrones (keV / número)"
+
+msgid "I-125"
+msgstr ""
+
+msgid "42.0 / 1.61 (both)"
+msgstr "42,0 / 1,61 (ambos)"
+
+msgid "16.7 / 2.70 (lines), 16.7 / 2.67 (cascade)"
+msgstr "16,7 / 2,70 (líneas), 16,7 / 2,67 (cascada)"
+
+msgid "In-111"
+msgstr ""
+
+msgid "405.4 / 2.75 (both)"
+msgstr "405,4 / 2,75 (ambos)"
+
+msgid "33.4 / 1.32 (lines), 33.3 / 1.32 (cascade)"
+msgstr "33,4 / 1,32 (líneas), 33,3 / 1,32 (cascada)"
+
+msgid "Tc-99m"
+msgstr ""
+
+msgid "126.6 / 0.969 (lines), 126.4 / 0.967 (cascade)"
+msgstr "126,6 / 0,969 (líneas), 126,4 / 0,967 (cascada)"
+
+msgid "15.6 / 1.224 (lines), 15.8 / 1.224 (cascade)"
+msgstr "15,6 / 1,224 (líneas), 15,8 / 1,224 (cascada)"
+
 msgid "**Decay chains** (test `decay_chains_in_equilibrium`):"
 msgstr "**Cadenas de desintegración** (prueba `decay_chains_in_equilibrium`):"
 

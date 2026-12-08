@@ -179,6 +179,18 @@ With an F-18 source in tissue containing cortical bone:
 
 See [chapter 4](04-data.md#reference-tests).
 
+**Atomic cascade of the decay** (test `decay_cascade_matches_the_library_lines`):
+I-125, In-111 and Tc-99m in a vacuum world, with cut-offs of 1 keV. The test
+checks the energy and the number of photons and of electrons that leave the
+world per decay, with `atomic = cascade` against the library lines
+(`atomic = lines`). All agree within 3 %; most within 1 %.
+
+| Nuclide | Photons (keV / number) | Electrons (keV / number) |
+|---|---|---|
+| I-125 | 42.0 / 1.61 (both) | 16.7 / 2.70 (lines), 16.7 / 2.67 (cascade) |
+| In-111 | 405.4 / 2.75 (both) | 33.4 / 1.32 (lines), 33.3 / 1.32 (cascade) |
+| Tc-99m | 126.6 / 0.969 (lines), 126.4 / 0.967 (cascade) | 15.6 / 1.224 (lines), 15.8 / 1.224 (cascade) |
+
 **Decay chains** (test `decay_chains_in_equilibrium`):
 
 | Parent | Alphas per decay | Daughters checked | Where the chain stops |

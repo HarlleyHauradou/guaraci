@@ -108,6 +108,27 @@ msgstr "`transport`: as partículas β⁻ e β⁺ (espectros pela teoria de Ferm
 msgid "With the list `photon_local`, `beta = transport` falls back to `local`."
 msgstr "Com a lista `photon_local`, `beta = transport` passa a valer como `local`."
 
+msgid "Atomic cascade"
+msgstr "Cascata atômica"
+
+msgid "`atomic`"
+msgstr ""
+
+msgid "`lines`"
+msgstr ""
+
+msgid "`lines`: the X-rays and Auger electrons are the mean lines of the decay library; `cascade`: they come from the atomic relaxation (EADL) of the vacancies of each decay (electron capture and internal conversion), correlated within the decay"
+msgstr "`lines`: os raios X e elétrons Auger são as linhas médias da biblioteca de decaimento; `cascade`: vêm da relaxação atômica (EADL) das vacâncias de cada decaimento (captura eletrônica e conversão interna), correlacionados dentro do decaimento"
+
+msgid "**Requirements:** `atomic = cascade` needs the list `photon_electron`, `beta = transport` and `fluorescence = on`."
+msgstr "**Requisitos:** `atomic = cascade` precisa da lista `photon_electron`, de `beta = transport` e de `fluorescence = on`."
+
+msgid "**Same means:** both settings give the same mean energies (within 3 %)."
+msgstr "**Mesmas médias:** as duas opções dão as mesmas energias médias (dentro de 3 %)."
+
+msgid "**Difference:** with the cascade, each decay emits its own set of X-rays and Auger electrons, as in nature. This is what matters for the energy deposited per decay in small targets: cells, nuclei."
+msgstr "**Diferença:** com a cascata, cada decaimento emite o seu próprio conjunto de raios X e elétrons Auger, como na natureza. É isso que importa para a energia depositada por decaimento em alvos pequenos: células, núcleos."
+
 msgid "Alphas and decay chains"
 msgstr "Alfas e cadeias de decaimento"
 

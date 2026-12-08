@@ -171,8 +171,8 @@ msgstr "**Aniquilación:** cuando los positrones no se transportan, las líneas 
 msgid "**Electrons:**"
 msgstr "**Electrones:**"
 
-msgid "with `beta = transport` (the default) and the list `photon_electron`, β particles and conversion and Auger electrons are emitted and transported (chapter 7); the X-rays and Auger electrons of the decay are lines of the decay data, not an atomic relaxation cascade;"
-msgstr "con `beta = transport` (el valor por defecto) y la lista `photon_electron`, las partículas β y los electrones de conversión y Auger se emiten y se transportan (capítulo 7); los rayos X y electrones Auger de la desintegración son líneas de los datos de desintegración, no una cascada de relajación atómica;"
+msgid "with `beta = transport` (the default) and the list `photon_electron`, β particles and conversion and Auger electrons are emitted and transported (chapter 7); the X-rays and Auger electrons of the decay are the mean lines of the decay data (`atomic = lines`, the default) or come from an atomic relaxation cascade (`atomic = cascade`, below);"
+msgstr "con `beta = transport` (por defecto) y la lista `photon_electron`, las partículas β y los electrones de conversión y Auger se emiten y se transportan (capítulo 7); los rayos X y electrones Auger de la desintegración son las líneas medias de los datos de desintegración (`atomic = lines`, por defecto) o vienen de una cascada de relajación atómica (`atomic = cascade`, abajo);"
 
 msgid "with `beta = local`, or with the list `photon_local`, the mean energy per decay carried by light particles, ⟨E_LP⟩ from ENDF (β⁻, β⁺, Auger and conversion electrons), is deposited at the decay point;"
 msgstr "con `beta = local`, o con la lista `photon_local`, la energía media por decaimiento que llevan las partículas ligeras, ⟨E_LP⟩ de ENDF (electrones β⁻, β⁺, Auger y de conversión), se deposita en el punto de decaimiento;"
@@ -182,6 +182,24 @@ msgstr "con `beta = off`, se ignora."
 
 msgid "**Alphas:** the alpha lines of the library are emitted like the electron lines. With `alpha = transport` and the list `photon_electron` they are transported (chapter 7); otherwise their energy is deposited at the decay point. The recoil nucleus deposits E_α · M_α/M_daughter on the spot."
 msgstr "**Alfas:** las líneas alfa de la biblioteca se emiten como las líneas de electrones. Con `alpha = transport` y la lista `photon_electron` se transportan (capítulo 7); si no, su energía se deposita en el punto de la desintegración. El núcleo de retroceso deposita E_α · M_α/M_hijo en el sitio."
+
+msgid "**Atomic cascade of the decay** (`atomic = cascade`): every vacancy left by the decay relaxes with the EADL, as after a photoelectric absorption, and its X-rays and Auger electrons replace the X-ray and electron lines of the library. The X-rays and Auger electrons of a decay are then correlated, as they are in nature, which matters for microdosimetry."
+msgstr "**Cascada atómica de la desintegración** (`atomic = cascade`): cada vacante que deja la desintegración se relaja con el EADL, como tras una absorción fotoeléctrica, y sus rayos X y electrones Auger sustituyen a las líneas de rayos X y de electrones de la biblioteca. Los rayos X y electrones Auger de una desintegración quedan entonces correlacionados, como en la naturaleza, lo que importa para la microdosimetría."
+
+msgid "**Internal conversion:** each gamma line of intensity I with conversion coefficients α, α_K and α_L adds I·α_K conversion electrons from K, I·α_L from L1 and I·(α − α_K − α_L) from M1. Each electron has energy E_γ − B and leaves its vacancy. This happens in the atom of the daughter of the main decay mode."
+msgstr "**Conversión interna:** cada línea gamma de intensidad I con coeficientes de conversión α, α_K y α_L añade I·α_K electrones de conversión de la K, I·α_L de la L1 e I·(α − α_K − α_L) de la M1. Cada electrón tiene energía E_γ − B y deja su vacante. Esto ocurre en el átomo del hijo del modo de desintegración principal."
+
+msgid "**Electron capture:** each capture leaves a vacancy in the atom Z − 1. The library gives no shell probabilities, so the probability of K capture is inferred from its own K X-rays: P_K = (N_KX/ω_K − N_K,conv)/N_EC. Here N_KX is the number of K X-rays per decay (lines above B_K/2), ω_K the fluorescence yield of the EADL, N_K,conv the K conversion electrons and N_EC the captures in branches with energy above B_K. The rest goes to L1, M1 and N1 in the ratio 1/n³ (density of an s electron at the nucleus, hydrogenic), only in subshells bound by less than the decay energy of the branch."
+msgstr "**Captura electrónica:** cada captura deja una vacante en el átomo Z − 1. La biblioteca no da las probabilidades por capa, así que la probabilidad de captura K se deduce de sus propios rayos X K: P_K = (N_KX/ω_K − N_K,conv)/N_EC. Aquí N_KX es el número de rayos X K por desintegración (líneas por encima de B_K/2), ω_K el rendimiento de fluorescencia del EADL, N_K,conv los electrones de conversión K y N_EC las capturas en las ramas con energía por encima de B_K. El resto va a L1, M1 y N1 en la razón 1/n³ (densidad de un electrón s en el núcleo, hidrogenoide), solo en las subcapas ligadas por menos que la energía de desintegración de la rama."
+
+msgid "**Energy balance:** the binding energy of the vacancy is part of the decay energy."
+msgstr "**Balance de energía:** la energía de ligadura de la vacante forma parte de la energía de la desintegración."
+
+msgid "**Accuracy:** for I-125, In-111 and Tc-99m the energy and number of the photons and electrons per decay agree with the library lines within 3 % (chapter 9)."
+msgstr "**Exactitud:** para I-125, In-111 y Tc-99m la energía y el número de los fotones y electrones por desintegración coinciden con las líneas de la biblioteca dentro del 3 % (capítulo 9)."
+
+msgid "**Requirements:** this needs electron transport (`photon_electron`, `beta = transport`) and the relaxation data (`fluorescence = on`)."
+msgstr "**Requisitos:** esto necesita el transporte de electrones (`photon_electron`, `beta = transport`) y los datos de relajación (`fluorescence = on`)."
 
 msgid "**Decay chains** (`chain = equilibrium`): every radioactive daughter is added with its number of decays per decay of the parent (the product of the branching ratios along each path). Its lines are added to those of the parent and are, like them, independent of each other. The chain stops at stable nuclides and at daughters that live longer than the parent."
 msgstr "**Cadenas de desintegración** (`chain = equilibrium`): cada hijo radiactivo se añade con su número de desintegraciones por desintegración del padre (el producto de las razones de ramificación a lo largo de cada camino). Sus líneas se suman a las del padre y son, como ellas, independientes entre sí. La cadena se detiene en los nucleidos estables y en los hijos que viven más que el padre."

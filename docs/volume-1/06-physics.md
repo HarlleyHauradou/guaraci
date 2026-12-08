@@ -161,8 +161,9 @@ For each decay:
 - **Electrons:**
   - with `beta = transport` (the default) and the list `photon_electron`, β
     particles and conversion and Auger electrons are emitted and transported
-    (chapter 7); the X-rays and Auger electrons of the decay are lines of the
-    decay data, not an atomic relaxation cascade;
+    (chapter 7); the X-rays and Auger electrons of the decay are the mean
+    lines of the decay data (`atomic = lines`, the default) or come from an
+    atomic relaxation cascade (`atomic = cascade`, below);
   - with `beta = local`, or with the list `photon_local`, the mean energy per
     decay carried by light particles, ⟨E_LP⟩ from ENDF (β⁻, β⁺, Auger and
     conversion electrons), is deposited at the decay point;
@@ -171,6 +172,32 @@ For each decay:
   lines. With `alpha = transport` and the list `photon_electron` they are
   transported (chapter 7); otherwise their energy is deposited at the decay
   point. The recoil nucleus deposits E_α · M_α/M_daughter on the spot.
+- **Atomic cascade of the decay** (`atomic = cascade`): every vacancy left
+  by the decay relaxes with the EADL, as after a photoelectric absorption, and
+  its X-rays and Auger electrons replace the X-ray and electron lines of the
+  library. The X-rays and Auger electrons of a decay are then correlated, as
+  they are in nature, which matters for microdosimetry.
+  - **Internal conversion:** each gamma line of intensity I with conversion
+    coefficients α, α_K and α_L adds I·α_K conversion electrons from K, I·α_L
+    from L1 and I·(α − α_K − α_L) from M1. Each electron has energy E_γ − B
+    and leaves its vacancy. This happens in the atom of the daughter of the
+    main decay mode.
+  - **Electron capture:** each capture leaves a vacancy in the atom Z − 1. The
+    library gives no shell probabilities, so the probability of K capture is
+    inferred from its own K X-rays: P_K = (N_KX/ω_K − N_K,conv)/N_EC. Here
+    N_KX is the number of K X-rays per decay (lines above B_K/2), ω_K the
+    fluorescence yield of the EADL, N_K,conv the K conversion electrons and
+    N_EC the captures in branches with energy above B_K. The rest goes to L1,
+    M1 and N1 in the ratio 1/n³ (density of an s electron at the nucleus,
+    hydrogenic), only in subshells bound by less than the decay energy of the
+    branch.
+  - **Energy balance:** the binding energy of the vacancy is part of the decay
+    energy.
+  - **Accuracy:** for I-125, In-111 and Tc-99m the energy and number of the
+    photons and electrons per decay agree with the library lines within 3 %
+    (chapter 9).
+  - **Requirements:** this needs electron transport (`photon_electron`,
+    `beta = transport`) and the relaxation data (`fluorescence = on`).
 - **Decay chains** (`chain = equilibrium`): every radioactive daughter is
   added with its number of decays per decay of the parent (the product of the
   branching ratios along each path). Its lines are added to those of the

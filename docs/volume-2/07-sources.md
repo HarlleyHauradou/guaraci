@@ -68,6 +68,19 @@ Without `activity`, results are per decay.
 
 With the list `photon_local`, `beta = transport` falls back to `local`.
 
+## Atomic cascade
+
+| Key | Default | Description |
+|---|---|---|
+| `atomic` | `lines` | `lines`: the X-rays and Auger electrons are the mean lines of the decay library; `cascade`: they come from the atomic relaxation (EADL) of the vacancies of each decay (electron capture and internal conversion), correlated within the decay |
+
+- **Requirements:** `atomic = cascade` needs the list `photon_electron`,
+  `beta = transport` and `fluorescence = on`.
+- **Same means:** both settings give the same mean energies (within 3 %).
+- **Difference:** with the cascade, each decay emits its own set of X-rays and
+  Auger electrons, as in nature. This is what matters for the energy
+  deposited per decay in small targets: cells, nuclei.
+
 ## Alphas and decay chains
 
 | Key | Default | Description |
