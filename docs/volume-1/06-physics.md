@@ -194,8 +194,10 @@ For each decay:
   - **Energy balance:** the binding energy of the vacancy is part of the decay
     energy.
   - **Accuracy:** for I-125, In-111 and Tc-99m the energy and number of the
-    photons and electrons per decay agree with the library lines within 3 %
-    (chapter 9).
+    photons and electrons per decay agree with the library lines within 3 %.
+    The energy absorbed per decay of I-125 in water spheres from 10 µm to
+    1 cm is within 3 % of GATE (Geant4 radioactive decay); the library lines
+    are 4–6 % low there (chapter 9).
   - **Requirements:** this needs electron transport (`photon_electron`,
     `beta = transport`) and the relaxation data (`fluorescence = on`).
 - **Decay chains** (`chain = equilibrium`): every radioactive daughter is

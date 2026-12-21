@@ -195,8 +195,8 @@ msgstr "**Captura eletrônica:** cada captura deixa uma vacância no átomo Z �
 msgid "**Energy balance:** the binding energy of the vacancy is part of the decay energy."
 msgstr "**Balanço de energia:** a energia de ligação da vacância faz parte da energia do decaimento."
 
-msgid "**Accuracy:** for I-125, In-111 and Tc-99m the energy and number of the photons and electrons per decay agree with the library lines within 3 % (chapter 9)."
-msgstr "**Exatidão:** para I-125, In-111 e Tc-99m a energia e o número dos fótons e elétrons por decaimento concordam com as linhas da biblioteca dentro de 3 % (capítulo 9)."
+msgid "**Accuracy:** for I-125, In-111 and Tc-99m the energy and number of the photons and electrons per decay agree with the library lines within 3 %. The energy absorbed per decay of I-125 in water spheres from 10 µm to 1 cm is within 3 % of GATE (Geant4 radioactive decay); the library lines are 4–6 % low there (chapter 9)."
+msgstr "**Exatidão:** para I-125, In-111 e Tc-99m a energia e o número dos fótons e elétrons por decaimento concordam com as linhas da biblioteca dentro de 3 %. A energia absorvida por decaimento do I-125 em esferas de água de 10 µm a 1 cm fica dentro de 3 % do GATE (decaimento radioativo do Geant4); as linhas da biblioteca ficam 4–6 % abaixo nesse caso (capítulo 9)."
 
 msgid "**Requirements:** this needs electron transport (`photon_electron`, `beta = transport`) and the relaxation data (`fluorescence = on`)."
 msgstr "**Requisitos:** isso precisa do transporte de elétrons (`photon_electron`, `beta = transport`) e dos dados de relaxação (`fluorescence = on`)."

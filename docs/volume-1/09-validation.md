@@ -204,6 +204,31 @@ world per decay, with `atomic = cascade` against the library lines
   energies of the members in the library weighted by their decays (28.2 MeV)
   within 1 %, and the energy balance closes.
 
+## Radionuclides in water spheres (Guaraci × GATE)
+
+Benchmark `validation/decay_spheres/`: a source uniform in a water sphere
+inside a large water world. The quantity is the energy absorbed in the sphere
+per decay of the parent. GATE 10 uses Geant4's radioactive decay: it follows
+the whole chain inside each event and relaxes the vacancies with ENSDF and
+Livermore data, independent of the data of Guaraci.
+
+| Case | 10 µm | 100 µm | 1 mm | 1 cm |
+|---|---|---|---|---|
+| Ac-225 + chain | +1.2 % | +0.4 % | +0.1 % | −0.1 % |
+| Ra-223 + chain | +0.7 % | +0.2 % | 0.0 % | +0.5 % |
+| I-125, `atomic = cascade` | −1.2 % | −2.7 % | −2.9 % | −2.1 % |
+| I-125, `atomic = lines` | −5.4 % | −6.3 % | −6.0 % | −4.4 % |
+
+The table gives the deviation of Guaraci from GATE.
+
+- **Chains:** alphas, daughters, recoil and the transport from a cell to 1 cm
+  agree within 1.2 %.
+- **I-125:** the atomic cascade is within 3 %. The mean lines of the library
+  are 4–6 % low: they carry about 0.6 keV per decay less in Auger electrons
+  below 1 keV.
+
+![Energy absorbed per decay in water spheres](../_static/validation/decay_spheres.png)
+
 ## Absorbed fractions in spheres (Stabin and Konijnenberg, 2000)
 
 **Reference:** M.G. Stabin and M.W. Konijnenberg, *Re-evaluation of absorbed

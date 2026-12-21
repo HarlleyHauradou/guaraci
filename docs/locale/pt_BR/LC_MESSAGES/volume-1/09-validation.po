@@ -618,6 +618,102 @@ msgstr "Nenhum membro vive mais que o pai."
 msgid "A Ra-223 source with its chain emits, per decay, the sum of the mean energies of the members in the library weighted by their decays (28.2 MeV) within 1 %, and the energy balance closes."
 msgstr "Uma fonte de Ra-223 com a sua cadeia emite, por decaimento, a soma das energias médias dos membros na biblioteca ponderadas pelos seus decaimentos (28,2 MeV) dentro de 1 %, e o balanço de energia fecha."
 
+msgid "Radionuclides in water spheres (Guaraci × GATE)"
+msgstr "Radionuclídeos em esferas de água (Guaraci × GATE)"
+
+msgid "Benchmark `validation/decay_spheres/`: a source uniform in a water sphere inside a large water world. The quantity is the energy absorbed in the sphere per decay of the parent. GATE 10 uses Geant4's radioactive decay: it follows the whole chain inside each event and relaxes the vacancies with ENSDF and Livermore data, independent of the data of Guaraci."
+msgstr "Benchmark `validation/decay_spheres/`: uma fonte uniforme numa esfera de água dentro de um grande mundo de água. A grandeza é a energia absorvida na esfera por decaimento do pai. O GATE 10 usa o decaimento radioativo do Geant4: ele segue a cadeia inteira dentro de cada evento e relaxa as vacâncias com dados do ENSDF e do Livermore, independentes dos dados do Guaraci."
+
+msgid "Case"
+msgstr "Caso"
+
+msgid "10 µm"
+msgstr ""
+
+msgid "100 µm"
+msgstr ""
+
+msgid "1 mm"
+msgstr ""
+
+msgid "1 cm"
+msgstr ""
+
+msgid "Ac-225 + chain"
+msgstr "Ac-225 + cadeia"
+
+msgid "+1.2 %"
+msgstr "+1,2 %"
+
+msgid "+0.4 %"
+msgstr "+0,4 %"
+
+msgid "+0.1 %"
+msgstr "+0,1 %"
+
+msgid "−0.1 %"
+msgstr "−0,1 %"
+
+msgid "Ra-223 + chain"
+msgstr "Ra-223 + cadeia"
+
+msgid "+0.7 %"
+msgstr "+0,7 %"
+
+msgid "+0.2 %"
+msgstr "+0,2 %"
+
+msgid "0.0 %"
+msgstr "0,0 %"
+
+msgid "+0.5 %"
+msgstr "+0,5 %"
+
+msgid "I-125, `atomic = cascade`"
+msgstr ""
+
+msgid "−1.2 %"
+msgstr "−1,2 %"
+
+msgid "−2.7 %"
+msgstr "−2,7 %"
+
+msgid "−2.9 %"
+msgstr "−2,9 %"
+
+msgid "−2.1 %"
+msgstr "−2,1 %"
+
+msgid "I-125, `atomic = lines`"
+msgstr ""
+
+msgid "−5.4 %"
+msgstr "−5,4 %"
+
+msgid "−6.3 %"
+msgstr "−6,3 %"
+
+msgid "−6.0 %"
+msgstr "−6,0 %"
+
+msgid "−4.4 %"
+msgstr "−4,4 %"
+
+msgid "The table gives the deviation of Guaraci from GATE."
+msgstr "A tabela dá o desvio do Guaraci em relação ao GATE."
+
+msgid "**Chains:** alphas, daughters, recoil and the transport from a cell to 1 cm agree within 1.2 %."
+msgstr "**Cadeias:** alfas, filhos, recuo e o transporte de uma célula até 1 cm concordam dentro de 1,2 %."
+
+msgid "**I-125:** the atomic cascade is within 3 %. The mean lines of the library are 4–6 % low: they carry about 0.6 keV per decay less in Auger electrons below 1 keV."
+msgstr "**I-125:** a cascata atômica fica dentro de 3 %. As linhas médias da biblioteca ficam 4–6 % abaixo: levam cerca de 0,6 keV por decaimento a menos em elétrons Auger abaixo de 1 keV."
+
+msgid "![Energy absorbed per decay in water spheres](../_static/validation/decay_spheres.png)"
+msgstr "![Energia absorvida por decaimento em esferas de água](../_static/validation/decay_spheres.png)"
+
+msgid "Energy absorbed per decay in water spheres"
+msgstr "Energia absorvida por decaimento em esferas de água"
+
 msgid "Absorbed fractions in spheres (Stabin and Konijnenberg, 2000)"
 msgstr "Frações absorvidas em esferas (Stabin e Konijnenberg, 2000)"
 
@@ -693,9 +789,6 @@ msgstr "+5,4 %"
 msgid "+2.8 %"
 msgstr "+2,8 %"
 
-msgid "+1.2 %"
-msgstr "+1,2 %"
-
 msgid "40 keV"
 msgstr ""
 
@@ -735,9 +828,6 @@ msgstr "+1,0 %"
 msgid "+2.3 %"
 msgstr "+2,3 %"
 
-msgid "+0.5 %"
-msgstr "+0,5 %"
-
 msgid "140 keV"
 msgstr ""
 
@@ -746,9 +836,6 @@ msgstr "−2,0 %"
 
 msgid "160 keV"
 msgstr ""
-
-msgid "+0.4 %"
-msgstr "+0,4 %"
 
 msgid "−0.2 %"
 msgstr "−0,2 %"
@@ -870,17 +957,8 @@ msgstr "0,1 g"
 msgid "0.1 MeV"
 msgstr "0,1 MeV"
 
-msgid "−0.1 %"
-msgstr "−0,1 %"
-
-msgid "0.0 %"
-msgstr "0,0 %"
-
 msgid "0.2 MeV"
 msgstr "0,2 MeV"
-
-msgid "+0.1 %"
-msgstr "+0,1 %"
 
 msgid "0.4 MeV"
 msgstr "0,4 MeV"
@@ -890,9 +968,6 @@ msgstr "−0,4 %"
 
 msgid "0.7 MeV"
 msgstr "0,7 MeV"
-
-msgid "+0.2 %"
-msgstr "+0,2 %"
 
 msgid "4 MeV"
 msgstr ""
@@ -1229,9 +1304,6 @@ msgstr "O [benchmark do NaI](https://github.com/HarlleyHauradou/guaraci/tree/mai
 
 msgid "Counts per incident photon (10⁶ photons per case; deviation from the mean of the other three codes):"
 msgstr "Contagens por fóton incidente (10⁶ fótons por caso; desvio em relação à média dos outros três códigos):"
-
-msgid "Case"
-msgstr "Caso"
 
 msgid "Quantity"
 msgstr "Grandeza"

@@ -47,3 +47,39 @@ with the deviation of Guaraci from GATE. It writes `comparison.csv` and
 
 **Expected:** a few % of difference, which comes from the decay data (ENSDF
 against ENDF) and from the relaxation data.
+
+## Results (10⁵ decays per case)
+
+These were run on the same laptop as the other benchmarks (Intel Core
+i5-13450HX). The versions were the Guaraci of the `transport-physics` branch
+(stage 7) and GATE 10.1.1 (Geant4 11.4, option4 with radioactive decay and
+atomic deexcitation).
+
+**Energy absorbed in the sphere per decay of the parent (keV), Guaraci / GATE
+(deviation of Guaraci):**
+
+| Case | 10 µm | 100 µm | 1 mm | 1 cm |
+|---|---|---|---|---|
+| Ac-225 + chain | 2774 / 2743 (+1.2 %) | 20410 / 20320 (+0.4 %) | 27590 / 27570 (+0.1 %) | 28530 / 28570 (−0.1 %) |
+| Ra-223 + chain | 2801 / 2782 (+0.7 %) | 20190 / 20150 (+0.2 %) | 26580 / 26580 (0.0 %) | 27720 / 27570 (+0.5 %) |
+| I-125, cascade | 14.36 / 14.54 (−1.2 %) | 18.91 / 19.43 (−2.7 %) | 20.11 / 20.71 (−2.9 %) | 25.51 / 26.04 (−2.1 %) |
+| I-125, lines | 13.76 / 14.54 (−5.4 %) | 18.21 / 19.43 (−6.3 %) | 19.48 / 20.71 (−6.0 %) | 24.90 / 26.04 (−4.4 %) |
+
+- **Chains:** within 1.2 % of Geant4's radioactive decay at every radius.
+  This tests, together:
+  - the alphas of the decay and the recoil;
+  - the daughters in secular equilibrium;
+  - the transport of alphas and electrons, from a cell up to 1 cm.
+
+  The comparison is independent in its data (ENSDF against ENDF/B-VIII.0)
+  and in its method (Geant4 follows each daughter inside the event).
+- **I-125:** the atomic cascade is within 3 % of GATE, which also relaxes the
+  decay vacancies.
+  - The mean lines of the library are 4–6 % low. The cascade adds about
+    0.6 keV per decay, mostly Auger electrons below 1 keV that the library
+    does not list.
+  - The rest is within the difference between the decay and relaxation data
+    (ENSDF + Livermore against ENDF + EADL). With the cascade, the energy
+    balance closes and the mean emissions agree with the library within 1 %.
+
+![Energy absorbed per decay in water spheres](../../docs/_static/validation/decay_spheres.png)
