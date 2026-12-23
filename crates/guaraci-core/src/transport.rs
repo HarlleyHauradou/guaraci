@@ -7,7 +7,7 @@ use crate::electron::{
     sample_multiple_scattering, sample_sauter, sample_soft_loss, sample_soft_scattering,
 };
 use crate::geometry::PUSH;
-use crate::physics::{interact, Interaction, ELECTRON_MASS};
+use crate::physics::{interact, lerp, Interaction, ELECTRON_MASS};
 use crate::problem::{LineKind, Probe, Problem, Where};
 use crate::rng::Rng;
 use crate::vec3::Vec3;
@@ -402,7 +402,7 @@ fn impact_ionisation(
     t: &mut Tally,
     stack: &mut Vec<Particle>,
 ) -> (f64, f64) {
-    let Some(ii) = p.impact.get(p.geometry.volumes[e.vol].material) else {
+    let Some(ii) = p.impact.get(p.geometry.material(e.vol, e.pos)) else {
         return (lost, 0.0);
     };
     if ii.is_empty() || path <= 0.0 {
@@ -457,18 +457,44 @@ fn transport_photon(p: &Problem, mut ph: Particle, rng: &mut impl Rng, t: &mut T
             t.deposit(p, ph.pos, ph.vol, ph.energy);
             return;
         }
-        let mat = &p.materials[p.geometry.volumes[ph.vol].material];
         let at = p.grid.locate(ph.energy);
-        let mu = mat.mu(at);
-        let s = if mu > 0.0 {
-            -rng.uniform().ln() / mu
-        } else {
-            f64::INFINITY
+        let free_path = |mu: f64, rng: &mut _| {
+            if mu > 0.0 {
+                -Rng::uniform(rng).ln() / mu
+            } else {
+                f64::INFINITY
+            }
         };
-        let d = p.geometry.distance(ph.vol, ph.pos, ph.dir);
-        if s < d {
-            t.track(p, ph.vol, ph.energy, s);
-            ph.pos = ph.pos + ph.dir * s;
+        let collision = if let Some(majorant) = &p.majorants[ph.vol] {
+            // voxelised volume: delta (Woodcock) tracking with the largest μ
+            // of its materials; a collision is real with probability μ/μ_max
+            let mu_max = lerp(majorant, at);
+            let s = free_path(mu_max, rng);
+            let d = p.geometry.exit_distance(ph.vol, ph.pos, ph.dir);
+            if s < d {
+                t.track(p, ph.vol, ph.energy, s);
+                ph.pos = ph.pos + ph.dir * s;
+                let mat = &p.materials[p.geometry.material(ph.vol, ph.pos)];
+                if rng.uniform() * mu_max >= mat.mu(at) {
+                    continue;
+                }
+                Ok(mat)
+            } else {
+                Err(d)
+            }
+        } else {
+            let mat = &p.materials[p.geometry.volumes[ph.vol].material];
+            let s = free_path(mat.mu(at), rng);
+            let d = p.geometry.distance(ph.vol, ph.pos, ph.dir);
+            if s < d {
+                t.track(p, ph.vol, ph.energy, s);
+                ph.pos = ph.pos + ph.dir * s;
+                Ok(mat)
+            } else {
+                Err(d)
+            }
+        };
+        if let Ok(mat) = collision {
             match interact(mat, &p.elements, &p.grid, ph.energy, ph.dir, p.compton_sf, rng) {
                 Interaction::Photoelectric => {
                     if p.fluorescence {
@@ -551,7 +577,7 @@ fn transport_photon(p: &Problem, mut ph: Particle, rng: &mut impl Rng, t: &mut T
                     return;
                 }
             }
-        } else {
+        } else if let Err(d) = collision {
             t.track(p, ph.vol, ph.energy, d);
             ph.pos = ph.pos + ph.dir * (d + push);
             match p.geometry.locate(ph.pos) {
@@ -598,7 +624,7 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
             }
             return;
         }
-        let em = &p.emats[p.geometry.volumes[e.vol].material];
+        let em = &p.emats[p.geometry.material(e.vol, e.pos)];
         let g = &p.egrid;
         let r0 = em.range(g, e.energy, positron);
         let r_cut = em.range(g, p.electron_cut, positron);
@@ -662,7 +688,7 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
 
         // first segment, up to the hinge
         let tau = s * rng.uniform();
-        let d = p.geometry.distance(e.vol, e.pos, e.dir);
+        let d = p.geometry.distance_within(e.vol, e.pos, e.dir, tau);
         let crosses = if d < tau {
             // boundary before the hinge: no deflection on this step
             let e1 = straggle(e.energy, energy_after(d), d, rng);
@@ -688,7 +714,7 @@ fn transport_charged(p: &Problem, mut e: Particle, rng: &mut impl Rng, t: &mut T
             }
             // second segment, after the hinge
             let rest = s - tau;
-            let d2 = p.geometry.distance(e.vol, e.pos, e.dir);
+            let d2 = p.geometry.distance_within(e.vol, e.pos, e.dir, rest);
             let (path, crosses) = if d2 < rest { (tau + d2, true) } else { (s, false) };
             e.pos = e.pos + e.dir * (path - tau);
             let e1 = straggle(e.energy, if crosses { energy_after(path) } else { e_end }, path, rng);
@@ -787,7 +813,7 @@ fn transport_alpha(p: &Problem, mut a: Particle, rng: &mut impl Rng, t: &mut Tal
             t.deposit(p, a.pos, a.vol, a.energy);
             return;
         }
-        let am = &p.amats[p.geometry.volumes[a.vol].material];
+        let am = &p.amats[p.geometry.material(a.vol, a.pos)];
         let r0 = am.range_at(g, a.energy);
         let r_cut = am.range_at(g, p.alpha_cut);
         let e_low = (a.energy * (1.0 - MAX_ALPHA_LOSS)).max(p.alpha_cut);
@@ -804,7 +830,7 @@ fn transport_alpha(p: &Problem, mut a: Particle, rng: &mut impl Rng, t: &mut Tal
         if hard_step {
             s = s_hard;
         }
-        let d = p.geometry.distance(a.vol, a.pos, a.dir);
+        let d = p.geometry.distance_within(a.vol, a.pos, a.dir, s);
         let crosses = d < s;
         let path = if crosses { d } else { s };
         let mean_after = if r0 - path <= r_cut {

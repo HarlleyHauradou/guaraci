@@ -7,6 +7,7 @@ use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
 use crate::physics::{Component, ElementSampling, Grid, Material, Processes, AVOGADRO};
 use crate::vec3::Vec3;
+use crate::voxel::VoxelGrid;
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
 use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
@@ -16,6 +17,7 @@ use guaraci_input::config::{
 };
 use guaraci_input::{Diagnostic, Span};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 /// MeV -> J
 pub const MEV_TO_J: f64 = 1.602_176_634e-13;
@@ -215,6 +217,9 @@ pub struct Problem {
     pub agrid: Grid,
     /// Alpha tables, one per entry of `materials` (empty without alpha sources).
     pub amats: Vec<AlphaMaterial>,
+    /// Per volume: for voxelised volumes, the largest attenuation coefficient
+    /// of their materials at each point of `grid` (cm⁻¹), for delta tracking.
+    pub majorants: Vec<Option<Vec<f64>>>,
     /// Notes for the user that do not stop the run (e.g. on decay chains).
     pub warnings: Vec<Diagnostic>,
     /// Atoms of the decay daughters whose vacancies relax (`atomic = cascade`).
@@ -872,6 +877,7 @@ impl Problem {
             material: mat_index(&c.world.material.node),
             parent: None,
             children: vec![],
+            grid: None,
         }];
         // add volumes parents-first
         let mut pending: Vec<&guaraci_input::config::Volume> = c.volumes.iter().collect();
@@ -894,6 +900,7 @@ impl Problem {
                     material: mat_index(&v.material.node),
                     parent: Some(pi),
                     children: vec![],
+                    grid: None,
                 });
                 let id = volumes.len() - 1;
                 volumes[pi].children.push(id);
@@ -904,6 +911,7 @@ impl Problem {
             }
         }
         let geometry = Geometry { volumes };
+        let majorants = majorants(&geometry, &materials, &grid);
         for (i, msg) in geometry.check_overlaps(5000) {
             let span = c.volume(&geometry.volumes[i].name).map(|v| v.name.span);
             let mut d = Diagnostic::error(msg)
@@ -1046,7 +1054,7 @@ impl Problem {
                                     let pt = corner + Vec3::new(f(a) * spacing.x, f(b) * spacing.y, f(cc) * spacing.z);
                                     rho += geometry
                                         .locate(pt)
-                                        .map(|v| materials[geometry.volumes[v].material].density)
+                                        .map(|v| materials[geometry.material(v, pt)].density)
                                         .unwrap_or(0.0);
                                 }
                                 mass_kg[i + dims[0] * (j + dims[1] * k)] = rho / (SUB * SUB * SUB) as f64 * vvol * 1e-3;
@@ -1069,7 +1077,7 @@ impl Problem {
                         let Some(i) = geometry.index(&v.node) else { continue };
                         volume_slots[i].push((pi, ids.len()));
                         ids.push(i);
-                        mass.push(geometry.region_volume(i) * materials[geometry.volumes[i].material].density * 1e-3);
+                        mass.push(geometry.region_mass(i, |m| materials[m].density) * 1e-3);
                     }
                     probes.push(Probe::VolumeDose {
                         name: p.name.node.clone(),
@@ -1144,9 +1152,21 @@ impl Problem {
             alpha_cut,
             agrid,
             amats,
+            majorants,
             warnings,
             decay_atoms,
         })
+    }
+
+    /// Fill volume `v` with a voxel grid: its solid becomes the grid's box.
+    /// The grid's materials index `self.materials`. Probe masses computed
+    /// before the call are not updated.
+    pub fn set_voxels(&mut self, v: usize, grid: VoxelGrid) {
+        let vol = &mut self.geometry.volumes[v];
+        vol.solid = Solid::Box { half: grid.half };
+        vol.material = grid.materials[grid.cells[0] as usize];
+        vol.grid = Some(Arc::new(grid));
+        self.majorants = majorants(&self.geometry, &self.materials, &self.grid);
     }
 
     /// Mean photon energy emitted per decay, averaged over sources (MeV).
@@ -1157,6 +1177,23 @@ impl Problem {
             .map(|s| s.weight / wsum * s.lines.iter().map(|l| l.energy * l.intensity).sum::<f64>())
             .sum()
     }
+}
+
+/// Per volume, for voxelised volumes: the largest μ of the materials of the
+/// grid at each energy point. With linear interpolation between the points,
+/// the interpolated maximum bounds every interpolated μ.
+fn majorants(geometry: &Geometry, materials: &[Material], grid: &Grid) -> Vec<Option<Vec<f64>>> {
+    geometry
+        .volumes
+        .iter()
+        .map(|v| {
+            v.grid.as_ref().map(|g| {
+                (0..grid.energies.len())
+                    .map(|i| g.max_over_materials(|m| materials[m].mu_total[i]))
+                    .collect()
+            })
+        })
+        .collect()
 }
 
 fn nuclide_missing(id: NuclideId, span: Span, have_data: bool) -> Diagnostic {
