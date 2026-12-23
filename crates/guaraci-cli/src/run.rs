@@ -74,12 +74,14 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
 
     // ---- problem
     eprintln!("Preparing geometry and cross-section tables...");
-    let problem = Problem::build(
+    let images = crate::image::load_voxels(&config, &args.input).map_err(|d| report(&d, &prog.sources))?;
+    let problem = Problem::build_with(
         &config,
         &photon,
         decay.as_ref().map(|d| &d.1),
         electron.as_ref().map(|d| &d.1),
         relaxation.as_ref().map(|d| &d.1),
+        &images,
     )
     .map_err(|d: Vec<Diagnostic>| report(&d, &prog.sources))?;
     if !problem.warnings.is_empty() {
@@ -287,22 +289,9 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
             }
             let base = output.trim_end_matches(".mhd");
             let unc_name = format!("{base}_uncertainty.mhd");
-            write_mhd(
-                &out.join(output),
-                &dose,
-                origin,
-                spacing,
-                dims,
-                &format!("absorbed dose, {unit}"),
-            )?;
-            write_mhd(
-                &out.join(&unc_name),
-                &unc,
-                origin,
-                spacing,
-                dims,
-                "relative standard uncertainty (1 sigma) of the dose",
-            )?;
+            // absorbed dose in `unit`, and its relative standard uncertainty (1 σ)
+            write_mhd(&out.join(output), &dose, origin, spacing, dims)?;
+            write_mhd(&out.join(&unc_name), &unc, origin, spacing, dims)?;
             Ok(vec![output.clone(), unc_name])
         }
         Probe::VolumeDose {
@@ -324,7 +313,11 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
                     s,
                     "{},{},{:.6e},{:.6e},{:.6e},{unit},{:.3}",
                     vol.name,
-                    p.materials[vol.material].name,
+                    if vol.grid.is_some() {
+                        "voxels"
+                    } else {
+                        p.materials[vol.material].name.as_str()
+                    },
                     mass_kg[k] * 1e3,
                     m,
                     dose,
@@ -396,33 +389,18 @@ fn write_mhd(
     origin: &guaraci_core::vec3::Vec3,
     spacing: &guaraci_core::vec3::Vec3,
     dims: &[usize; 3],
-    what: &str,
 ) -> std::io::Result<()> {
-    let raw = path.with_extension("raw");
-    let raw_name = raw.file_name().unwrap().to_string_lossy().to_string();
     // MetaImage uses mm and the centre of the first voxel as offset
-    let off = *origin + *spacing * 0.5;
-    let header = format!(
-        "ObjectType = Image\nNDims = 3\nBinaryData = True\nBinaryDataByteOrderMSB = False\nCompressedData = False\n\
-         TransformMatrix = 1 0 0 0 1 0 0 0 1\nOffset = {} {} {}\nCenterOfRotation = 0 0 0\nAnatomicalOrientation = RAI\n\
-         ElementSpacing = {} {} {}\nDimSize = {} {} {}\nElementType = MET_FLOAT\nElementDataFile = {raw_name}\n",
-        off.x * 10.0,
-        off.y * 10.0,
-        off.z * 10.0,
-        spacing.x * 10.0,
-        spacing.y * 10.0,
-        spacing.z * 10.0,
-        dims[0],
-        dims[1],
-        dims[2]
-    );
-    let _ = what;
-    std::fs::write(path, header)?;
-    let mut bytes = Vec::with_capacity(data.len() * 4);
-    for v in data {
-        bytes.extend_from_slice(&v.to_le_bytes());
-    }
-    std::fs::write(raw, bytes)
+    let off = (*origin + *spacing * 0.5) * 10.0;
+    let image = guaraci_image::Image {
+        dims: *dims,
+        spacing: (*spacing * 10.0).to_array(),
+        origin: off.to_array(),
+        direction: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        data: guaraci_image::Data::F32(data.to_vec()),
+        units: None,
+    };
+    guaraci_image::metaimage::write(path, &image).map_err(std::io::Error::other)
 }
 
 fn summary(p: &Problem, r: &Results) -> String {

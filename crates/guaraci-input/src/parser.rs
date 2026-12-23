@@ -265,7 +265,22 @@ impl<'a> Parser<'a> {
     }
 
     fn entry(&mut self) -> Result<Entry, Diagnostic> {
-        let key = self.ident("name", is_key_char)?;
+        self.entry_keyed(false)
+    }
+
+    /// An entry; inside tables the key may also be a whole number
+    /// (`{ 1 = Water }`, voxel values).
+    fn entry_keyed(&mut self, numeric_keys: bool) -> Result<Entry, Diagnostic> {
+        let key = if numeric_keys && self.peek().is_some_and(|c| c.is_ascii_digit()) {
+            let start = self.pos;
+            let w = self.take_while(is_key_char);
+            Spanned {
+                node: w.to_string(),
+                span: self.span(start, self.pos),
+            }
+        } else {
+            self.ident("name", is_key_char)?
+        };
         self.skip_inline_ws();
         if !self.eat('=') {
             let here = self.pos;
@@ -467,7 +482,7 @@ impl<'a> Parser<'a> {
                 }
                 _ => {}
             }
-            entries.push(self.entry()?);
+            entries.push(self.entry_keyed(true)?);
             self.skip_all_ws();
             if !self.eat(',') && self.peek() != Some('}') {
                 let p = self.pos;

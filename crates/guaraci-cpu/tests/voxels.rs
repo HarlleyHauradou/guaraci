@@ -164,3 +164,54 @@ fn alphas_in_voxels_match_solids() {
         0.01,
     );
 }
+
+/// A label image read into a `shape = voxels` volume: materials by voxel
+/// value, the box from the image, and an error for values with no material.
+#[test]
+fn label_image_volume() {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let Some(dir) = std::env::var_os("GUARACI_TEST_DATA").map(PathBuf::from) else {
+        return;
+    };
+    let photon = load_photon(&dir, "endfb8").unwrap().1;
+    let text = "[world]\nmaterial = Air\nsize = 1 m\n\
+                [volume body]\nshape = voxels\nimage = \"body.mha\"\ncenter = [1, 0, 0] cm\n\
+                materials = { 3 = Water, 7 = Bone_Compact }\n\
+                [source]\nenergy = 100 keV\nposition = [1, 0, 0] cm\n";
+    let prog = load_str("v.gci", text, &[MATERIALS]).map_err(|(_, d)| d).unwrap();
+    let c = Config::from_program(&prog).unwrap();
+    let image = |values: Vec<f32>| {
+        let mut m = VoxelImages::new();
+        m.insert(
+            "body".to_string(),
+            VoxelImage {
+                dims: [2, 3, 4],
+                spacing: Vec3::new(0.5, 0.25, 0.1),
+                values,
+                center: Vec3::ZERO,
+            },
+        );
+        m
+    };
+    let values: Vec<f32> = (0..24).map(|i| if i % 2 == 0 { 3.0 } else { 7.0 }).collect();
+    let p = Problem::build_with(&c, &photon, None, None, None, &image(values)).unwrap();
+    let v = p.geometry.index("body").unwrap();
+    let g = p.geometry.volumes[v].grid.as_ref().unwrap();
+    assert_eq!(g.dims, [2, 3, 4]);
+    assert!((g.half.x - 0.5).abs() < 1e-12 && (g.half.y - 0.375).abs() < 1e-12 && (g.half.z - 0.2).abs() < 1e-12);
+    let name = |m: usize| p.materials[m].name.as_str();
+    // voxel [0, 0, 0] is value 3, voxel [1, 0, 0] is 7
+    let c0 = p.geometry.volumes[v].center + g.center_of([0, 0, 0]);
+    let c1 = p.geometry.volumes[v].center + g.center_of([1, 0, 0]);
+    assert_eq!(name(p.geometry.material(v, c0)), "Water");
+    assert_eq!(name(p.geometry.material(v, c1)), "Bone_Compact");
+    assert_eq!(p.geometry.locate(Vec3::new(1.4, 0.0, 0.0)), Some(v));
+    assert_eq!(p.geometry.locate(Vec3::new(1.6, 0.0, 0.0)), Some(0));
+
+    let mut bad: Vec<f32> = vec![3.0; 24];
+    bad[5] = 4.0;
+    bad[6] = 2.5;
+    let errs = Problem::build_with(&c, &photon, None, None, None, &image(bad)).unwrap_err();
+    let msg = errs[0].message.clone();
+    assert!(msg.contains("no material") && msg.contains("4 (1 voxels)"), "{msg}");
+}

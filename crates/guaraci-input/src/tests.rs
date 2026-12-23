@@ -361,3 +361,49 @@ fn atomic_key() {
     let lines = MAIN.replace("nuclide = Tc99m", "energy = 140 keV\natomic = cascade");
     assert!(first_error(&lines).contains("atomic"));
 }
+
+#[test]
+fn voxelised_volume() {
+    let base = "[world]\nmaterial = Air\nsize = 1 m\n[source]\nenergy = 1 MeV\nposition = [0, 0, 0]\n";
+    let c = config(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"body.nii.gz\"\nmaterials = {{ 0 = Air, 1 = Water }}\n"
+    ))
+    .unwrap();
+    let Shape::Voxels {
+        image,
+        format,
+        materials,
+    } = &c.volumes[0].shape
+    else {
+        panic!("{:?}", c.volumes[0].shape);
+    };
+    assert_eq!(image.node, "body.nii.gz");
+    assert!(format.is_none());
+    let m: Vec<(u32, &str)> = materials.iter().map(|(l, n)| (*l, n.node.as_str())).collect();
+    assert_eq!(m, [(0, "Air"), (1, "Water")]);
+    assert_eq!(c.volumes[0].material.node, "Air");
+
+    let e = first_error(&format!("{base}[volume body]\nshape = voxels\nimage = \"b.mha\"\n"));
+    assert!(e.contains("needs `materials`"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"b.mha\"\nmaterials = {{ 1 = Watr }}\n"
+    ));
+    assert!(e.contains("no material called `Watr`"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"b.mha\"\nmaterials = {{ one = Water }}\n"
+    ));
+    assert!(e.contains("not a voxel value"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"b.mha\"\nmaterials = {{ 1 = Water, 1 = Air }}\n"
+    ));
+    assert!(e.contains("given twice"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"b.mha\"\nformat = png\nmaterials = {{ 1 = Water }}\n"
+    ));
+    assert!(e.contains("unknown image format"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"b.mha\"\nmaterials = {{ 1 = Water }}\n\
+         [volume inner]\nparent = body\nshape = sphere\nradius = 1\nmaterial = Water\n"
+    ));
+    assert!(e.contains("cannot hold other volumes"), "{e}");
+}

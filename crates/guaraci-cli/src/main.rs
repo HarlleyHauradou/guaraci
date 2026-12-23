@@ -2,6 +2,7 @@
 
 mod check;
 mod data;
+mod image;
 mod info;
 mod run;
 
@@ -57,6 +58,11 @@ enum Command {
         #[command(subcommand)]
         command: data::DataCommand,
     },
+    /// Inspect medical images (MetaImage, NIfTI, DICOM).
+    Image {
+        #[command(subcommand)]
+        command: image::ImageCommand,
+    },
     /// Reference information: units, materials, nuclides.
     Info {
         #[command(subcommand)]
@@ -82,6 +88,7 @@ fn main() -> ExitCode {
             offline,
         }),
         Command::Data { command } => data::run(command),
+        Command::Image { command } => image::run(command),
         Command::Info { command } => info::run(command),
     };
     match result {

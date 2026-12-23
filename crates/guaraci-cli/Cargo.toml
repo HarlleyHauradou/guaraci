@@ -20,4 +20,5 @@ guaraci-units.workspace = true
 clap = { version = "4", features = ["derive"] }
 guaraci-core.workspace = true
 guaraci-cpu.workspace = true
+guaraci-image.workspace = true
 ctrlc = "3"
