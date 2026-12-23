@@ -229,6 +229,15 @@ pub struct Source {
     pub duration: Option<f64>,
     /// What to do with β particles and conversion/Auger electrons.
     pub beta: BetaMode,
+    /// What to do with the alpha particles of a nuclide.
+    pub alpha: BetaMode,
+    /// A nuclide source also emits its radioactive daughters, in secular
+    /// equilibrium with it (`chain = equilibrium`).
+    pub chain: bool,
+    /// The X-rays and Auger electrons of the decay come from an atomic
+    /// relaxation cascade of the electron-capture and internal-conversion
+    /// vacancies (`atomic = cascade`) instead of the mean lines of the library.
+    pub atomic_cascade: bool,
     /// Unit vector of a beam (`direction`); isotropic emission when absent.
     pub direction: Option<[f64; 3]>,
 }
@@ -948,6 +957,29 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
         "off" => BetaMode::Off,
         _ => BetaMode::Transport,
     };
+    let alpha = match r.choice("alpha", &["transport", "local", "off"], "transport", n) {
+        "local" => BetaMode::Local,
+        "off" => BetaMode::Off,
+        _ => BetaMode::Transport,
+    };
+    let chain_given = r.has("chain");
+    let chain = r.choice("chain", &["off", "equilibrium"], "off", n) == "equilibrium";
+    if chain_given && !matches!(emission, Some(Emission::Nuclide { .. })) {
+        n.error(
+            Diagnostic::error("`chain` goes with `nuclide`")
+                .at(r_span(&r, "chain"))
+                .help("the daughters are those of a nuclide; remove `chain` from an `energy` source"),
+        );
+    }
+    let atomic_given = r.has("atomic");
+    let atomic_cascade = r.choice("atomic", &["lines", "cascade"], "lines", n) == "cascade";
+    if atomic_given && !matches!(emission, Some(Emission::Nuclide { .. })) {
+        n.error(
+            Diagnostic::error("`atomic` goes with `nuclide`")
+                .at(r_span(&r, "atomic"))
+                .help("the atomic emissions are those of a nuclide; remove `atomic` from an `energy` source"),
+        );
+    }
     let activity = r.quantity("activity", Kind::Activity, n).map(|q| q.to("Bq"));
     let duration = r.quantity("duration", Kind::Time, n).map(|q| q.to("s"));
     if duration.is_some() && activity.is_none() {
@@ -962,6 +994,9 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
         activity,
         duration,
         beta,
+        alpha,
+        chain,
+        atomic_cascade,
         direction,
     })
 }

@@ -525,6 +525,195 @@ msgstr "Datos de decaimiento"
 msgid "See [chapter 4](04-data.md#reference-tests)."
 msgstr "Vea el [capítulo 4](04-data.md#reference-tests)."
 
+msgid "**Atomic cascade of the decay** (test `decay_cascade_matches_the_library_lines`): I-125, In-111 and Tc-99m in a vacuum world, with cut-offs of 1 keV. The test checks the energy and the number of photons and of electrons that leave the world per decay, with `atomic = cascade` against the library lines (`atomic = lines`). All agree within 3 %; most within 1 %."
+msgstr "**Cascada atómica de la desintegración** (prueba `decay_cascade_matches_the_library_lines`): I-125, In-111 y Tc-99m en un mundo de vacío, con cortes de 1 keV. La prueba verifica la energía y el número de fotones y de electrones que salen del mundo por desintegración, con `atomic = cascade` frente a las líneas de la biblioteca (`atomic = lines`). Todos coinciden dentro del 3 %; la mayoría dentro del 1 %."
+
+msgid "Nuclide"
+msgstr "Nucleido"
+
+msgid "Photons (keV / number)"
+msgstr "Fotones (keV / número)"
+
+msgid "Electrons (keV / number)"
+msgstr "Electrones (keV / número)"
+
+msgid "I-125"
+msgstr ""
+
+msgid "42.0 / 1.61 (both)"
+msgstr "42,0 / 1,61 (ambos)"
+
+msgid "16.7 / 2.70 (lines), 16.7 / 2.67 (cascade)"
+msgstr "16,7 / 2,70 (líneas), 16,7 / 2,67 (cascada)"
+
+msgid "In-111"
+msgstr ""
+
+msgid "405.4 / 2.75 (both)"
+msgstr "405,4 / 2,75 (ambos)"
+
+msgid "33.4 / 1.32 (lines), 33.3 / 1.32 (cascade)"
+msgstr "33,4 / 1,32 (líneas), 33,3 / 1,32 (cascada)"
+
+msgid "Tc-99m"
+msgstr ""
+
+msgid "126.6 / 0.969 (lines), 126.4 / 0.967 (cascade)"
+msgstr "126,6 / 0,969 (líneas), 126,4 / 0,967 (cascada)"
+
+msgid "15.6 / 1.224 (lines), 15.8 / 1.224 (cascade)"
+msgstr "15,6 / 1,224 (líneas), 15,8 / 1,224 (cascada)"
+
+msgid "**Decay chains** (test `decay_chains_in_equilibrium`):"
+msgstr "**Cadenas de desintegración** (prueba `decay_chains_in_equilibrium`):"
+
+msgid "Parent"
+msgstr "Padre"
+
+msgid "Alphas per decay"
+msgstr "Alfas por desintegración"
+
+msgid "Daughters checked"
+msgstr "Hijos verificados"
+
+msgid "Where the chain stops"
+msgstr "Dónde se detiene la cadena"
+
+msgid "Ac-225"
+msgstr ""
+
+msgid "4"
+msgstr ""
+
+msgid "Fr-221, At-217, Bi-213, Po-213, Pb-209"
+msgstr ""
+
+msgid "before Bi-209 (2 × 10¹⁹ years in the library)"
+msgstr "antes del Bi-209 (2 × 10¹⁹ años en la biblioteca)"
+
+msgid "Ra-223"
+msgstr ""
+
+msgid "Rn-219, Po-215, Pb-211, Bi-211, Tl-207"
+msgstr ""
+
+msgid "Pb-207 is stable"
+msgstr "el Pb-207 es estable"
+
+msgid "Pb-212"
+msgstr ""
+
+msgid "1"
+msgstr ""
+
+msgid "Bi-212, Po-212, Tl-208"
+msgstr ""
+
+msgid "Pb-208 is stable"
+msgstr "el Pb-208 es estable"
+
+msgid "No member lives longer than the parent."
+msgstr "Ningún miembro vive más que el padre."
+
+msgid "A Ra-223 source with its chain emits, per decay, the sum of the mean energies of the members in the library weighted by their decays (28.2 MeV) within 1 %, and the energy balance closes."
+msgstr "Una fuente de Ra-223 con su cadena emite, por desintegración, la suma de las energías medias de los miembros en la biblioteca ponderadas por sus desintegraciones (28,2 MeV) dentro del 1 %, y el balance de energía cierra."
+
+msgid "Radionuclides in water spheres (Guaraci × GATE)"
+msgstr "Radionucleidos en esferas de agua (Guaraci × GATE)"
+
+msgid "Benchmark `validation/decay_spheres/`: a source uniform in a water sphere inside a large water world. The quantity is the energy absorbed in the sphere per decay of the parent. GATE 10 uses Geant4's radioactive decay: it follows the whole chain inside each event and relaxes the vacancies with ENSDF and Livermore data, independent of the data of Guaraci."
+msgstr "Benchmark `validation/decay_spheres/`: una fuente uniforme en una esfera de agua dentro de un gran mundo de agua. La magnitud es la energía absorbida en la esfera por desintegración del padre. GATE 10 usa la desintegración radiactiva de Geant4: sigue la cadena entera dentro de cada evento y relaja las vacantes con datos del ENSDF y de Livermore, independientes de los datos de Guaraci."
+
+msgid "Case"
+msgstr "Caso"
+
+msgid "10 µm"
+msgstr ""
+
+msgid "100 µm"
+msgstr ""
+
+msgid "1 mm"
+msgstr ""
+
+msgid "1 cm"
+msgstr ""
+
+msgid "Ac-225 + chain"
+msgstr "Ac-225 + cadena"
+
+msgid "+1.2 %"
+msgstr "+1,2 %"
+
+msgid "+0.4 %"
+msgstr "+0,4 %"
+
+msgid "+0.1 %"
+msgstr "+0,1 %"
+
+msgid "−0.1 %"
+msgstr "−0,1 %"
+
+msgid "Ra-223 + chain"
+msgstr "Ra-223 + cadena"
+
+msgid "+0.7 %"
+msgstr "+0,7 %"
+
+msgid "+0.2 %"
+msgstr "+0,2 %"
+
+msgid "0.0 %"
+msgstr "0,0 %"
+
+msgid "+0.5 %"
+msgstr "+0,5 %"
+
+msgid "I-125, `atomic = cascade`"
+msgstr ""
+
+msgid "−1.2 %"
+msgstr "−1,2 %"
+
+msgid "−2.7 %"
+msgstr "−2,7 %"
+
+msgid "−2.9 %"
+msgstr "−2,9 %"
+
+msgid "−2.1 %"
+msgstr "−2,1 %"
+
+msgid "I-125, `atomic = lines`"
+msgstr ""
+
+msgid "−5.4 %"
+msgstr "−5,4 %"
+
+msgid "−6.3 %"
+msgstr "−6,3 %"
+
+msgid "−6.0 %"
+msgstr "−6,0 %"
+
+msgid "−4.4 %"
+msgstr "−4,4 %"
+
+msgid "The table gives the deviation of Guaraci from GATE."
+msgstr "La tabla da la desviación de Guaraci respecto de GATE."
+
+msgid "**Chains:** alphas, daughters, recoil and the transport from a cell to 1 cm agree within 1.2 %."
+msgstr "**Cadenas:** alfas, hijos, retroceso y el transporte desde una célula hasta 1 cm coinciden dentro del 1,2 %."
+
+msgid "**I-125:** the atomic cascade is within 3 %. The mean lines of the library are 4–6 % low: they carry about 0.6 keV per decay less in Auger electrons below 1 keV."
+msgstr "**I-125:** la cascada atómica queda dentro del 3 %. Las líneas medias de la biblioteca quedan un 4–6 % por debajo: llevan cerca de 0,6 keV por desintegración menos en electrones Auger por debajo de 1 keV."
+
+msgid "![Energy absorbed per decay in water spheres](../_static/validation/decay_spheres.png)"
+msgstr "![Energía absorbida por desintegración en esferas de agua](../_static/validation/decay_spheres.png)"
+
+msgid "Energy absorbed per decay in water spheres"
+msgstr "Energía absorbida por desintegración en esferas de agua"
+
 msgid "Absorbed fractions in spheres (Stabin and Konijnenberg, 2000)"
 msgstr "Fracciones absorbidas en esferas (Stabin y Konijnenberg, 2000)"
 
@@ -600,9 +789,6 @@ msgstr "+5,4 %"
 msgid "+2.8 %"
 msgstr "+2,8 %"
 
-msgid "+1.2 %"
-msgstr "+1,2 %"
-
 msgid "40 keV"
 msgstr ""
 
@@ -642,9 +828,6 @@ msgstr "+1,0 %"
 msgid "+2.3 %"
 msgstr "+2,3 %"
 
-msgid "+0.5 %"
-msgstr "+0,5 %"
-
 msgid "140 keV"
 msgstr ""
 
@@ -653,9 +836,6 @@ msgstr "−2,0 %"
 
 msgid "160 keV"
 msgstr ""
-
-msgid "+0.4 %"
-msgstr "+0,4 %"
 
 msgid "−0.2 %"
 msgstr "−0,2 %"
@@ -777,17 +957,8 @@ msgstr "0,1 g"
 msgid "0.1 MeV"
 msgstr "0,1 MeV"
 
-msgid "−0.1 %"
-msgstr "−0,1 %"
-
-msgid "0.0 %"
-msgstr "0,0 %"
-
 msgid "0.2 MeV"
 msgstr "0,2 MeV"
-
-msgid "+0.1 %"
-msgstr "+0,1 %"
 
 msgid "0.4 MeV"
 msgstr "0,4 MeV"
@@ -797,9 +968,6 @@ msgstr "−0,4 %"
 
 msgid "0.7 MeV"
 msgstr "0,7 MeV"
-
-msgid "+0.2 %"
-msgstr "+0,2 %"
 
 msgid "4 MeV"
 msgstr ""
@@ -1136,9 +1304,6 @@ msgstr "El [benchmark del NaI](https://github.com/HarlleyHauradou/guaraci/tree/m
 
 msgid "Counts per incident photon (10⁶ photons per case; deviation from the mean of the other three codes):"
 msgstr "Cuentas por fotón incidente (10⁶ fotones por caso; desviación respecto de la media de los otros tres códigos):"
-
-msgid "Case"
-msgstr "Caso"
 
 msgid "Quantity"
 msgstr "Magnitud"

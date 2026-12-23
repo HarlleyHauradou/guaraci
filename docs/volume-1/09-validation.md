@@ -179,6 +179,56 @@ With an F-18 source in tissue containing cortical bone:
 
 See [chapter 4](04-data.md#reference-tests).
 
+**Atomic cascade of the decay** (test `decay_cascade_matches_the_library_lines`):
+I-125, In-111 and Tc-99m in a vacuum world, with cut-offs of 1 keV. The test
+checks the energy and the number of photons and of electrons that leave the
+world per decay, with `atomic = cascade` against the library lines
+(`atomic = lines`). All agree within 3 %; most within 1 %.
+
+| Nuclide | Photons (keV / number) | Electrons (keV / number) |
+|---|---|---|
+| I-125 | 42.0 / 1.61 (both) | 16.7 / 2.70 (lines), 16.7 / 2.67 (cascade) |
+| In-111 | 405.4 / 2.75 (both) | 33.4 / 1.32 (lines), 33.3 / 1.32 (cascade) |
+| Tc-99m | 126.6 / 0.969 (lines), 126.4 / 0.967 (cascade) | 15.6 / 1.224 (lines), 15.8 / 1.224 (cascade) |
+
+**Decay chains** (test `decay_chains_in_equilibrium`):
+
+| Parent | Alphas per decay | Daughters checked | Where the chain stops |
+|---|---|---|---|
+| Ac-225 | 4 | Fr-221, At-217, Bi-213, Po-213, Pb-209 | before Bi-209 (2 × 10¹⁹ years in the library) |
+| Ra-223 | 4 | Rn-219, Po-215, Pb-211, Bi-211, Tl-207 | Pb-207 is stable |
+| Pb-212 | 1 | Bi-212, Po-212, Tl-208 | Pb-208 is stable |
+
+- No member lives longer than the parent.
+- A Ra-223 source with its chain emits, per decay, the sum of the mean
+  energies of the members in the library weighted by their decays (28.2 MeV)
+  within 1 %, and the energy balance closes.
+
+## Radionuclides in water spheres (Guaraci × GATE)
+
+Benchmark `validation/decay_spheres/`: a source uniform in a water sphere
+inside a large water world. The quantity is the energy absorbed in the sphere
+per decay of the parent. GATE 10 uses Geant4's radioactive decay: it follows
+the whole chain inside each event and relaxes the vacancies with ENSDF and
+Livermore data, independent of the data of Guaraci.
+
+| Case | 10 µm | 100 µm | 1 mm | 1 cm |
+|---|---|---|---|---|
+| Ac-225 + chain | +1.2 % | +0.4 % | +0.1 % | −0.1 % |
+| Ra-223 + chain | +0.7 % | +0.2 % | 0.0 % | +0.5 % |
+| I-125, `atomic = cascade` | −1.2 % | −2.7 % | −2.9 % | −2.1 % |
+| I-125, `atomic = lines` | −5.4 % | −6.3 % | −6.0 % | −4.4 % |
+
+The table gives the deviation of Guaraci from GATE.
+
+- **Chains:** alphas, daughters, recoil and the transport from a cell to 1 cm
+  agree within 1.2 %.
+- **I-125:** the atomic cascade is within 3 %. The mean lines of the library
+  are 4–6 % low: they carry about 0.6 keV per decay less in Auger electrons
+  below 1 keV.
+
+![Energy absorbed per decay in water spheres](../_static/validation/decay_spheres.png)
+
 ## Absorbed fractions in spheres (Stabin and Konijnenberg, 2000)
 
 **Reference:** M.G. Stabin and M.W. Konijnenberg, *Re-evaluation of absorbed

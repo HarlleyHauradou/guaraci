@@ -335,3 +335,29 @@ fn alpha_source_and_cut() {
     let low = MAIN.replace("[world]", "[physics]\nalpha_cut = 0.5 keV\n\n[world]");
     assert!(first_error(&low).contains("alpha_cut"));
 }
+
+#[test]
+fn chain_and_alpha_keys() {
+    let c = config(MAIN).unwrap();
+    assert!(!c.sources[0].chain);
+    assert_eq!(c.sources[0].alpha, BetaMode::Transport);
+    let text = MAIN.replace(
+        "nuclide = Tc99m",
+        "nuclide = Ac-225\nchain = equilibrium\nalpha = local",
+    );
+    let c = config(&text).unwrap();
+    assert!(c.sources[0].chain);
+    assert_eq!(c.sources[0].alpha, BetaMode::Local);
+    // a chain needs a nuclide
+    let lines = MAIN.replace("nuclide = Tc99m", "energy = 140 keV\nchain = equilibrium");
+    assert!(first_error(&lines).contains("chain"));
+}
+
+#[test]
+fn atomic_key() {
+    assert!(!config(MAIN).unwrap().sources[0].atomic_cascade);
+    let text = MAIN.replace("nuclide = Tc99m", "nuclide = Tc99m\natomic = cascade");
+    assert!(config(&text).unwrap().sources[0].atomic_cascade);
+    let lines = MAIN.replace("nuclide = Tc99m", "energy = 140 keV\natomic = cascade");
+    assert!(first_error(&lines).contains("atomic"));
+}

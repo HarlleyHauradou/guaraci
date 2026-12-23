@@ -307,6 +307,118 @@ fn alpha_bragg_curve_in_water() {
     assert!((36..=41).contains(&peak), "peak at voxel {peak}");
 }
 
+/// Decay chains in secular equilibrium (ENDF/B-VIII.0): alphas per decay of
+/// the parent, and the energy emitted per decay of the parent against the sum
+/// of the mean energies of the members in the library.
+#[test]
+fn decay_chains_in_equilibrium() {
+    let Some((_, decay)) = data() else { return };
+    let id = |z, a| guaraci_data::NuclideId { z, a, isomer: 0 };
+    // (parent, alphas per decay, main daughters, the one that is left out)
+    for (parent, alphas, daughters, last) in [
+        (
+            id(89, 225),
+            4.0,
+            vec![id(87, 221), id(85, 217), id(83, 213), id(84, 213), id(82, 209)],
+            id(83, 209),
+        ),
+        (
+            id(88, 223),
+            4.0,
+            vec![id(86, 219), id(84, 215), id(82, 211), id(83, 211), id(81, 207)],
+            id(82, 207),
+        ),
+        (
+            id(82, 212),
+            1.0,
+            vec![id(83, 212), id(84, 212), id(81, 208)],
+            id(82, 208),
+        ),
+    ] {
+        let n = &decay[&parent];
+        let (chain, _) = guaraci_core::problem::decay_chain(decay, n);
+        let has = |d| chain.iter().any(|(m, _)| m.id == d);
+        assert!(
+            daughters.iter().all(|&d| has(d)) && !has(last),
+            "{parent}: {:?}",
+            chain.iter().map(|(m, w)| (m.id.to_string(), *w)).collect::<Vec<_>>()
+        );
+        let a: f64 = chain
+            .iter()
+            .map(|(m, w)| w * m.alphas.iter().map(|x| x.intensity).sum::<f64>())
+            .sum();
+        assert!((a - alphas).abs() < 0.01, "{parent}: {a} alphas per decay");
+        assert!(chain.iter().all(|(m, _)| m.half_life <= n.half_life));
+    }
+    // emitted energy of a chain source: all the energy is accounted for, and
+    // it agrees with the mean energies of the library within 1 %
+    let text = "[physics]\nfluorescence = off\n[world]\nmaterial = Water\nsize = 200\n\
+                [volume s]\nshape = sphere\nradius = 50 cm\nmaterial = Water\n\
+                [source]\nnuclide = Ra-223\nchain = equilibrium\nposition = [0, 0, 0]\n\
+                [probe d]\ntype = volume_dose\nvolumes = [s]\n";
+    let Some(p) = problem(text) else { return };
+    let r = run(&p, &options(20_000, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+    let t = &r.total;
+    assert!(((t.emitted - t.deposited - t.escaped) / t.emitted).abs() < 1e-9);
+    let (chain, _) = guaraci_core::problem::decay_chain(decay, &decay[&id(88, 223)]);
+    let library: f64 = chain
+        .iter()
+        .map(|(m, w)| w * (m.mean_electron_energy + m.mean_photon_energy + m.mean_heavy_energy))
+        .sum();
+    let emitted = t.emitted / t.histories as f64;
+    assert!(
+        (emitted / library - 1.0).abs() < 0.01,
+        "emitted {emitted} MeV, library {library} MeV"
+    );
+}
+
+/// The atomic cascade of the electron-capture and conversion vacancies
+/// (`atomic = cascade`) against the mean X-ray and electron lines of the
+/// library: energy and number of the photons and electrons that leave a
+/// vacuum world, per decay (cut-offs of 1 keV).
+#[test]
+fn decay_cascade_matches_the_library_lines() {
+    if relaxation_data().is_none() {
+        return;
+    }
+    let out = |nuclide: &str, atomic: &str| -> Option<[f64; 4]> {
+        let text = format!(
+            "[physics]\nelectron_cut = 1 keV\nphoton_cut = 1 keV\n\
+             [material Vac]\ndensity = 1e-10 g/cm3\ncomposition = {{ H = 1 }}\n\
+             [world]\nmaterial = Vac\nsize = 10\n\
+             [source]\nnuclide = {nuclide}\natomic = {atomic}\nposition = [0, 0, 0]\n"
+        );
+        let p = problem(&text)?;
+        let n = 100_000;
+        let r = run(&p, &options(n, 0), &AtomicU64::new(0), &AtomicBool::new(false));
+        let t = &r.total;
+        assert!(((t.emitted - t.deposited - t.escaped) / t.emitted).abs() < 1e-9);
+        let n = n as f64;
+        Some([
+            t.escaped_energy[0] / n,
+            t.escaped_count[0] as f64 / n,
+            t.escaped_energy[1] / n,
+            t.escaped_count[1] as f64 / n,
+        ])
+    };
+    for nuclide in ["I-125", "In-111", "Tc-99m"] {
+        let (Some(lines), Some(cascade)) = (out(nuclide, "lines"), out(nuclide, "cascade")) else {
+            return;
+        };
+        for (k, what) in ["photon energy", "photons", "electron energy", "electrons"]
+            .iter()
+            .enumerate()
+        {
+            assert!(
+                (cascade[k] / lines[k] - 1.0).abs() < 0.03,
+                "{nuclide}, {what}: cascade {} against lines {}",
+                cascade[k],
+                lines[k]
+            );
+        }
+    }
+}
+
 fn problem(text: &str) -> Option<Problem> {
     let (photon, decay) = data()?;
     let prog = load_str("bench.gci", text, &[MATERIALS])

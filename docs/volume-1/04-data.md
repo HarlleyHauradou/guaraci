@@ -20,7 +20,7 @@ The installation process:
    (source, SHA-256, date, format version, number of entries);
 5. deletes the downloaded file.
 
-The format version of each kind (photo-atomic 2, decay 3, electron 6, atomic
+The format version of each kind (photo-atomic 2, decay 5, electron 6, atomic
 relaxation 1) changes when the stored structures change; data of an older
 format is converted again on first use.
 
@@ -63,18 +63,27 @@ format is converted again on first use.
 
 For each nuclide, Guaraci keeps:
 
-- the half-life and the decay modes (RTYP, branching ratio);
+- the half-life and the decay modes (RTYP, branching ratio, isomeric state
+  of the daughter RFS). The daughter follows from the digits of RTYP: 1 β⁻
+  (Z + 1), 2 β⁺ or electron capture (Z − 1), 3 isomeric transition, 4 α
+  (Z − 2, A − 4), 5 neutron (A − 1), 7 proton (Z − 1, A − 1); 6
+  (spontaneous fission) has no single daughter;
 - the mean energies per decay: light particles ⟨E_LP⟩ (β⁻, β⁺, Auger and
   conversion electrons), electromagnetic ⟨E_EM⟩ and heavy particles ⟨E_HP⟩;
 - the discrete photon lines, with absolute intensity = FD × RI:
-  - STYP 0 becomes **gamma**;
+  - STYP 0 becomes **gamma**, with its internal conversion coefficients:
+    total, K shell and L shell (RICC, RICK, RICL);
   - STYP 9 becomes **X-ray**, or **annihilation** when the energy is within 50 eV of 510.999 keV.
 - the β branches:
   - STYP 1 (β⁻): endpoint = ER, intensity = FD × RI;
   - STYP 2 (β⁺): endpoint = ER − 2mₑc², because for this type ER is the decay
     energy of the branch; intensity = FD × RIS (RI counts β⁺ and electron capture together);
+  - the electron-capture branches: decay energy ER and FD × (RI − RIS) captures
+    per decay. The library does not give the probability of capture in each
+    shell;
   - the transition type (allowed, first-forbidden unique...) for the spectrum shape;
-- the discrete electrons (STYP 8: conversion and Auger) and the mean β energy per decay.
+- the discrete electrons (STYP 8: conversion and Auger) and the mean β energy per decay;
+- the alpha lines (STYP 4): energy ER and intensity FD × RI.
 
 Continuous photon spectra (rare) are flagged but not used yet.
 
@@ -123,6 +132,8 @@ With `GUARACI_TEST_ENDF` pointing to the unpacked files, the tests check:
 | C-14 | no photons; ⟨E_LP⟩ = 49.5 keV |
 | I-131 β⁻ | main branch: endpoint 606.3 keV, 89.6 %; mean β energy 181.9 keV per decay |
 | F-18 β⁺ | 96.7 % positrons, endpoint 633.5 keV |
+| Ac-225 α | 1 alpha per decay, mean energy 5.776 MeV; alphas + recoil = ⟨E_HP⟩ within 1 %; daughter Fr-221 |
+| Bi-213 | daughters Po-213 (β⁻, 97.8 %) and Tl-209 (α, 2.2 %) |
 | water, EEDL | radiative stopping power vs ESTAR (printed); bremsstrahlung spectra normalised, σ_b⟨k⟩ = S_rad within 3 % |
 
 With the installed data (`GUARACI_TEST_DATA`), the test `atomic_relaxation_data` checks:

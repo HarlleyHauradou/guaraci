@@ -2,6 +2,7 @@
 //! to a directory holding `ENDF-B-VIII.0_photoat/` and `ENDF-B-VIII.0_decay/`.
 
 use crate::decay::*;
+use crate::elements::NuclideId;
 use crate::photon::*;
 use std::path::PathBuf;
 
@@ -177,4 +178,85 @@ fn bremsstrahlung_spectra_consistent() {
             assert!(rel.abs() < 0.03, "{} MeV: {rel}", s.energy);
         }
     }
+}
+
+/// Alpha lines and daughters of the decay modes (Ac-225 and Bi-213).
+#[test]
+fn alpha_lines_and_daughters() {
+    let Some(ac) = decay("dec-089_Ac_225.endf") else { return };
+    let total: f64 = ac.alphas.iter().map(|a| a.intensity).sum();
+    assert!(close(total, 1.0, 0.01), "alphas per decay {total}");
+    let mean: f64 = ac.alphas.iter().map(|a| a.energy * a.intensity).sum::<f64>() / total;
+    // ERAV of the alpha spectrum in the file: 5.776 MeV
+    assert!(close(mean, 5.776, 0.002), "mean alpha energy {mean}");
+    // heavy-particle energy = alphas + recoil nuclei (M_alpha / M_daughter)
+    let heavy: f64 = ac
+        .alphas
+        .iter()
+        .map(|a| a.energy * a.intensity * (1.0 + 4.0 / 221.0))
+        .sum();
+    assert!(
+        close(heavy, ac.mean_heavy_energy, 0.01),
+        "{heavy} vs {}",
+        ac.mean_heavy_energy
+    );
+    let fr = NuclideId {
+        z: 87,
+        a: 221,
+        isomer: 0,
+    };
+    assert_eq!(ac.modes.len(), 1);
+    assert_eq!(ac.modes[0].daughter(ac.id), Some(fr));
+
+    let Some(bi) = decay("dec-083_Bi_213.endf") else { return };
+    let mut d: Vec<(NuclideId, f64)> = bi
+        .modes
+        .iter()
+        .map(|m| (m.daughter(bi.id).unwrap(), m.branching))
+        .collect();
+    d.sort_by(|a, b| b.1.total_cmp(&a.1));
+    assert_eq!(
+        d[0].0,
+        NuclideId {
+            z: 84,
+            a: 213,
+            isomer: 0
+        }
+    );
+    assert_eq!(
+        d[1].0,
+        NuclideId {
+            z: 81,
+            a: 209,
+            isomer: 0
+        }
+    );
+    assert!(close(d[0].1 + d[1].1, 1.0, 1e-3));
+    assert!(d[1].1 > 0.01 && d[1].1 < 0.03, "alpha branch of Bi-213: {}", d[1].1);
+}
+
+#[test]
+fn decay_mode_steps() {
+    let m = |rtyp: f64| DecayMode {
+        rtyp,
+        rfs: 0.0,
+        branching: 1.0,
+    };
+    assert_eq!(m(1.0).steps(), vec![1]);
+    assert_eq!(m(1.5).steps(), vec![1, 5]);
+    assert_eq!(m(4.0).steps(), vec![4]);
+    let p = NuclideId {
+        z: 55,
+        a: 137,
+        isomer: 0,
+    };
+    assert_eq!(
+        m(1.5).daughter(p),
+        Some(NuclideId {
+            z: 56,
+            a: 136,
+            isomer: 0
+        })
+    );
+    assert_eq!(m(6.0).daughter(p), None);
 }
