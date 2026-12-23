@@ -56,12 +56,13 @@ guaraci run thyroid      # dose map, uncertainties and a readable report
 ## Features
 
 - **Photon transport** on multi-core CPUs: photoelectric effect per subshell, Compton (Klein-Nishina with S(x,Z), bound electrons), Rayleigh (form factors), pair production; fluorescence X-rays and Auger electrons from the EADL.
-- **Electron and positron transport** (mixed condensed history): Bethe stopping powers with ICRU 37 mean excitation energies, δ-rays, bremsstrahlung, multiple scattering, β spectra from Fermi theory, annihilation.
-- **Radionuclide sources** from ENDF/B-VIII.0 decay data (3821 nuclides), downloaded from the official source on first use — no third-party data is redistributed.
+- **Electron and positron transport** (mixed condensed history): Bethe stopping powers with ICRU 37 mean excitation energies, δ-rays, bremsstrahlung, multiple scattering, energy-loss straggling, β spectra from Fermi theory, annihilation in flight and at rest.
+- **Alpha transport**: ICRU 49 stopping powers, straggling, multiple scattering; alpha lines of the decay library.
+- **Radionuclide sources** from ENDF/B-VIII.0 decay data (3821 nuclides), downloaded from the official source on first use — no third-party data is redistributed. Decay chains in secular equilibrium (Ac-225, Ra-223, Pb-212...) and an atomic cascade of the decay vacancies for Auger emitters.
 - **Human-readable input** with units (`15 mm`, `3.7 GBq`), includes, and error messages that point at the line and suggest the fix.
 - **372 materials** from PNNL-15870 Rev. 1.
 - **Probes**: 3D dose maps (MetaImage), dose in volumes, fluence spectra, pulse-height spectra — all with statistical uncertainties.
-- **Validated**: μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000); exact energy conservation; results independent of the thread count.
+- **Validated**: μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000); cross-validated against GATE 10, EGSnrc and FLUKA (vials, slabs, NaI spectra, alpha Bragg curves, decay chains); exact energy conservation; results independent of the thread count.
 
 In development: voxelised phantoms (CT/DICOM), CUDA backend, graphical interface.
 
@@ -112,7 +113,7 @@ in APA and BibTeX:
 @software{guaraci,
   author  = {Hauradou, Harlley},
   title   = {Guaraci: Monte Carlo radiation transport on CPU and GPU},
-  version = {0.2.1},
+  version = {0.3.0},
   year    = {2026},
   url     = {https://github.com/HarlleyHauradou/guaraci}
 }
