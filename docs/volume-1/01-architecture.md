@@ -7,6 +7,7 @@ Guaraci is a Cargo *workspace* with one crate per responsibility:
 | `guaraci-units` | physical quantities with dimensions; unit table | done |
 | `guaraci-input` | the `.gci` language: parser, `include`, diagnostics, typed configuration | done |
 | `guaraci-data` | ENDF-6 reader, download, conversion and cache of the data | done |
+| `guaraci-image` | medical images: MetaImage, NIfTI-1 and DICOM | done |
 | `guaraci-cli` | the `guaraci` program | done |
 | `guaraci-core` | physics, geometry, sources, probes (no I/O) | done (photons) |
 | `guaraci-cpu` | parallel CPU engine | done |

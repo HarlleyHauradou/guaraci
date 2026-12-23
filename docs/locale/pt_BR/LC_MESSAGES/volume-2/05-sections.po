@@ -258,14 +258,14 @@ msgstr ""
 msgid "`shape`*"
 msgstr ""
 
-msgid "`box`, `sphere`, `cylinder`, `ellipsoid`"
+msgid "`box`, `sphere`, `cylinder`, `ellipsoid`, `voxels`"
 msgstr ""
 
 msgid "shape"
 msgstr "forma"
 
-msgid "material"
-msgstr ""
+msgid "material (not for `voxels`)"
+msgstr "material (não para `voxels`)"
 
 msgid "`parent`"
 msgstr ""
@@ -314,6 +314,60 @@ msgstr ""
 
 msgid "`semi_axes` (semi-axes along x, y, z)"
 msgstr "`semi_axes` (semieixos ao longo de x, y, z)"
+
+msgid "`voxels`"
+msgstr ""
+
+msgid "`image`, `materials`, `format` (see below)"
+msgstr "`image`, `materials`, `format` (veja abaixo)"
+
+msgid "Voxelised volumes"
+msgstr "Volumes voxelizados"
+
+msgid "A volume with `shape = voxels` is a box filled by the voxels of an image (a label map: each voxel value is a whole number naming a material):"
+msgstr "Um volume com `shape = voxels` é uma caixa preenchida pelos voxels de uma imagem (um mapa de rótulos: cada valor de voxel é um número inteiro que dá nome a um material):"
+
+msgid "`image`*"
+msgstr ""
+
+msgid "text"
+msgstr "texto"
+
+msgid "image file (MetaImage `.mhd`/`.mha`, NIfTI `.nii`/`.nii.gz`) or DICOM folder, relative to the input file"
+msgstr "arquivo de imagem (MetaImage `.mhd`/`.mha`, NIfTI `.nii`/`.nii.gz`) ou pasta DICOM, relativo ao arquivo de entrada"
+
+msgid "`materials`*"
+msgstr ""
+
+msgid "table"
+msgstr "tabela"
+
+msgid "material of each voxel value; every value in the image must be listed"
+msgstr "material de cada valor de voxel; todo valor da imagem deve estar na lista"
+
+msgid "`format`"
+msgstr ""
+
+msgid "`metaimage`, `nifti`, `dicom`"
+msgstr ""
+
+msgid "when the file name does not tell"
+msgstr "quando o nome do arquivo não diz"
+
+msgid "centre of the image box (default `[0, 0, 0]`)"
+msgstr "centro da caixa da imagem (padrão `[0, 0, 0]`)"
+
+msgid "The size of the box comes from the image; the image's own position in the patient frame is not used."
+msgstr "O tamanho da caixa vem da imagem; a posição da própria imagem no sistema do paciente não é usada."
+
+msgid "The image must be aligned with the patient axes (any order and sign); oblique images must be resampled first."
+msgstr "A imagem deve estar alinhada aos eixos do paciente (em qualquer ordem e sinal); imagens oblíquas devem ser reamostradas antes."
+
+msgid "A voxelised volume cannot hold other volumes."
+msgstr "Um volume voxelizado não pode conter outros volumes."
+
+msgid "`guaraci check` reads the image and shows its size; `guaraci image info` describes any image."
+msgstr "`guaraci check` lê a imagem e mostra o seu tamanho; `guaraci image info` descreve qualquer imagem."
 
 msgid "`[material <name>]`"
 msgstr ""

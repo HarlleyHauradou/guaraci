@@ -72,6 +72,12 @@ msgstr ""
 msgid "folder where the data is stored"
 msgstr "pasta onde os dados ficam"
 
+msgid "`guaraci image info <file> [--format f]`"
+msgstr ""
+
+msgid "size, voxel spacing, extent, orientation and value range of a MetaImage, NIfTI or DICOM image"
+msgstr "tamanho, espaçamento dos voxels, extensão, orientação e faixa de valores de uma imagem MetaImage, NIfTI ou DICOM"
+
 msgid "`guaraci info units`"
 msgstr ""
 

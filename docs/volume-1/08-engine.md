@@ -15,6 +15,8 @@ Module `geometry.rs`. The volumes form a tree whose root is the world.
 - **Overlap check:** before running, 5000 points of each surface are tested.
   A point outside the mother means the volume sticks out of its mother; a point
   inside a sister means an overlap. The idea is that of Geant4's `CheckOverlaps`.
+- **Voxels:** a box volume can be filled by a voxel grid; see
+  [chapter 10](10-voxels.md).
 
 ## Random number generators
 

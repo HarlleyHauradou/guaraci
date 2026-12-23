@@ -1,8 +1,8 @@
 # Volume I — Technical Manual
 
 How Guaraci computes: architecture, units, input reading, nuclear data,
-materials, photon physics, electron and positron physics, transport engine
-and validation.
+materials, photon physics, electron and positron physics, transport engine,
+validation, and voxelised geometry.
 
 ```{toctree}
 :maxdepth: 2
@@ -16,4 +16,5 @@ and validation.
 07-electrons
 08-engine
 09-validation
+10-voxels
 ```
