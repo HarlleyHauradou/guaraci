@@ -56,12 +56,13 @@ guaraci run thyroid      # mapa de dosis, incertidumbres y un informe legible
 ## Características
 
 - **Transporte de fotones** en CPU multinúcleo: efecto fotoeléctrico por subcapa, Compton (Klein-Nishina con S(x,Z), electrones ligados), Rayleigh (factores de forma), producción de pares; rayos X de fluorescencia y electrones Auger del EADL.
-- **Transporte de electrones y positrones** (historia condensada mixta): poder de frenado de Bethe con las energías medias de excitación de ICRU 37, rayos δ, bremsstrahlung, dispersión múltiple, espectros β según la teoría de Fermi, aniquilación.
-- **Fuentes radiactivas** a partir de los datos de decaimiento de ENDF/B-VIII.0 (3821 nucleidos), descargados de la fuente oficial en el primer uso; no se redistribuye ningún dato de terceros.
+- **Transporte de electrones y positrones** (historia condensada mixta): poder de frenado de Bethe con las energías medias de excitación de ICRU 37, rayos δ, bremsstrahlung, dispersión múltiple, fluctuación de la pérdida de energía (straggling), espectros β según la teoría de Fermi, aniquilación en vuelo y en reposo.
+- **Transporte de alfas:** poder de frenado del ICRU 49, straggling, dispersión múltiple; líneas alfa de la biblioteca de desintegración.
+- **Fuentes radiactivas** a partir de los datos de decaimiento de ENDF/B-VIII.0 (3821 nucleidos), descargados de la fuente oficial en el primer uso; no se redistribuye ningún dato de terceros. Cadenas de desintegración en equilibrio secular (Ac-225, Ra-223, Pb-212...) y cascada atómica de las vacantes de la desintegración para emisores Auger.
 - **Entrada legible** con unidades (`15 mm`, `3.7 GBq`), inclusión de archivos y mensajes de error que señalan la línea y sugieren la corrección.
 - **372 materiales** del PNNL-15870 Rev. 1.
 - **Probes:** mapas de dosis 3D (MetaImage), dosis en volúmenes, espectros de fluencia y espectros de altura de pulso, todos con incertidumbre estadística.
-- **Validación:** μ/ρ dentro del 0,4 % de NIST XCOM; poder de frenado y alcance dentro del 1,1 % de NIST ESTAR; fracciones absorbidas de fotones y electrones en esferas comparadas con Stabin & Konijnenberg (2000); conservación exacta de la energía; resultados independientes del número de hilos.
+- **Validación:** μ/ρ dentro del 0,4 % de NIST XCOM; poder de frenado y alcance dentro del 1,1 % de NIST ESTAR; fracciones absorbidas de fotones y electrones en esferas comparadas con Stabin & Konijnenberg (2000); validación cruzada con GATE 10, EGSnrc y FLUKA (viales, placas, espectros en NaI, curvas de Bragg de alfas, cadenas de desintegración); conservación exacta de la energía; resultados independientes del número de hilos.
 
 En desarrollo: fantomas vóxel (CT/DICOM), backend CUDA e interfaz gráfica.
 
@@ -114,7 +115,7 @@ la referencia en APA y BibTeX:
 @software{guaraci,
   author  = {Hauradou, Harlley},
   title   = {Guaraci: Monte Carlo radiation transport on CPU and GPU},
-  version = {0.2.1},
+  version = {0.3.0},
   year    = {2026},
   url     = {https://github.com/HarlleyHauradou/guaraci}
 }
