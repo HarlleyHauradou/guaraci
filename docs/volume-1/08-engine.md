@@ -29,6 +29,14 @@ Module `rng.rs`. All of them produce uniform numbers in (0, 1) with 53 bits.
 | `pcg` | PCG64 XSL-RR 128/64 (O'Neill) | statistical moments |
 | `mt19937` | 32-bit Mersenne Twister | 10000th output for seed 5489 (C++ standard) |
 
+Without `seed` in the input, the seed is 42, so that the same input always
+gives the same result. The period does not depend on the seed: 2¹²⁸ numbers
+per key for Philox, 2²⁵⁶ − 1 for Xoshiro256++, 2¹²⁸ for PCG64 and 2¹⁹⁹³⁷ − 1
+for MT19937. The seed is the key of Philox; for the others it goes through
+SplitMix64 before it becomes the state, so a small seed such as 1 or 42 is
+as good as any. (Seeds that shorten the period are a problem of
+multiplicative congruential generators, which Guaraci does not use.)
+
 ## Parallelism and reproducibility
 
 Histories are split into fixed blocks of 1000. Block b always uses stream b of

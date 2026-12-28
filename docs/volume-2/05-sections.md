@@ -7,7 +7,7 @@ Keys marked with * are required. The default value applies when the key is omitt
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `histories` | whole number | 1000000 | histories (simulated decays) |
-| `seed` | whole number | 1 | seed of the random number generator |
+| `seed` | whole number | 42 | seed of the random number generator |
 | `rng` | `philox`, `xoshiro`, `pcg`, `mt19937` | `philox` | random number generator |
 | `backend` | `cpu`, `cuda` | `cpu` | where to compute |
 | `threads` | whole number | 0 (all cores) | CPU threads |

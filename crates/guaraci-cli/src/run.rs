@@ -655,6 +655,44 @@ fn summary(p: &Problem, r: &Results) -> String {
     o
 }
 
+/// Where the number of decays (or the activity) of each source comes from,
+/// and how the doses follow from it.
+fn normalisation_detail(c: &Config, p: &Problem) -> String {
+    use guaraci_input::config::Placement;
+    let mut o = String::new();
+    if matches!(p.normalization, Normalization::PerDecay) {
+        return o;
+    }
+    for s in &c.sources {
+        let what = match (s.activity, s.duration, s.decays) {
+            (_, _, Some(d)) => format!("cumulated activity {:.6e} MBq·h = {d:.6e} decays", d / 3.6e9),
+            (Some(a), Some(t), _) => format!(
+                "activity {:.6e} MBq × duration {:.6e} h = {:.6e} decays",
+                a / 1e6,
+                t / 3600.0,
+                a * t
+            ),
+            (Some(a), None, _) => format!("activity {:.6e} MBq", a / 1e6),
+            _ => continue,
+        };
+        let _ = writeln!(o, "  {}: {what}", s.name);
+        if let Placement::Map { image, .. } = &s.placement {
+            let _ = writeln!(
+                o,
+                "    the activity map \"{}\" only gives how the decays are shared among its voxels \
+                 (its values are relative); the total comes from the line above",
+                image.node
+            );
+        }
+    }
+    let rule = match p.normalization {
+        Normalization::Total { .. } => "dose = energy deposited per decay × decays ÷ mass",
+        _ => "dose rate = energy deposited per decay × activity (decays/s) ÷ mass",
+    };
+    let _ = writeln!(o, "  {rule}");
+    o
+}
+
 #[allow(clippy::too_many_arguments)]
 fn report_text(
     c: &Config,
@@ -739,10 +777,10 @@ fn report_text(
             Normalization::PerDecay => "Results are per decay (no activity given).".to_string(),
             Normalization::PerSecond { activity } =>
                 format!("Results are per second for a total activity of {activity:.6e} Bq (dose rates)."),
-            Normalization::Total { decays } =>
-                format!("Results are totals for {decays:.6e} decays (activity × duration, or cumulated activity)."),
+            Normalization::Total { decays } => format!("Results are totals for {decays:.6e} decays."),
         }
     );
+    let _ = write!(o, "{}", normalisation_detail(c, p));
 
     let t = &r.total;
     let n = t.histories.max(1) as f64;
@@ -827,4 +865,31 @@ fn report_text(
     );
     let _ = writeln!(o, "  - The dose in a voxel cut by a boundary is the mean over the materials it contains (mass from 27 points per voxel).");
     o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The report says where the number of decays comes from.
+    #[test]
+    fn normalisation_names_the_cumulated_activity() {
+        let Some(dir) = std::env::var_os("GUARACI_TEST_DATA").map(PathBuf::from) else {
+            return;
+        };
+        let photon = load_photon(&dir, "endfb8").unwrap().1;
+        let text = "[world]\nmaterial = Water\nsize = 10 cm\n\
+                    [source]\nenergy = 100 keV\nposition = [0, 0, 0]\ncumulated_activity = 2 MBq*h\n";
+        let prog = guaraci_input::load_str("n.gci", text, BUILTINS)
+            .map_err(|(_, d)| d)
+            .unwrap();
+        let c = Config::from_program(&prog).unwrap();
+        let p = Problem::build(&c, &photon, None, None, None).unwrap();
+        let s = normalisation_detail(&c, &p);
+        assert!(
+            s.contains("cumulated activity 2.000000e0 MBq·h = 7.200000e9 decays"),
+            "{s}"
+        );
+        assert!(s.contains("dose = energy deposited per decay × decays ÷ mass"), "{s}");
+    }
 }

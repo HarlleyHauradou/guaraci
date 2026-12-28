@@ -14,7 +14,7 @@ guaraci image info spect.mha
 | Input | What it shows | What to look at |
 |---|---|---|
 | `ct_beam.gci` | CT in HU → tissues and densities (Schneider et al. 2000); a 200 keV point source | `ct_beam_results/dose.nii.gz` opened over `ct.mha` (3D Slicer, ITK-SNAP): it lies on the CT without moving; less dose beyond the spine, more reach through the lungs |
-| `organs_lu177.gci` | label map with organs; Lu-177 in the liver; `cumulated_activity` | `organs.csv`: the liver gets by far the largest dose (about 0.12 Gy); `dvh.csv`: every column starts at 1 and falls |
+| `organs_lu177.gci` | label map with organs; Lu-177 in the liver; `cumulated_activity` | `organs.csv`: the liver gets by far the largest dose (about 210 Gy, since the whole 7.4 GBq is placed in the liver and never leaves it); `dvh.csv`: every column starts at 1 and falls |
 | `spect_lu177.gci` | activity map on 8 mm voxels over the 4 mm CT | no warning about activity outside the patient; in `dose.nii.gz` the kidneys (activity 30) are about 3 times hotter than the liver (activity 10) |
 | `saf.gci` | specific absorbed fractions, 100 keV photons in the liver | `saf.csv`: liver ← liver is the largest SAF |
 

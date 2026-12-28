@@ -19,7 +19,11 @@ image = "ct.mha"
 nuclide = Lu-177
 activity_map = "spect.mha"
 in = patient
-cumulated_activity = 7400 MBq*h
+# Time-integrated activity Ã = ∫A(t) dt, the number of decays. For 7.4 GBq of
+# Lu-177 that stays until it decays (no biological elimination):
+# Ã = A0 · T½ / ln 2 = 7400 MBq × 159.5 h / 0.693 ≈ 1.70e6 MBq·h.
+# For a real patient, use the Ã of the dosimetry protocol (fit of the SPECTs).
+cumulated_activity = 1.70e6 MBq*h
 
 [probe dose]
 type = dose_grid

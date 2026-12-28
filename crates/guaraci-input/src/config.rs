@@ -550,7 +550,7 @@ fn empty(kind: &str) -> Section {
 fn read_run(s: &Section, n: &mut Notes) -> Run {
     let mut r = Reader::new(s);
     let histories = r.count_or("histories", 1_000_000, n);
-    let seed = r.count_or("seed", 1, n);
+    let seed = r.count_or("seed", 42, n);
     let backend = match r.choice("backend", &["cpu", "cuda"], "cpu", n) {
         "cuda" => Backend::Cuda,
         _ => Backend::Cpu,

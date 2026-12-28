@@ -39,7 +39,7 @@ msgstr "histórias (decaimentos simulados)"
 msgid "`seed`"
 msgstr ""
 
-msgid "1"
+msgid "42"
 msgstr ""
 
 msgid "seed of the random number generator"
