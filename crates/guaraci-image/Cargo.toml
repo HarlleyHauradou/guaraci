@@ -1,0 +1,17 @@
+[package]
+name = "guaraci-image"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Medical image formats for Guaraci: MetaImage, NIfTI-1 and DICOM"
+
+[dependencies]
+thiserror.workspace = true
+flate2 = "1"
+dicom-object = "0.10"
+dicom-dictionary-std = "0.10"
+dicom-core = "0.10"

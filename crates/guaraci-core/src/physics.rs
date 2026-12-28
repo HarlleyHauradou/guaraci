@@ -52,7 +52,7 @@ impl Grid {
 }
 
 #[inline]
-fn lerp(v: &[f64], (i, f): (usize, f64)) -> f64 {
+pub fn lerp(v: &[f64], (i, f): (usize, f64)) -> f64 {
     v[i] + (v[i + 1] - v[i]) * f
 }
 

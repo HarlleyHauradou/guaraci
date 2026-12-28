@@ -105,6 +105,16 @@ pub enum Shape {
     Ellipsoid {
         semi_axes: [f64; 3],
     },
+    /// A box filled by the voxels of an image (a label map: each voxel value
+    /// names a material); its size comes from the image.
+    Voxels {
+        /// Path of the image, relative to the input file.
+        image: Spanned<String>,
+        /// `metaimage`, `nifti` or `dicom`; guessed from the name when absent.
+        format: Option<Spanned<String>>,
+        /// Voxel value → material.
+        materials: Vec<(u32, Spanned<String>)>,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -644,8 +654,30 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
             let a = r.require_vec3("semi_axes", Kind::Length, n);
             Some(Shape::Ellipsoid { semi_axes: cm3(a?) })
         }
+        "voxels" => {
+            let image = r.require_text("image", "\"phantom.nii.gz\"", n);
+            let format = r.text("format", n);
+            if let Some(f) = &format {
+                if !matches!(
+                    f.node.to_ascii_lowercase().as_str(),
+                    "metaimage" | "mhd" | "mha" | "nifti" | "nii" | "dicom" | "dcm"
+                ) {
+                    n.error(
+                        Diagnostic::error(format!("unknown image format `{}`", f.node))
+                            .at(f.span)
+                            .label("formats: metaimage, nifti, dicom"),
+                    );
+                }
+            }
+            let materials = read_label_table(r, "materials", n);
+            Some(Shape::Voxels {
+                image: image?,
+                format,
+                materials: materials?,
+            })
+        }
         _ => {
-            let opts = ["box", "sphere", "cylinder", "ellipsoid"];
+            let opts = ["box", "sphere", "cylinder", "ellipsoid", "voxels"];
             n.error(
                 Diagnostic::error(format!("unknown shape `{}`", shape.node))
                     .at(shape.span)
@@ -655,6 +687,74 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
             None
         }
     }
+}
+
+/// A table from voxel values (non-negative integers) to names:
+/// `materials = { 0 = Air, 1 = Water }`.
+fn read_label_table(r: &mut Reader, key: &'static str, n: &mut Notes) -> Option<Vec<(u32, Spanned<String>)>> {
+    let Some(e) = r.entry(key, n) else {
+        n.error(
+            Diagnostic::error(format!("{} needs `{key}`", r.title()))
+                .at(r.section.header_span)
+                .help(format!(
+                    "give the material of each voxel value: `{key} = {{ 0 = Air, 1 = Water }}`"
+                )),
+        );
+        return None;
+    };
+    let ValueKind::Table(entries) = &e.value.kind else {
+        n.error(
+            Diagnostic::error(format!("`{key}` should be a table, not {}", e.value.kind.describe()))
+                .at(e.value.span)
+                .help(format!("write `{key} = {{ 0 = Air, 1 = Water }}`")),
+        );
+        return None;
+    };
+    let mut out: Vec<(u32, Spanned<String>)> = Vec::new();
+    let mut ok = true;
+    for en in entries {
+        let Ok(label) = en.key.node.parse::<u32>() else {
+            n.error(
+                Diagnostic::error(format!("`{}` is not a voxel value", en.key.node))
+                    .at(en.key.span)
+                    .label("expected a whole number, as stored in the image"),
+            );
+            ok = false;
+            continue;
+        };
+        let name = match &en.value.kind {
+            ValueKind::Word(w) | ValueKind::Str(w) => w.clone(),
+            other => {
+                n.error(
+                    Diagnostic::error(format!("expected a name for value {label}, not {}", other.describe()))
+                        .at(en.value.span),
+                );
+                ok = false;
+                continue;
+            }
+        };
+        if let Some(prev) = out.iter().find(|(l, _)| *l == label) {
+            n.error(
+                Diagnostic::error(format!("voxel value {label} is given twice"))
+                    .at(en.key.span)
+                    .related(prev.1.span, "first value"),
+            );
+            ok = false;
+            continue;
+        }
+        out.push((
+            label,
+            Spanned {
+                node: name,
+                span: en.value.span,
+            },
+        ));
+    }
+    if out.is_empty() && ok {
+        n.error(Diagnostic::error(format!("`{key}` is empty")).at(e.value.span));
+        return None;
+    }
+    ok.then_some(out)
 }
 
 fn r_span(r: &Reader, key: &str) -> Span {
@@ -671,7 +771,12 @@ fn read_volume(s: &Section, n: &mut Notes) -> Option<Volume> {
     let mut r = Reader::new(s);
     let parent = r.text("parent", n);
     let shape = read_shape(&mut r, n);
-    let material = r.require_text("material", "Water", n);
+    // a voxelised volume takes its materials from `materials`; the first one
+    // stands for the volume where one material is needed
+    let material = match &shape {
+        Some(Shape::Voxels { materials, .. }) => materials.first().map(|m| m.1.clone()),
+        _ => r.require_text("material", "Water", n),
+    };
     let center = r.vec3("center", Kind::Length, n).map(cm3).unwrap_or([0.0; 3]);
     r.finish(n);
     if name.node.eq_ignore_ascii_case("world") {
@@ -1173,7 +1278,24 @@ fn check_references(
                     .related(prev.name.span, "first definition"),
             );
         }
-        check_mat(&v.material, n);
+        match &v.shape {
+            Shape::Voxels { materials, .. } => {
+                for (_, m) in materials {
+                    check_mat(m, n);
+                }
+                if let Some(child) = volumes
+                    .iter()
+                    .find(|o| o.parent.as_ref().is_some_and(|p| p.node == v.name.node))
+                {
+                    n.error(
+                        Diagnostic::error(format!("voxelised volume `{}` cannot hold other volumes", v.name.node))
+                            .at(child.parent.as_ref().unwrap().span)
+                            .help("put the volume next to the voxels instead, or draw it into the image"),
+                    );
+                }
+            }
+            _ => check_mat(&v.material, n),
+        }
         if let Some(p) = &v.parent {
             check_vol(p, n, true);
             if p.node == v.name.node {

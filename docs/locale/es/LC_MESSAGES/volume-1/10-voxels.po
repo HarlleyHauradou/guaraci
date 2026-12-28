@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "10. Voxelised geometry and medical images"
+msgstr "10\\. Geometría voxelizada e imágenes médicas"
+
+msgid "Patient images and reference phantoms describe the body as a regular grid of voxels. Guaraci places such a grid in a box volume of the geometry tree (a phantom in a room of air, for example) and transports particles through it without stopping at every voxel face."
+msgstr "Las imágenes de pacientes y los maniquíes de referencia describen el cuerpo como una rejilla regular de vóxeles. Guaraci coloca esa rejilla en un volumen en caja del árbol de geometría (un maniquí en una sala de aire, por ejemplo) y transporta las partículas a través de ella sin detenerse en cada cara de vóxel."
+
+msgid "The grid"
+msgstr "La rejilla"
+
+msgid "Module `voxel.rs`. A `VoxelGrid` holds:"
+msgstr "Módulo `voxel.rs`. Una `VoxelGrid` guarda:"
+
+msgid "the number of voxels along x, y and z and their size;"
+msgstr "el número de vóxeles a lo largo de x, y y z y su tamaño;"
+
+msgid "one material index per voxel (16 bits, x fastest), into the list of materials of the grid;"
+msgstr "un índice de material por vóxel (16 bits, x más rápido), en la lista de materiales de la rejilla;"
+
+msgid "a **distance map**: for every voxel, the largest radius `m` (in voxels, up to 255) such that every voxel within Chebyshev distance `m` has its material."
+msgstr "un **mapa de distancias**: para cada vóxel, el mayor radio `m` (en vóxeles, hasta 255) tal que todo vóxel a una distancia de Chebyshev de hasta `m` tiene su material."
+
+msgid "The grid coordinates are local to the centre of its box. A voxelised volume has no daughters (the input and the overlap check refuse them). Its material at a point is that of the voxel holding the point, so the transport asks the geometry for the material at the particle's position instead of using one material per volume."
+msgstr "Las coordenadas de la rejilla son locales al centro de su caja. Un volumen voxelizado no tiene hijos (la entrada y la comprobación de solapamiento los rechazan). Su material en un punto es el del vóxel que contiene el punto; por eso el transporte pide a la geometría el material en la posición de la partícula, en lugar de usar un material por volumen."
+
+msgid "The distance map is built once, by a breadth-first sweep over the 26 neighbours of each voxel. The seeds, at 0, are the voxels next to a voxel of another material. The Chebyshev distance to the nearest seed is exactly the radius `m`: a voxel of another material at distance `m′` would put a seed at distance `m′ − 1` on the straight path to it."
+msgstr "El mapa de distancias se construye una vez, con un barrido en anchura sobre los 26 vecinos de cada vóxel. Las semillas, en 0, son los vóxeles vecinos de un vóxel de otro material. La distancia de Chebyshev a la semilla más cercana es exactamente el radio `m`: un vóxel de otro material a la distancia `m′` pondría una semilla a la distancia `m′ − 1` en el camino recto hasta él."
+
+msgid "Photons: delta tracking"
+msgstr "Fotones: seguimiento delta"
+
+msgid "Inside a grid, photons use **delta (Woodcock) tracking**:"
+msgstr "Dentro de una rejilla, los fotones usan el **seguimiento delta (Woodcock)**:"
+
+msgid "at each point of the energy grid, the largest attenuation coefficient of the materials present, μ_max, is stored once;"
+msgstr "en cada punto de la rejilla de energía, el mayor coeficiente de atenuación de los materiales presentes, μ_max, se guarda una vez;"
+
+msgid "the free path is sampled with μ_max;"
+msgstr "el recorrido libre se muestrea con μ_max;"
+
+msgid "at the collision point, the collision is real with probability μ(voxel)/μ_max; otherwise it is a virtual collision, and the photon goes on with the same energy and direction."
+msgstr "en el punto de colisión, la colisión es real con probabilidad μ(vóxel)/μ_max; si no, es una colisión virtual, y el fotón sigue con la misma energía y dirección."
+
+msgid "The photon leaves the grid by the distance to the surface of its box only. The cost no longer depends on the number of voxels crossed, but on how much μ_max exceeds the local μ. Since the attenuation tables are interpolated linearly between grid points, the interpolated maximum bounds every interpolated μ, so the sampling is exact."
+msgstr "El fotón sale de la rejilla solo por la distancia a la superficie de su caja. El coste deja de depender del número de vóxeles atravesados y pasa a depender de cuánto excede μ_max al μ local. Como las tablas de atenuación se interpolan linealmente entre los puntos de la rejilla, el máximo interpolado acota todo μ interpolado, y el muestreo es exacto."
+
+msgid "Charged particles: steps up to the next material"
+msgstr "Partículas cargadas: pasos hasta el siguiente material"
+
+msgid "Electrons, positrons and alphas keep their condensed-history steps (chapter 7). Inside a grid:"
+msgstr "Electrones, positrones y alfas mantienen sus pasos de historia condensada (capítulo 7). Dentro de una rejilla:"
+
+msgid "**Distance to the boundary:** the distance to the first voxel of another material along the direction. The voxels are walked one by one (Amanatides & Woo, 1987) up to that voxel, up to the grid surface, or up to the length of the step being tried, whichever comes first."
+msgstr "**Distancia a la frontera:** la distancia al primer vóxel de otro material a lo largo de la dirección. Los vóxeles se recorren uno a uno (Amanatides & Woo, 1987) hasta ese vóxel, hasta la superficie de la rejilla o hasta la longitud del paso en prueba, lo que llegue primero."
+
+msgid "**Safety:** the distance from the point to the faces of the cube of `2m + 1` voxels around its voxel, all of one material, with `m` read from the distance map. It is never larger than the true distance to another material, and it is exact when the nearest boundary is along an axis."
+msgstr "**Distancia de seguridad:** la distancia del punto a las caras del cubo de `2m + 1` vóxeles alrededor de su vóxel, todos de un solo material, con `m` leído del mapa de distancias. Nunca es mayor que la distancia real a otro material, y es exacta cuando la frontera más cercana está a lo largo de un eje."
+
+msgid "Neighbouring voxels of the same material therefore form one region: they do not shorten the steps."
+msgstr "Los vóxeles vecinos del mismo material forman, así, una sola región: no acortan los pasos."
+
+msgid "Masses"
+msgstr "Masas"
+
+msgid "The `volume_dose` probe takes the mass of a voxelised volume as the sum of voxel volume × density over its voxels; the `dose_grid` probe takes the density at each of its 27 points per cell from the voxel holding the point."
+msgstr "La probe `volume_dose` toma la masa de un volumen voxelizado como la suma de volumen del vóxel × densidad sobre sus vóxeles; la probe `dose_grid` toma la densidad en cada uno de sus 27 puntos por celda del vóxel que contiene el punto."
+
+msgid "Images"
+msgstr "Imágenes"
+
+msgid "Crate `guaraci-image`. The readers return one image type:"
+msgstr "Crate `guaraci-image`. Los lectores devuelven un solo tipo de imagen:"
+
+msgid "the number of voxels and their size along each index axis (mm);"
+msgstr "el número de vóxeles y su tamaño a lo largo de cada eje de índice (mm);"
+
+msgid "the centre of the first voxel and the direction of each index axis in the patient frame LPS (x towards the patient's left, y towards the back, z towards the head), as DICOM and ITK use;"
+msgstr "el centro del primer vóxel y la dirección de cada eje de índice en el sistema del paciente LPS (x hacia la izquierda del paciente, y hacia la espalda, z hacia la cabeza), como usan DICOM e ITK;"
+
+msgid "the values in their stored type, and their units when the file gives them."
+msgstr "los valores en el tipo en que se guardaron, y sus unidades cuando el archivo las da."
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "MetaImage"
+msgstr ""
+
+msgid "`.mhd` + `.raw`, `.mha`"
+msgstr ""
+
+msgid "own reader; zlib compression; `TransformMatrix` (row *a* = direction of axis *a*)"
+msgstr "lector propio; compresión zlib; `TransformMatrix` (fila *a* = dirección del eje *a*)"
+
+msgid "NIfTI-1"
+msgstr ""
+
+msgid "`.nii`, `.nii.gz`, `.hdr` + `.img`"
+msgstr ""
+
+msgid "own reader (348-byte header); orientation from the sform, else the qform, else the voxel sizes; RAS turned into LPS; `scl_slope`/`scl_inter` applied"
+msgstr "lector propio (cabecera de 348 bytes); orientación por el sform, si no por el qform, si no por los tamaños de vóxel; RAS convertido en LPS; `scl_slope`/`scl_inter` aplicados"
+
+msgid "DICOM"
+msgstr ""
+
+msgid "a folder, or one file of the series"
+msgstr "una carpeta, o un archivo de la serie"
+
+msgid "crate `dicom-object` (dicom-rs); uncompressed transfer syntaxes; slices sorted along the normal; CT in HU (rescale slope and intercept), PET in the `Units` of the file, multi-frame NM"
+msgstr "crate `dicom-object` (dicom-rs); sintaxis de transferencia sin compresión; cortes ordenados a lo largo de la normal; TC en HU (rescale slope e intercept), PET en las `Units` del archivo, NM multitrama"
+
+msgid "Before the voxels go into a grid, the image is reordered so that its index axes run along +x, +y and +z (permutations and flips only). Oblique images, DICOM series with irregular slice spacing or gantry tilt, and compressed DICOM files are refused with a message on how to convert them."
+msgstr "Antes de que los vóxeles pasen a una rejilla, la imagen se reordena para que sus ejes de índice vayan a lo largo de +x, +y y +z (solo permutaciones e inversiones). Las imágenes oblicuas, las series DICOM con espaciado irregular entre cortes o con inclinación del gantry y los archivos DICOM comprimidos se rechazan, con un mensaje sobre cómo convertirlos."
+
+msgid "Limitations"
+msgstr "Limitaciones"
+
+msgid "One material per voxel value; CT calibration (Hounsfield units to materials and densities) comes in a later stage of version 0.4.0."
+msgstr "Un material por valor de vóxel; la calibración de TC (unidades Hounsfield a materiales y densidades) llega en una etapa posterior de la versión 0.4.0."
+
+msgid "Voxelised volumes cannot hold other volumes."
+msgstr "Los volúmenes voxelizados no pueden contener otros volúmenes."
+

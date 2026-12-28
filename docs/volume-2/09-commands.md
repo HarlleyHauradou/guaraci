@@ -12,6 +12,7 @@
 | `guaraci data install <library>` | downloads, checks and converts a library |
 | `guaraci data install <lib> --kind <photoatomic\|decay\|electron\|relaxation> --from <file>` | installs one part, from a file already downloaded |
 | `guaraci data path` | folder where the data is stored |
+| `guaraci image info <file> [--format f]` | size, voxel spacing, extent, orientation and value range of a MetaImage, NIfTI or DICOM image |
 | `guaraci info units` | every unit |
 | `guaraci info materials [filter]` | materials of the database |
 | `guaraci info nuclide <name> [--csv \| --beta-csv]` | decay data of a nuclide; `--csv` prints the photon lines and `--beta-csv` the β⁻ spectrum as a histogram (`--bins`, default 200), e.g. for the source of another Monte Carlo code |

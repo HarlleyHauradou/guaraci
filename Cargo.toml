@@ -9,7 +9,7 @@ license = "MIT OR Apache-2.0"
 authors = ["Harlley Hauradou <hhauradou@gmail.com>"]
 repository = "https://github.com/HarlleyHauradou/guaraci"
 homepage = "https://guaraci.readthedocs.io"
-rust-version = "1.82"
+rust-version = "1.85"
 
 [workspace.dependencies]
 guaraci-units = { path = "crates/guaraci-units" }
@@ -17,6 +17,7 @@ guaraci-input = { path = "crates/guaraci-input" }
 guaraci-data = { path = "crates/guaraci-data" }
 guaraci-core = { path = "crates/guaraci-core" }
 guaraci-cpu = { path = "crates/guaraci-cpu" }
+guaraci-image = { path = "crates/guaraci-image" }
 miette = { version = "7", features = ["fancy"] }
 thiserror = "2"
 strsim = "0.11"

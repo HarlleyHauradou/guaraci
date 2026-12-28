@@ -35,6 +35,9 @@ impl Vec3 {
     pub fn max_elem(self) -> f64 {
         self.x.max(self.y).max(self.z)
     }
+    pub fn min_elem(self) -> f64 {
+        self.x.min(self.y).min(self.z)
+    }
     pub fn to_array(self) -> [f64; 3] {
         [self.x, self.y, self.z]
     }

@@ -161,6 +161,22 @@ With an F-18 source in tissue containing cortical bone:
 - emitted − deposited − escaped < 10⁻¹⁰ of the emitted energy;
 - the results with 1 and with 4 threads are identical (relative difference < 10⁻¹²).
 
+## Voxelised geometry against solids
+
+A 4 cm water cube holding a ball of compact bone (radius 1.2 cm) is built
+twice: from solids, and as a grid of voxels (bone where the voxel centre lies
+in the ball). The energy deposited in the cells of a dose grid must agree
+within 4 σ plus a small allowance for the voxelised ball surface:
+
+| Source | Voxels | Probe | Agreement |
+|---|---|---|---|
+| 140 keV photons at the centre | 0.5 mm | 1 cm cells | total within 0.2 % (delta tracking vs ordinary tracking) |
+| 2 MeV electrons 2 mm inside the interface | 0.25 mm | 2.5 mm slabs across the interface | total within 0.1 % |
+| 5 MeV alphas in the bone | 0.5 mm | 0.1 mm slabs | identical |
+
+Separate tests check the voxel walk against a fine march along random rays,
+and that the safety never exceeds the distance to another material.
+
 ## Atomic relaxation
 
 - **K-shell cascade** (test `k_vacancy_cascade`): 2 × 10⁵ K vacancies of Cu, I

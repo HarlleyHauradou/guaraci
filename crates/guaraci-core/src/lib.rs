@@ -10,6 +10,7 @@ pub mod problem;
 pub mod rng;
 pub mod transport;
 pub mod vec3;
+pub mod voxel;
 
 /// Version and author, shown by `guaraci --version` and in every report.
 pub const VERSION_LINE: &str = concat!(env!("CARGO_PKG_VERSION"), " — © 2026 Harlley Hauradou");

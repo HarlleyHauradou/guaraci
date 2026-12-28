@@ -510,6 +510,60 @@ msgstr "emitida − depositada − escapada < 10⁻¹⁰ de la energía emitida;
 msgid "the results with 1 and with 4 threads are identical (relative difference < 10⁻¹²)."
 msgstr "los resultados con 1 y con 4 hilos son idénticos (diferencia relativa < 10⁻¹²)."
 
+msgid "Voxelised geometry against solids"
+msgstr "Geometría voxelizada frente a sólidos"
+
+msgid "A 4 cm water cube holding a ball of compact bone (radius 1.2 cm) is built twice: from solids, and as a grid of voxels (bone where the voxel centre lies in the ball). The energy deposited in the cells of a dose grid must agree within 4 σ plus a small allowance for the voxelised ball surface:"
+msgstr "Un cubo de agua de 4 cm con una esfera de hueso compacto (radio 1,2 cm) se construye dos veces: con sólidos y como una rejilla de vóxeles (hueso donde el centro del vóxel cae en la esfera). La energía depositada en las celdas de una rejilla de dosis debe coincidir dentro de 4 σ más un pequeño margen por la superficie voxelizada de la esfera:"
+
+msgid "Source"
+msgstr "Fuente"
+
+msgid "Voxels"
+msgstr "Vóxeles"
+
+msgid "Probe"
+msgstr ""
+
+msgid "Agreement"
+msgstr "Concordancia"
+
+msgid "140 keV photons at the centre"
+msgstr "fotones de 140 keV en el centro"
+
+msgid "0.5 mm"
+msgstr "0,5 mm"
+
+msgid "1 cm cells"
+msgstr "celdas de 1 cm"
+
+msgid "total within 0.2 % (delta tracking vs ordinary tracking)"
+msgstr "total dentro del 0,2 % (seguimiento delta frente a seguimiento ordinario)"
+
+msgid "2 MeV electrons 2 mm inside the interface"
+msgstr "electrones de 2 MeV 2 mm antes de la interfaz"
+
+msgid "0.25 mm"
+msgstr "0,25 mm"
+
+msgid "2.5 mm slabs across the interface"
+msgstr "láminas de 2,5 mm a través de la interfaz"
+
+msgid "total within 0.1 %"
+msgstr "total dentro del 0,1 %"
+
+msgid "5 MeV alphas in the bone"
+msgstr "alfas de 5 MeV en el hueso"
+
+msgid "0.1 mm slabs"
+msgstr "láminas de 0,1 mm"
+
+msgid "identical"
+msgstr "idénticos"
+
+msgid "Separate tests check the voxel walk against a fine march along random rays, and that the safety never exceeds the distance to another material."
+msgstr "Pruebas separadas comprueban el recorrido por los vóxeles frente a una marcha fina a lo largo de rayos aleatorios, y que la distancia de seguridad nunca supera la distancia a otro material."
+
 msgid "Atomic relaxation"
 msgstr "Relajación atómica"
 

@@ -24,6 +24,9 @@ msgstr "**Cruce:** la partícula avanza hasta la frontera más un pequeño empuj
 msgid "**Overlap check:** before running, 5000 points of each surface are tested. A point outside the mother means the volume sticks out of its mother; a point inside a sister means an overlap. The idea is that of Geant4's `CheckOverlaps`."
 msgstr "**Verificación de solapamientos:** antes de ejecutar, se prueban 5000 puntos de cada superficie. Un punto fuera de la madre significa que el volumen se sale de su madre; un punto dentro de una hermana significa un solapamiento. La idea es la de `CheckOverlaps` de Geant4."
 
+msgid "**Voxels:** a box volume can be filled by a voxel grid; see [chapter 10](10-voxels.md)."
+msgstr "**Vóxeles:** un volumen en caja puede llenarse con una rejilla de vóxeles; véase el [capítulo 10](10-voxels.md)."
+
 msgid "Random number generators"
 msgstr "Generadores de números aleatorios"
 

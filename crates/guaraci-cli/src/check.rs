@@ -23,7 +23,19 @@ pub fn run(input: &Path) -> Result<(), ()> {
         }
     };
     report(&config.warnings, &prog.sources);
+    let images = crate::image::load_voxels(&config, input).map_err(|d| report(&d, &prog.sources))?;
     print!("{}", describe(&config, &prog.sources));
+    for (name, im) in &images {
+        println!(
+            "  {name}: {} × {} × {} voxels of {} × {} × {} mm",
+            im.dims[0],
+            im.dims[1],
+            im.dims[2],
+            trim(im.spacing.x * 10.0),
+            trim(im.spacing.y * 10.0),
+            trim(im.spacing.z * 10.0)
+        );
+    }
     println!("\nInput is valid.");
     Ok(())
 }
@@ -54,6 +66,9 @@ fn shape(s: &Shape) -> String {
             format!("cylinder, radius {}, height {}", fmt_len(*radius), fmt_len(*height))
         }
         Shape::Ellipsoid { semi_axes } => format!("ellipsoid, semi-axes {}", v3(*semi_axes)),
+        Shape::Voxels { image, materials, .. } => {
+            format!("voxels from \"{}\" ({} materials)", image.node, materials.len())
+        }
     }
 }
 
@@ -245,13 +260,17 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
             .iter()
             .filter(|v| v.parent.as_ref().map(|p| p.node.as_str()).filter(|p| *p != "world") == parent)
         {
+            let material = match &v.shape {
+                Shape::Voxels { .. } => String::new(),
+                _ => format!("  {}", v.material.node),
+            };
             let _ = writeln!(
                 o,
-                "  {}{}  {}  {}  at {}",
+                "  {}{}  {}{}  at {}",
                 "  ".repeat(depth + 1),
                 v.name.node,
                 shape(&v.shape),
-                v.material.node,
+                material,
                 v3(v.center)
             );
             tree(c, Some(&v.name.node), depth + 1, o);
@@ -260,7 +279,10 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
     tree(c, None, 0, &mut o);
 
     let used: std::collections::BTreeSet<&str> = std::iter::once(c.world.material.node.as_str())
-        .chain(c.volumes.iter().map(|v| v.material.node.as_str()))
+        .chain(c.volumes.iter().flat_map(|v| match &v.shape {
+            Shape::Voxels { materials, .. } => materials.iter().map(|m| m.1.node.as_str()).collect(),
+            _ => vec![v.material.node.as_str()],
+        }))
         .collect();
     let _ = writeln!(o, "\nMaterials");
     for name in used {

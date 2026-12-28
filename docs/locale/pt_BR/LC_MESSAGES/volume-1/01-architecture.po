@@ -39,6 +39,12 @@ msgstr ""
 msgid "ENDF-6 reader, download, conversion and cache of the data"
 msgstr "leitor ENDF-6, download, conversão e cache dos dados"
 
+msgid "`guaraci-image`"
+msgstr ""
+
+msgid "medical images: MetaImage, NIfTI-1 and DICOM"
+msgstr "imagens médicas: MetaImage, NIfTI-1 e DICOM"
+
 msgid "`guaraci-cli`"
 msgstr ""
 

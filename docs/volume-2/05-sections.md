@@ -50,8 +50,8 @@ the physics actually used.
 
 | Key | Type | Description |
 |---|---|---|
-| `shape`* | `box`, `sphere`, `cylinder`, `ellipsoid` | shape |
-| `material`* | name | material |
+| `shape`* | `box`, `sphere`, `cylinder`, `ellipsoid`, `voxels` | shape |
+| `material`* | name | material (not for `voxels`) |
 | `parent` | name | the volume that contains this one (default: the world) |
 | `center` | list of 3 lengths | centre relative to the centre of the parent (default `[0, 0, 0]`) |
 
@@ -63,6 +63,34 @@ Dimensions of each shape:
 | `sphere` | `radius` |
 | `cylinder` | `radius`, `height` (axis along z) |
 | `ellipsoid` | `semi_axes` (semi-axes along x, y, z) |
+| `voxels` | `image`, `materials`, `format` (see below) |
+
+### Voxelised volumes
+
+A volume with `shape = voxels` is a box filled by the voxels of an image
+(a label map: each voxel value is a whole number naming a material):
+
+```gci
+[volume body]
+shape = voxels
+image = "body.nii.gz"
+materials = { 0 = Air, 1 = Tissue_Soft_ICRP, 2 = Bone_Cortical }
+```
+
+| Key | Type | Description |
+|---|---|---|
+| `image`* | text | image file (MetaImage `.mhd`/`.mha`, NIfTI `.nii`/`.nii.gz`) or DICOM folder, relative to the input file |
+| `materials`* | table | material of each voxel value; every value in the image must be listed |
+| `format` | `metaimage`, `nifti`, `dicom` | when the file name does not tell |
+| `center` | list of 3 lengths | centre of the image box (default `[0, 0, 0]`) |
+
+- The size of the box comes from the image; the image's own position in the
+  patient frame is not used.
+- The image must be aligned with the patient axes (any order and sign);
+  oblique images must be resampled first.
+- A voxelised volume cannot hold other volumes.
+- `guaraci check` reads the image and shows its size; `guaraci image info`
+  describes any image.
 
 ## `[material <name>]`
 

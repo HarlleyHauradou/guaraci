@@ -7,6 +7,7 @@ use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
 use crate::physics::{Component, ElementSampling, Grid, Material, Processes, AVOGADRO};
 use crate::vec3::Vec3;
+use crate::voxel::VoxelGrid;
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
 use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
@@ -14,8 +15,9 @@ use guaraci_data::{NuclideDecay, NuclideId, PhotonKind};
 use guaraci_input::config::{
     BetaMode, Composition, Config, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
 };
-use guaraci_input::{Diagnostic, Span};
+use guaraci_input::{Diagnostic, Span, Spanned};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 /// MeV -> J
 pub const MEV_TO_J: f64 = 1.602_176_634e-13;
@@ -215,6 +217,9 @@ pub struct Problem {
     pub agrid: Grid,
     /// Alpha tables, one per entry of `materials` (empty without alpha sources).
     pub amats: Vec<AlphaMaterial>,
+    /// Per volume: for voxelised volumes, the largest attenuation coefficient
+    /// of their materials at each point of `grid` (cm⁻¹), for delta tracking.
+    pub majorants: Vec<Option<Vec<f64>>>,
     /// Notes for the user that do not stop the run (e.g. on decay chains).
     pub warnings: Vec<Diagnostic>,
     /// Atoms of the decay daughters whose vacancies relax (`atomic = cascade`).
@@ -524,6 +529,92 @@ pub fn parse_formula(f: &str) -> Result<Vec<(u32, f64)>, String> {
     Ok(out.into_iter().collect())
 }
 
+/// The voxel values of the image of a voxelised volume, with the index axes
+/// along +x, +y and +z.
+#[derive(Debug, Clone)]
+pub struct VoxelImage {
+    pub dims: [usize; 3],
+    /// Voxel size, cm.
+    pub spacing: Vec3,
+    /// Values, x fastest.
+    pub values: Vec<f32>,
+    /// Centre of the image in its own (patient) frame, cm.
+    pub center: Vec3,
+}
+
+/// Images of the voxelised volumes, by volume name.
+pub type VoxelImages = BTreeMap<String, VoxelImage>;
+
+/// The voxel grid of a volume from its label image: each voxel value must
+/// be one of `labels`.
+fn voxel_grid(
+    name: &Spanned<String>,
+    labels: &[(u32, Spanned<String>)],
+    image: Option<&VoxelImage>,
+    mat_index: &dyn Fn(&str) -> usize,
+) -> Result<VoxelGrid, Box<Diagnostic>> {
+    let Some(img) = image else {
+        return Err(Box::new(
+            Diagnostic::error(format!("the image of volume `{}` was not read", name.node)).at(name.span),
+        ));
+    };
+    let n = img.dims.iter().product::<usize>();
+    if n == 0 || img.values.len() != n {
+        return Err(Box::new(
+            Diagnostic::error(format!("the image of volume `{}` is empty", name.node)).at(name.span),
+        ));
+    }
+    if labels.len() > u16::MAX as usize {
+        return Err(Box::new(
+            Diagnostic::error("too many voxel values (at most 65535)").at(name.span),
+        ));
+    }
+    // value → local index, through a dense table when the values are small
+    let max_label = labels.iter().map(|l| l.0).max().unwrap_or(0) as usize;
+    let mut lut = vec![u16::MAX; max_label + 1];
+    for (i, (l, _)) in labels.iter().enumerate() {
+        lut[*l as usize] = i as u16;
+    }
+    let mut cells = Vec::with_capacity(n);
+    let mut unknown: BTreeMap<i64, usize> = BTreeMap::new();
+    for &v in &img.values {
+        let local = if v >= 0.0 && v.fract() == 0.0 && (v as usize) <= max_label {
+            lut[v as usize]
+        } else {
+            u16::MAX
+        };
+        if local == u16::MAX {
+            *unknown.entry(v.round() as i64).or_default() += 1;
+            cells.push(0);
+        } else {
+            cells.push(local);
+        }
+    }
+    if !unknown.is_empty() {
+        let list: Vec<String> = unknown
+            .iter()
+            .take(8)
+            .map(|(v, c)| format!("{v} ({c} voxels)"))
+            .collect();
+        let more = if unknown.len() > 8 {
+            format!(" and {} more", unknown.len() - 8)
+        } else {
+            String::new()
+        };
+        return Err(Box::new(
+            Diagnostic::error(format!(
+                "the image of volume `{}` has voxel values with no material: {}{more}",
+                name.node,
+                list.join(", ")
+            ))
+            .at(name.span)
+            .help("add them to `materials`, e.g. `materials = { 0 = Air, 1 = Water }`"),
+        ));
+    }
+    let materials = labels.iter().map(|l| mat_index(&l.1.node)).collect();
+    Ok(VoxelGrid::new(img.dims, img.spacing, cells, materials))
+}
+
 fn solid(s: &Shape) -> Solid {
     match *s {
         Shape::Box { size } => Solid::Box {
@@ -537,6 +628,10 @@ fn solid(s: &Shape) -> Solid {
         Shape::Ellipsoid { semi_axes } => Solid::Ellipsoid {
             a: Vec3::from_array(semi_axes),
         },
+        // replaced by the grid's box once the image is read
+        Shape::Voxels { .. } => Solid::Box {
+            half: Vec3::new(1e-3, 1e-3, 1e-3),
+        },
     }
 }
 
@@ -547,6 +642,19 @@ impl Problem {
         decay: Option<&DecayData>,
         electron: Option<&ElectronData>,
         relaxation: Option<&RelaxationData>,
+    ) -> Result<Problem, Vec<Diagnostic>> {
+        Problem::build_with(c, photon, decay, electron, relaxation, &VoxelImages::new())
+    }
+
+    /// As [`Problem::build`], with the images of the voxelised volumes
+    /// (read by the caller: this crate does no I/O), by volume name.
+    pub fn build_with(
+        c: &Config,
+        photon: &PhotonData,
+        decay: Option<&DecayData>,
+        electron: Option<&ElectronData>,
+        relaxation: Option<&RelaxationData>,
+        images: &VoxelImages,
     ) -> Result<Problem, Vec<Diagnostic>> {
         let mut errs = Vec::new();
         let mut warnings = Vec::new();
@@ -734,8 +842,14 @@ impl Problem {
         };
         let mut used_materials: Vec<&str> = vec![c.world.material.node.as_str()];
         for v in &c.volumes {
-            if !used_materials.contains(&v.material.node.as_str()) {
-                used_materials.push(&v.material.node);
+            let names: Vec<&str> = match &v.shape {
+                Shape::Voxels { materials, .. } => materials.iter().map(|m| m.1.node.as_str()).collect(),
+                _ => vec![v.material.node.as_str()],
+            };
+            for name in names {
+                if !used_materials.contains(&name) {
+                    used_materials.push(name);
+                }
             }
         }
         let mut element_z: Vec<u32> = Vec::new();
@@ -872,6 +986,7 @@ impl Problem {
             material: mat_index(&c.world.material.node),
             parent: None,
             children: vec![],
+            grid: None,
         }];
         // add volumes parents-first
         let mut pending: Vec<&guaraci_input::config::Volume> = c.volumes.iter().collect();
@@ -887,13 +1002,30 @@ impl Problem {
                     return true;
                 };
                 let center = volumes[pi].center + Vec3::from_array(v.center);
+                let grid = match &v.shape {
+                    Shape::Voxels { materials: labels, .. } => {
+                        match voxel_grid(&v.name, labels, images.get(&v.name.node), &mat_index) {
+                            Ok(g) => Some(Arc::new(g)),
+                            Err(d) => {
+                                errs.push(*d);
+                                None
+                            }
+                        }
+                    }
+                    _ => None,
+                };
+                let solid = match &grid {
+                    Some(g) => Solid::Box { half: g.half },
+                    None => solid(&v.shape),
+                };
                 volumes.push(Volume {
                     name: v.name.node.clone(),
-                    solid: solid(&v.shape),
+                    solid,
                     center,
                     material: mat_index(&v.material.node),
                     parent: Some(pi),
                     children: vec![],
+                    grid,
                 });
                 let id = volumes.len() - 1;
                 volumes[pi].children.push(id);
@@ -904,6 +1036,7 @@ impl Problem {
             }
         }
         let geometry = Geometry { volumes };
+        let majorants = majorants(&geometry, &materials, &grid);
         for (i, msg) in geometry.check_overlaps(5000) {
             let span = c.volume(&geometry.volumes[i].name).map(|v| v.name.span);
             let mut d = Diagnostic::error(msg)
@@ -1046,7 +1179,7 @@ impl Problem {
                                     let pt = corner + Vec3::new(f(a) * spacing.x, f(b) * spacing.y, f(cc) * spacing.z);
                                     rho += geometry
                                         .locate(pt)
-                                        .map(|v| materials[geometry.volumes[v].material].density)
+                                        .map(|v| materials[geometry.material(v, pt)].density)
                                         .unwrap_or(0.0);
                                 }
                                 mass_kg[i + dims[0] * (j + dims[1] * k)] = rho / (SUB * SUB * SUB) as f64 * vvol * 1e-3;
@@ -1069,7 +1202,7 @@ impl Problem {
                         let Some(i) = geometry.index(&v.node) else { continue };
                         volume_slots[i].push((pi, ids.len()));
                         ids.push(i);
-                        mass.push(geometry.region_volume(i) * materials[geometry.volumes[i].material].density * 1e-3);
+                        mass.push(geometry.region_mass(i, |m| materials[m].density) * 1e-3);
                     }
                     probes.push(Probe::VolumeDose {
                         name: p.name.node.clone(),
@@ -1144,9 +1277,21 @@ impl Problem {
             alpha_cut,
             agrid,
             amats,
+            majorants,
             warnings,
             decay_atoms,
         })
+    }
+
+    /// Fill volume `v` with a voxel grid: its solid becomes the grid's box.
+    /// The grid's materials index `self.materials`. Probe masses computed
+    /// before the call are not updated.
+    pub fn set_voxels(&mut self, v: usize, grid: VoxelGrid) {
+        let vol = &mut self.geometry.volumes[v];
+        vol.solid = Solid::Box { half: grid.half };
+        vol.material = grid.materials[grid.cells[0] as usize];
+        vol.grid = Some(Arc::new(grid));
+        self.majorants = majorants(&self.geometry, &self.materials, &self.grid);
     }
 
     /// Mean photon energy emitted per decay, averaged over sources (MeV).
@@ -1157,6 +1302,23 @@ impl Problem {
             .map(|s| s.weight / wsum * s.lines.iter().map(|l| l.energy * l.intensity).sum::<f64>())
             .sum()
     }
+}
+
+/// Per volume, for voxelised volumes: the largest μ of the materials of the
+/// grid at each energy point. With linear interpolation between the points,
+/// the interpolated maximum bounds every interpolated μ.
+fn majorants(geometry: &Geometry, materials: &[Material], grid: &Grid) -> Vec<Option<Vec<f64>>> {
+    geometry
+        .volumes
+        .iter()
+        .map(|v| {
+            v.grid.as_ref().map(|g| {
+                (0..grid.energies.len())
+                    .map(|i| g.max_over_materials(|m| materials[m].mu_total[i]))
+                    .collect()
+            })
+        })
+        .collect()
 }
 
 fn nuclide_missing(id: NuclideId, span: Span, have_data: bool) -> Diagnostic {

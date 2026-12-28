@@ -5,6 +5,8 @@
 //! (checked by [`Geometry::check_overlaps`]).
 
 use crate::vec3::Vec3;
+use crate::voxel::VoxelGrid;
+use std::sync::Arc;
 
 pub const INF: f64 = f64::INFINITY;
 
@@ -223,6 +225,9 @@ pub struct Volume {
     pub material: usize,
     pub parent: Option<usize>,
     pub children: Vec<usize>,
+    /// Voxel grid filling the volume (its solid is then the grid's box and
+    /// `material` is unused for transport); voxelised volumes have no daughters.
+    pub grid: Option<Arc<VoxelGrid>>,
 }
 
 impl Volume {
@@ -270,8 +275,19 @@ impl Geometry {
     /// Distance to the next boundary of the region of volume `v` (its own
     /// surface or the surface of one of its daughters).
     pub fn distance(&self, v: usize, p: Vec3, d: Vec3) -> f64 {
+        self.distance_within(v, p, d, INF)
+    }
+
+    /// As [`Geometry::distance`], but a voxelised volume may stop looking for
+    /// the next material boundary farther than `limit`: the result is then
+    /// some distance of at least `limit` (no boundary is closer).
+    pub fn distance_within(&self, v: usize, p: Vec3, d: Vec3, limit: f64) -> f64 {
         let vol = &self.volumes[v];
-        let mut s = vol.solid.dist_out(vol.local(p), d);
+        let local = vol.local(p);
+        let mut s = vol.solid.dist_out(local, d);
+        if let Some(g) = &vol.grid {
+            return s.min(g.dist_to_change(local, d, limit.min(s)));
+        }
         for &c in &vol.children {
             let cv = &self.volumes[c];
             s = s.min(cv.solid.dist_in(cv.local(p), d));
@@ -284,12 +300,54 @@ impl Geometry {
     /// leave the region, whatever its deflections.
     pub fn safety(&self, v: usize, p: Vec3) -> f64 {
         let vol = &self.volumes[v];
-        let mut s = vol.solid.safety_out(vol.local(p));
+        let local = vol.local(p);
+        let mut s = vol.solid.safety_out(local);
+        if let Some(g) = &vol.grid {
+            return s.min(g.safety(local));
+        }
         for &c in &vol.children {
             let cv = &self.volumes[c];
             s = s.min(cv.solid.safety_in(cv.local(p)));
         }
         s
+    }
+
+    /// Material at `p`, a point of the region of volume `v`.
+    #[inline]
+    pub fn material(&self, v: usize, p: Vec3) -> usize {
+        let vol = &self.volumes[v];
+        match &vol.grid {
+            Some(g) => g.material_at(vol.local(p)),
+            None => vol.material,
+        }
+    }
+
+    /// Distance from `p` (inside `v`) along `d` to the surface of `v`
+    /// itself, ignoring daughters and voxel boundaries.
+    pub fn exit_distance(&self, v: usize, p: Vec3, d: Vec3) -> f64 {
+        let vol = &self.volumes[v];
+        vol.solid.dist_out(vol.local(p), d)
+    }
+
+    /// Mass of the region of volume `v`, g, with `density[m]` the density of
+    /// material `m` (g/cm³).
+    pub fn region_mass(&self, v: usize, density: impl Fn(usize) -> f64) -> f64 {
+        let vol = &self.volumes[v];
+        match &vol.grid {
+            Some(g) => {
+                let mut per_mat = vec![0usize; g.materials.len()];
+                for &c in &g.cells {
+                    per_mat[c as usize] += 1;
+                }
+                per_mat
+                    .iter()
+                    .enumerate()
+                    .map(|(i, &n)| n as f64 * density(g.materials[i]))
+                    .sum::<f64>()
+                    * g.voxel_volume()
+            }
+            None => self.region_volume(v) * density(vol.material),
+        }
     }
 
     /// Volume of the region that belongs to `v` (its solid minus its daughters), cm³.
@@ -316,6 +374,11 @@ impl Geometry {
         let mut problems = Vec::new();
         let mut state = 0x5eed_u64;
         let mut u = || ((crate::rng::splitmix64(&mut state) >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
+        for (i, v) in self.volumes.iter().enumerate() {
+            if v.grid.is_some() && !v.children.is_empty() {
+                problems.push((i, format!("voxelised volume `{}` cannot hold other volumes", v.name)));
+            }
+        }
         for (i, v) in self.volumes.iter().enumerate().skip(1) {
             let mother = &self.volumes[v.parent.unwrap_or(0)];
             let scale = v.solid.half_extent().max_elem();
@@ -449,6 +512,7 @@ mod tests {
                     material: 0,
                     parent: None,
                     children: vec![1],
+                    grid: None,
                 },
                 Volume {
                     name: "a".into(),
@@ -457,6 +521,7 @@ mod tests {
                     material: 1,
                     parent: Some(0),
                     children: vec![2],
+                    grid: None,
                 },
                 Volume {
                     name: "b".into(),
@@ -465,6 +530,7 @@ mod tests {
                     material: 1,
                     parent: Some(1),
                     children: vec![],
+                    grid: None,
                 },
             ],
         }
