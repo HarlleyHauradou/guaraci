@@ -89,8 +89,94 @@ axes run along +x, +y and +z (permutations and flips only). Oblique images,
 DICOM series with irregular slice spacing or gantry tilt, and compressed
 DICOM files are refused with a message on how to convert them.
 
+## CT images
+
+Module `ct.rs`. In a CT image (`kind = ct`), each voxel value is a CT number
+in Hounsfield units (HU). It becomes a tissue and a density:
+
+- **Density:** a piecewise-linear curve of HU, constant beyond its ends.
+- **Tissue:** the HU range the value falls in. Each range has an elemental
+  composition.
+
+The default is the calibration of Schneider, Bortfeld and Schlegel (2000),
+as used by GATE and Geant4:
+
+- the density curve goes from 0.00121 g/cm³ at −1000 HU to 2.8 g/cm³ at
+  3000 HU;
+- 24 tissues: air, lung, five adipose and soft-tissue mixtures, soft
+  tissue, connective tissue and 15 marrow–bone mixtures, from their
+  table 6 (H, C, N, O, Na, Mg, P, S, Cl, Ar, K, Ca).
+
+The input can give the scanner's own curve and HU ranges of input
+materials instead (Volume II, chapter 5). Voxels outside the curve raise a
+warning and take the density at its nearest end.
+
+### Density bins
+
+Each voxel could have its own density. Guaraci instead groups the voxels of
+one tissue into density bins (0.01 g/cm³ wide by default). All the voxels in
+a bin share one material, with the density of the bin centre. A whole-body
+CT needs about 270 such materials.
+
+### Materials at several densities
+
+Every material has photon, electron (and alpha) tables. Most of a material's
+electron tables are proportional to its density at a fixed composition:
+
+- the elastic and bremsstrahlung cross sections;
+- the radiative stopping power;
+- the δ-ray and annihilation cross sections;
+- the straggling.
+
+Only the collision stopping power is not, through the density-effect
+correction.
+
+So the first density bin of a tissue is built in full. The others are
+copies with those tables scaled and the collision part computed again. The
+result equals a full build to 10⁻⁹. Preparing a CT with 270 materials takes
+about 6 s instead of 50 s.
+
+## Organs
+
+A label map can name organs: `organs = { 1 = liver, 7 = kidneys, 8 = kidneys }`.
+
+- Several values may belong to one organ.
+- The grid keeps, per voxel, the index of its organ, or none.
+- Organs serve as source regions and for organ doses.
+
+## Sources in voxels
+
+- **Organ (`in = liver`):** the voxels of the organ are chosen with equal
+  probability, and the decay is placed at a uniform point in the voxel.
+- **Activity map (`activity_map`):** an image of activity (SPECT, PET, or
+  a planned distribution). Its voxels are chosen in proportion to their
+  values with Walker's alias method (Vose's construction), which costs
+  the same for any number of voxels. The point is uniform in the voxel.
+
+**Placement of the map:** the map is placed by its patient coordinates
+relative to the image of the volume named in `in`. A SPECT and its CT,
+already registered by the scanner, therefore stay registered with no
+resampling: the map keeps its own voxels. If part of the activity falls
+outside the volume, a warning gives the fraction.
+
+## Organ doses, SAFs and DVHs
+
+- **Dose grid on the voxels:** a `dose_grid` without `voxel` on a
+  voxelised volume uses the image's own voxels. The mass of each voxel
+  comes from its material.
+- **Organ dose (`organ_dose`):** scores the energy deposited in the voxels
+  of each organ, and divides by the organ's mass (the sum over its
+  voxels).
+- **Specific absorbed fractions (`quantity = saf`):** the same probe gives
+  the absorbed fraction φ (energy deposited ÷ energy emitted) and the
+  specific absorbed fraction Φ = φ / m (kg⁻¹), the quantity tabulated in
+  ICRP Publication 133.
+- **DVH (`dvh`):** the cumulative dose-volume histogram of each organ,
+  from such a dose grid. For each dose D it gives the fraction of the
+  organ's voxels with a dose of at least D.
+
 ## Limitations
 
-- One material per voxel value; CT calibration (Hounsfield units to
-  materials and densities) comes in a later stage of version 0.4.0.
 - Voxelised volumes cannot hold other volumes.
+- The voxels of an organ count with equal volume in a DVH, which is a
+  volume histogram, not a mass histogram.

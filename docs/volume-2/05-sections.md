@@ -80,9 +80,51 @@ materials = { 0 = Air, 1 = Tissue_Soft_ICRP, 2 = Bone_Cortical }
 | Key | Type | Description |
 |---|---|---|
 | `image`* | text | image file (MetaImage `.mhd`/`.mha`, NIfTI `.nii`/`.nii.gz`) or DICOM folder, relative to the input file |
-| `materials`* | table | material of each voxel value; every value in the image must be listed |
+| `kind` | `labels`, `ct` | what the voxel values are (default `labels`) |
+| `materials`* | table | label maps: material of each voxel value; every value in the image must be listed |
+| `organs` | table | label maps: organ of each voxel value; several values may share an organ |
 | `format` | `metaimage`, `nifti`, `dicom` | when the file name does not tell |
 | `center` | list of 3 lengths | centre of the image box (default `[0, 0, 0]`) |
+
+An organ map, with sources and doses by organ:
+
+```gci
+[volume body]
+shape = voxels
+image = "phantom.nii.gz"
+materials = { 0 = Air, 1 = Tissue_Soft_ICRP, 2 = Tissue_Soft_ICRP, 3 = Bone_Cortical }
+organs = { 1 = liver, 2 = kidneys, 3 = skeleton }
+```
+
+### CT images
+
+With `kind = ct`, the voxel values are Hounsfield units. Each voxel becomes
+a tissue and a density:
+
+```gci
+[volume patient]
+shape = voxels
+kind = ct
+image = "ct/"                 # a DICOM folder
+```
+
+By default the calibration is that of Schneider et al. (2000): 24 tissues by
+HU range, and a density curve (Volume I, chapter 10). Your own scanner
+calibration replaces either part:
+
+| Key | Type | Description |
+|---|---|---|
+| `hu_to_density` | list of `[HU, g/cm³]` | density curve, linear between the points, constant beyond the ends |
+| `hu_to_material` | list of `[HU, material]` | lowest HU of the range of each material; the material's composition is used, with the density from the curve |
+| `density_step` | density | width of the density bins (default 0.01 g/cm³): voxels of one tissue with densities in one bin share one material |
+
+```gci
+hu_to_density = [[-1000, 0.0012], [0, 1.0], [1000, 1.6], [3000, 2.8]]
+hu_to_material = [[-1000, Air], [-900, LungTissue], [-100, Tissue_Soft_ICRP], [200, Bone_Cortical]]
+```
+
+- The HU values must increase along each list.
+- Voxels outside the density curve give a warning.
 
 - The size of the box comes from the image; the image's own position in the
   patient frame is not used.

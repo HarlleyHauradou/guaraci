@@ -57,6 +57,24 @@ msgstr ""
 msgid "spread uniformly over the volume (its region: the solid minus its daughters)"
 msgstr "distribuida uniformemente en el volumen (en su región: el sólido menos sus hijos)"
 
+msgid "`in = <organ>`"
+msgstr ""
+
+msgid "spread uniformly over the voxels of an organ of a label map (`organs` of a voxelised volume)"
+msgstr "repartida uniformemente por los vóxeles de un órgano de un mapa de etiquetas (`organs` de un volumen voxelizado)"
+
+msgid "`activity_map = \"<image>\"` with `in = <volume>`"
+msgstr "`activity_map = \"<image>\"` con `in = <volume>`"
+
+msgid "spread in proportion to the voxel values of an image (SPECT, PET...)"
+msgstr "repartida en proporción a los valores de los vóxeles de una imagen (SPECT, PET...)"
+
+msgid "`map_format`"
+msgstr ""
+
+msgid "format of the activity map, when the file name does not tell"
+msgstr "formato del mapa de actividad, cuando el nombre del archivo no lo dice"
+
 msgid "`position = [x, y, z]`"
 msgstr ""
 
@@ -72,6 +90,18 @@ msgstr "haz: todas las partículas salen en esa dirección (normalizada; solo co
 msgid "The material of the volume and the nuclide are independent: the volume says where the activity is, and the material says what the medium is made of."
 msgstr "El material del volumen y el nucleido son independientes: el volumen indica dónde está la actividad, y el material indica de qué está hecho el medio."
 
+msgid "Activity maps"
+msgstr "Mapas de actividad"
+
+msgid "**Placement:** the map is placed by its coordinates in the patient frame, relative to the image of `in`. A SPECT or PET registered to its CT by the scanner stays registered; the map keeps its own voxel size."
+msgstr "**Posición:** el mapa se coloca por sus coordenadas en el sistema del paciente, respecto de la imagen de `in`. Un SPECT o PET registrado a su TC por el equipo sigue registrado; el mapa conserva su propio tamaño de vóxel."
+
+msgid "**Negative values** are an error; voxels at zero emit nothing."
+msgstr "**Los valores negativos** son un error; los vóxeles en cero no emiten nada."
+
+msgid "**Outside the volume:** a warning gives the share of the activity that falls outside `in`, often the sign of two images that are not registered."
+msgstr "**Fuera del volumen:** un aviso da la parte de la actividad que cae fuera de `in`, a menudo señal de dos imágenes no registradas."
+
 msgid "How much"
 msgstr "Cuánto"
 
@@ -86,6 +116,15 @@ msgstr ""
 
 msgid "acquisition/exposure time; with `activity`, it gives the number of decays"
 msgstr "tiempo de adquisición/exposición; con `activity`, da el número de decaimientos"
+
+msgid "`cumulated_activity`"
+msgstr ""
+
+msgid "number of decays, written as activity × time: `120 MBq*h`; instead of `activity` and `duration`"
+msgstr "número de desintegraciones, escrito como actividad × tiempo: `120 MBq*h`; en lugar de `activity` y `duration`"
+
+msgid "With a cumulated activity for each source (the time-integrated activity of each organ, for example), the results are totals in Gy, and the decays are shared among the sources in proportion to their cumulated activities."
+msgstr "Con una actividad acumulada para cada fuente (la actividad integrada en el tiempo de cada órgano, por ejemplo), los resultados son totales en Gy, y las desintegraciones se reparten entre las fuentes en proporción a sus actividades acumuladas."
 
 msgid "Without `activity`, results are per decay."
 msgstr "Sin `activity`, los resultados son por decaimiento."

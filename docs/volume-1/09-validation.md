@@ -177,6 +177,24 @@ within 4 σ plus a small allowance for the voxelised ball surface:
 Separate tests check the voxel walk against a fine march along random rays,
 and that the safety never exceeds the distance to another material.
 
+**CT images:**
+
+- slices of soft tissue, lung and bone from Hounsfield units give the same
+  dose to a 200 keV photon beam as the same slices built from solids with
+  the tissues and densities of the calibration (within 4 σ);
+- the electron tables of a density bin derived from another bin of the
+  same tissue equal those built from scratch to 10⁻⁹.
+
+**Organs and sources in voxels:**
+
+- a source in an organ emits only from its voxels, uniformly;
+- an activity map is sampled in proportion to its values and placed by its
+  patient coordinates;
+- the organ dose equals the sum of the voxel dose grid over the organ's
+  voxels;
+- the absorbed fraction of a voxelised water sphere (radius 2 cm, 1 mm
+  voxels, 100 keV photons) is 0.0436, against 0.0435 for the solid sphere.
+
 ## Atomic relaxation
 
 - **K-shell cascade** (test `k_vacancy_cascade`): 2 × 10⁵ K vacancies of Cu, I

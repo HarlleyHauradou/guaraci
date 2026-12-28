@@ -27,14 +27,14 @@ msgstr ""
 msgid "copy of every input file used"
 msgstr "copia de todos los archivos de entrada usados"
 
-msgid "`<probe>.mhd` + `.raw`"
-msgstr ""
+msgid "`<probe>.mhd` + `.raw` (or `.nii.gz`)"
+msgstr "`<probe>.mhd` + `.raw` (o `.nii.gz`)"
 
 msgid "dose map (`dose_grid`)"
 msgstr "mapa de dosis (`dose_grid`)"
 
-msgid "`<probe>_uncertainty.mhd` + `.raw`"
-msgstr ""
+msgid "`<probe>_uncertainty.mhd` + `.raw` (or `.nii.gz`)"
+msgstr "`<probe>_uncertainty.mhd` + `.raw` (o `.nii.gz`)"
 
 msgid "relative uncertainty (1σ) of every voxel"
 msgstr "incertidumbre relativa (1σ) de cada vóxel"
@@ -42,8 +42,8 @@ msgstr "incertidumbre relativa (1σ) de cada vóxel"
 msgid "`<probe>.csv`"
 msgstr ""
 
-msgid "`volume_dose`, `spectrum` and `pulse_height`"
-msgstr "`volume_dose`, `spectrum` y `pulse_height`"
+msgid "`volume_dose`, `organ_dose`, `dvh`, `spectrum` and `pulse_height`"
+msgstr "`volume_dose`, `organ_dose`, `dvh`, `spectrum` y `pulse_height`"
 
 msgid "Units of the results"
 msgstr "Unidades de los resultados"
@@ -86,6 +86,9 @@ msgstr ""
 
 msgid "Gy"
 msgstr ""
+
+msgid "with `cumulated_activity`"
+msgstr "con `cumulated_activity`"
 
 msgid "With several sources, each simulated decay comes from a source chosen in proportion to its activity (or activity × duration). Either every source has an `activity`, or none has."
 msgstr "Con varias fuentes, cada decaimiento simulado proviene de una fuente elegida en proporción a su actividad (o actividad × duración). O todas las fuentes tienen `activity`, o ninguna."

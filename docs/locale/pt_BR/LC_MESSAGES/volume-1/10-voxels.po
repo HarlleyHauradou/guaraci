@@ -123,12 +123,108 @@ msgstr "crate `dicom-object` (dicom-rs); sintaxes de transferência sem compress
 msgid "Before the voxels go into a grid, the image is reordered so that its index axes run along +x, +y and +z (permutations and flips only). Oblique images, DICOM series with irregular slice spacing or gantry tilt, and compressed DICOM files are refused with a message on how to convert them."
 msgstr "Antes de os voxels irem para uma grade, a imagem é reordenada para que os seus eixos de índice corram ao longo de +x, +y e +z (só permutações e inversões). Imagens oblíquas, séries DICOM com espaçamento irregular entre fatias ou com inclinação do gantry e arquivos DICOM comprimidos são recusados, com uma mensagem sobre como convertê-los."
 
+msgid "CT images"
+msgstr "Imagens de TC"
+
+msgid "Module `ct.rs`. In a CT image (`kind = ct`), each voxel value is a CT number in Hounsfield units (HU). It becomes a tissue and a density:"
+msgstr "Módulo `ct.rs`. Numa imagem de TC (`kind = ct`), cada valor de voxel é um número de TC em unidades Hounsfield (HU). Ele vira um tecido e uma densidade:"
+
+msgid "**Density:** a piecewise-linear curve of HU, constant beyond its ends."
+msgstr "**Densidade:** uma curva linear por partes em HU, constante além das extremidades."
+
+msgid "**Tissue:** the HU range the value falls in. Each range has an elemental composition."
+msgstr "**Tecido:** a faixa de HU em que o valor cai. Cada faixa tem uma composição elementar."
+
+msgid "The default is the calibration of Schneider, Bortfeld and Schlegel (2000), as used by GATE and Geant4:"
+msgstr "O padrão é a calibração de Schneider, Bortfeld e Schlegel (2000), como usada pelo GATE e pelo Geant4:"
+
+msgid "the density curve goes from 0.00121 g/cm³ at −1000 HU to 2.8 g/cm³ at 3000 HU;"
+msgstr "a curva de densidade vai de 0,00121 g/cm³ em −1000 HU a 2,8 g/cm³ em 3000 HU;"
+
+msgid "24 tissues: air, lung, five adipose and soft-tissue mixtures, soft tissue, connective tissue and 15 marrow–bone mixtures, from their table 6 (H, C, N, O, Na, Mg, P, S, Cl, Ar, K, Ca)."
+msgstr "24 tecidos: ar, pulmão, cinco misturas de tecido adiposo e tecido mole, tecido mole, tecido conjuntivo e 15 misturas de medula e osso, da tabela 6 do artigo (H, C, N, O, Na, Mg, P, S, Cl, Ar, K, Ca)."
+
+msgid "The input can give the scanner's own curve and HU ranges of input materials instead (Volume II, chapter 5). Voxels outside the curve raise a warning and take the density at its nearest end."
+msgstr "A entrada pode dar, em vez disso, a curva do próprio tomógrafo e faixas de HU de materiais da entrada (Volume II, capítulo 5). Voxels fora da curva geram um aviso e tomam a densidade da extremidade mais próxima."
+
+msgid "Density bins"
+msgstr "Faixas de densidade"
+
+msgid "Each voxel could have its own density. Guaraci instead groups the voxels of one tissue into density bins (0.01 g/cm³ wide by default). All the voxels in a bin share one material, with the density of the bin centre. A whole-body CT needs about 270 such materials."
+msgstr "Cada voxel poderia ter a sua própria densidade. Em vez disso, o Guaraci agrupa os voxels de um tecido em faixas de densidade (de 0,01 g/cm³ por padrão). Todos os voxels de uma faixa compartilham um material, com a densidade do centro da faixa. Uma TC de corpo inteiro precisa de cerca de 270 desses materiais."
+
+msgid "Materials at several densities"
+msgstr "Materiais em várias densidades"
+
+msgid "Every material has photon, electron (and alpha) tables. Most of a material's electron tables are proportional to its density at a fixed composition:"
+msgstr "Todo material tem tabelas de fótons, de elétrons (e de alfas). A maior parte das tabelas de elétrons de um material é proporcional à sua densidade, com a composição fixa:"
+
+msgid "the elastic and bremsstrahlung cross sections;"
+msgstr "as seções de choque elástica e de bremsstrahlung;"
+
+msgid "the radiative stopping power;"
+msgstr "o poder de freamento radiativo;"
+
+msgid "the δ-ray and annihilation cross sections;"
+msgstr "as seções de choque de raios δ e de aniquilação;"
+
+msgid "the straggling."
+msgstr "a flutuação da perda de energia (straggling)."
+
+msgid "Only the collision stopping power is not, through the density-effect correction."
+msgstr "Só o poder de freamento por colisão não é, por causa da correção do efeito de densidade."
+
+msgid "So the first density bin of a tissue is built in full. The others are copies with those tables scaled and the collision part computed again. The result equals a full build to 10⁻⁹. Preparing a CT with 270 materials takes about 6 s instead of 50 s."
+msgstr "Por isso a primeira faixa de densidade de um tecido é montada por inteiro. As outras são cópias com essas tabelas escaladas e a parte de colisão calculada de novo. O resultado é igual a uma montagem completa, até 10⁻⁹. Preparar uma TC com 270 materiais leva cerca de 6 s, em vez de 50 s."
+
+msgid "Organs"
+msgstr "Órgãos"
+
+msgid "A label map can name organs: `organs = { 1 = liver, 7 = kidneys, 8 = kidneys }`."
+msgstr "Um mapa de rótulos pode dar nomes de órgãos: `organs = { 1 = liver, 7 = kidneys, 8 = kidneys }`."
+
+msgid "Several values may belong to one organ."
+msgstr "Vários valores podem pertencer a um órgão."
+
+msgid "The grid keeps, per voxel, the index of its organ, or none."
+msgstr "A grade guarda, por voxel, o índice do seu órgão, ou nenhum."
+
+msgid "Organs serve as source regions and for organ doses."
+msgstr "Os órgãos servem como regiões de fonte e para doses por órgão."
+
+msgid "Sources in voxels"
+msgstr "Fontes em voxels"
+
+msgid "**Organ (`in = liver`):** the voxels of the organ are chosen with equal probability, and the decay is placed at a uniform point in the voxel."
+msgstr "**Órgão (`in = liver`):** os voxels do órgão são escolhidos com probabilidade igual, e o decaimento é colocado num ponto uniforme do voxel."
+
+msgid "**Activity map (`activity_map`):** an image of activity (SPECT, PET, or a planned distribution). Its voxels are chosen in proportion to their values with Walker's alias method (Vose's construction), which costs the same for any number of voxels. The point is uniform in the voxel."
+msgstr "**Mapa de atividade (`activity_map`):** uma imagem de atividade (SPECT, PET ou uma distribuição planejada). Os seus voxels são escolhidos em proporção aos seus valores pelo método de alias de Walker (construção de Vose), que custa o mesmo para qualquer número de voxels. O ponto é uniforme no voxel."
+
+msgid "**Placement of the map:** the map is placed by its patient coordinates relative to the image of the volume named in `in`. A SPECT and its CT, already registered by the scanner, therefore stay registered with no resampling: the map keeps its own voxels. If part of the activity falls outside the volume, a warning gives the fraction."
+msgstr "**Posição do mapa:** o mapa é posicionado pelas suas coordenadas do paciente em relação à imagem do volume dado em `in`. Um SPECT e a sua TC, já registrados pelo equipamento, continuam registrados sem reamostragem: o mapa mantém os seus próprios voxels. Se parte da atividade cair fora do volume, um aviso dá a fração."
+
+msgid "Organ doses, SAFs and DVHs"
+msgstr "Doses por órgão, SAFs e DVHs"
+
+msgid "**Dose grid on the voxels:** a `dose_grid` without `voxel` on a voxelised volume uses the image's own voxels. The mass of each voxel comes from its material."
+msgstr "**Grade de dose nos voxels:** uma `dose_grid` sem `voxel` num volume voxelizado usa os próprios voxels da imagem. A massa de cada voxel vem do seu material."
+
+msgid "**Organ dose (`organ_dose`):** scores the energy deposited in the voxels of each organ, and divides by the organ's mass (the sum over its voxels)."
+msgstr "**Dose por órgão (`organ_dose`):** soma a energia depositada nos voxels de cada órgão e divide pela massa do órgão (a soma sobre os seus voxels)."
+
+msgid "**Specific absorbed fractions (`quantity = saf`):** the same probe gives the absorbed fraction φ (energy deposited ÷ energy emitted) and the specific absorbed fraction Φ = φ / m (kg⁻¹), the quantity tabulated in ICRP Publication 133."
+msgstr "**Frações absorvidas específicas (`quantity = saf`):** a mesma probe dá a fração absorvida φ (energia depositada ÷ energia emitida) e a fração absorvida específica Φ = φ / m (kg⁻¹), a grandeza tabelada na Publicação 133 da ICRP."
+
+msgid "**DVH (`dvh`):** the cumulative dose-volume histogram of each organ, from such a dose grid. For each dose D it gives the fraction of the organ's voxels with a dose of at least D."
+msgstr "**DVH (`dvh`):** o histograma dose-volume cumulativo de cada órgão, a partir dessa grade de dose. Para cada dose D ele dá a fração dos voxels do órgão com dose de pelo menos D."
+
 msgid "Limitations"
 msgstr "Limitações"
 
-msgid "One material per voxel value; CT calibration (Hounsfield units to materials and densities) comes in a later stage of version 0.4.0."
-msgstr "Um material por valor de voxel; a calibração de TC (unidades Hounsfield para materiais e densidades) vem numa etapa posterior da versão 0.4.0."
-
 msgid "Voxelised volumes cannot hold other volumes."
 msgstr "Volumes voxelizados não podem conter outros volumes."
+
+msgid "The voxels of an organ count with equal volume in a DVH, which is a volume histogram, not a mass histogram."
+msgstr "Os voxels de um órgão contam com volume igual num DVH, que é um histograma de volume, não de massa."
 

@@ -45,11 +45,31 @@ Any nuclide of the decay library can be used (3821 in ENDF/B-VIII.0).
 | Key | Description |
 |---|---|
 | `in = <volume>` | spread uniformly over the volume (its region: the solid minus its daughters) |
+| `in = <organ>` | spread uniformly over the voxels of an organ of a label map (`organs` of a voxelised volume) |
+| `activity_map = "<image>"` with `in = <volume>` | spread in proportion to the voxel values of an image (SPECT, PET...) |
+| `map_format` | format of the activity map, when the file name does not tell |
 | `position = [x, y, z]` | point source |
 | `direction = [x, y, z]` | beam: every particle leaves along this direction (normalised; only with `energy`); without it, emission is isotropic |
 
 The material of the volume and the nuclide are independent: the volume says
 where the activity is, and the material says what the medium is made of.
+
+### Activity maps
+
+```gci
+[source]
+nuclide = Lu-177
+activity_map = "spect.nii.gz"
+in = patient                  # the voxelised volume of the CT
+cumulated_activity = 2500 MBq*h
+```
+
+- **Placement:** the map is placed by its coordinates in the patient frame,
+  relative to the image of `in`. A SPECT or PET registered to its CT by the
+  scanner stays registered; the map keeps its own voxel size.
+- **Negative values** are an error; voxels at zero emit nothing.
+- **Outside the volume:** a warning gives the share of the activity that
+  falls outside `in`, often the sign of two images that are not registered.
 
 ## How much
 
@@ -57,6 +77,11 @@ where the activity is, and the material says what the medium is made of.
 |---|---|
 | `activity` | activity (default unit: MBq) |
 | `duration` | acquisition/exposure time; with `activity`, it gives the number of decays |
+| `cumulated_activity` | number of decays, written as activity × time: `120 MBq*h`; instead of `activity` and `duration` |
+
+With a cumulated activity for each source (the time-integrated activity of
+each organ, for example), the results are totals in Gy, and the decays are
+shared among the sources in proportion to their cumulated activities.
 
 Without `activity`, results are per decay.
 

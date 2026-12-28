@@ -564,6 +564,30 @@ msgstr "idênticos"
 msgid "Separate tests check the voxel walk against a fine march along random rays, and that the safety never exceeds the distance to another material."
 msgstr "Testes separados conferem o percurso pelos voxels contra uma marcha fina ao longo de raios aleatórios, e que a distância de segurança nunca passa da distância a outro material."
 
+msgid "**CT images:**"
+msgstr "**Imagens de TC:**"
+
+msgid "slices of soft tissue, lung and bone from Hounsfield units give the same dose to a 200 keV photon beam as the same slices built from solids with the tissues and densities of the calibration (within 4 σ);"
+msgstr "fatias de tecido mole, pulmão e osso a partir de unidades Hounsfield dão a mesma dose a um feixe de fótons de 200 keV que as mesmas fatias montadas com sólidos com os tecidos e densidades da calibração (dentro de 4 σ);"
+
+msgid "the electron tables of a density bin derived from another bin of the same tissue equal those built from scratch to 10⁻⁹."
+msgstr "as tabelas de elétrons de uma faixa de densidade derivada de outra faixa do mesmo tecido são iguais às montadas do zero, até 10⁻⁹."
+
+msgid "**Organs and sources in voxels:**"
+msgstr "**Órgãos e fontes em voxels:**"
+
+msgid "a source in an organ emits only from its voxels, uniformly;"
+msgstr "uma fonte num órgão emite só dos seus voxels, uniformemente;"
+
+msgid "an activity map is sampled in proportion to its values and placed by its patient coordinates;"
+msgstr "um mapa de atividade é sorteado em proporção aos seus valores e posicionado pelas suas coordenadas do paciente;"
+
+msgid "the organ dose equals the sum of the voxel dose grid over the organ's voxels;"
+msgstr "a dose no órgão é igual à soma da grade de dose por voxel sobre os voxels do órgão;"
+
+msgid "the absorbed fraction of a voxelised water sphere (radius 2 cm, 1 mm voxels, 100 keV photons) is 0.0436, against 0.0435 for the solid sphere."
+msgstr "a fração absorvida de uma esfera de água voxelizada (raio 2 cm, voxels de 1 mm, fótons de 100 keV) é 0,0436, contra 0,0435 para a esfera sólida."
+
 msgid "Atomic relaxation"
 msgstr "Relaxação atômica"
 
