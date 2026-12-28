@@ -275,8 +275,10 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
             spacing,
             dims,
             mass_kg,
+            frame_shift,
             ..
         } => {
+            let origin = &(*origin + *frame_shift);
             let n = mass_kg.len();
             let mut dose = vec![0f32; n];
             let mut unc = vec![0f32; n];

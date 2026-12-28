@@ -530,10 +530,21 @@ fn organ_dose_matches_the_voxel_grid() {
         return;
     };
     let r = simulate(&p, 50_000);
-    let Probe::DoseGrid { dims, mass_kg, .. } = &p.probes[0] else {
+    let Probe::DoseGrid {
+        dims,
+        mass_kg,
+        origin,
+        frame_shift,
+        ..
+    } = &p.probes[0]
+    else {
         panic!()
     };
     assert_eq!(*dims, [4, 3, 2]);
+    // written in the image's patient frame: its corner is the image's corner
+    // (image centre [10, 20, 30] cm, half size [2, 1.5, 1] cm)
+    let corner = *origin + *frame_shift;
+    assert!((corner - Vec3::new(8.0, 18.5, 29.0)).norm() < 1e-12, "{corner:?}");
     // 1 cm³ of water per voxel
     assert!(mass_kg.iter().all(|&m| (m - 1e-3 * water_density(&p)).abs() < 1e-12));
     let Probe::OrganDose {

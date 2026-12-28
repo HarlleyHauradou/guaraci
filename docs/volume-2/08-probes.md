@@ -33,7 +33,9 @@ voxel = [2, 2, 2] mm
   - the dose of a voxel is the mean over the materials inside it.
 - **Voxelised volumes:**
   - `dose_grid` without `voxel` scores on the image's own voxels, with the
-    mass of each voxel from its material;
+    mass of each voxel from its material. The map is written in the
+    image's own patient coordinates, so it lies on the CT in a viewer
+    (3D Slicer, ITK-SNAP) with no moving;
   - a dose grid whose `output` ends in `.nii` or `.nii.gz` is written as
     NIfTI-1, with the orientation of the image;
   - `organ_dose` divides the energy of each organ by the mass of its voxels;

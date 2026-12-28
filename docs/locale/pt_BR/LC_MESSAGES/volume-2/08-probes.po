@@ -96,8 +96,8 @@ msgstr "a dose de um voxel é a média sobre os materiais dentro dele."
 msgid "**Voxelised volumes:**"
 msgstr "**Volumes voxelizados:**"
 
-msgid "`dose_grid` without `voxel` scores on the image's own voxels, with the mass of each voxel from its material;"
-msgstr "`dose_grid` sem `voxel` pontua nos próprios voxels da imagem, com a massa de cada voxel pelo seu material;"
+msgid "`dose_grid` without `voxel` scores on the image's own voxels, with the mass of each voxel from its material. The map is written in the image's own patient coordinates, so it lies on the CT in a viewer (3D Slicer, ITK-SNAP) with no moving;"
+msgstr "`dose_grid` sem `voxel` pontua nos próprios voxels da imagem, com a massa de cada voxel pelo seu material. O mapa é gravado nas coordenadas do paciente da própria imagem, e por isso fica sobre a TC num visualizador (3D Slicer, ITK-SNAP) sem precisar mover;"
 
 msgid "a dose grid whose `output` ends in `.nii` or `.nii.gz` is written as NIfTI-1, with the orientation of the image;"
 msgstr "uma grade de dose cuja `output` termina em `.nii` ou `.nii.gz` é escrita em NIfTI-1, com a orientação da imagem;"

@@ -137,6 +137,10 @@ pub enum Probe {
         spacing: Vec3,
         dims: [usize; 3],
         mass_kg: Vec<f64>,
+        /// Added to the world position for the output file: on the voxels of
+        /// an image, the map is written in the image's own patient frame, so
+        /// it lies on the image in a viewer (zero otherwise).
+        frame_shift: Vec3,
     },
     VolumeDose {
         name: String,
@@ -1506,6 +1510,11 @@ impl Problem {
                         .iter()
                         .map(|&c| materials[g.materials[c as usize]].density * vvol * 1e-3)
                         .collect();
+                    // world → patient frame of the image
+                    let frame_shift = images
+                        .get(&region.node)
+                        .map(|im| im.center - vol.center)
+                        .unwrap_or(Vec3::ZERO);
                     probes.push(Probe::DoseGrid {
                         name: p.name.node.clone(),
                         output: p.output.clone(),
@@ -1513,6 +1522,7 @@ impl Problem {
                         spacing: g.spacing,
                         dims: g.dims,
                         mass_kg,
+                        frame_shift,
                     });
                 }
                 ProbeKind::OrganDose { region, organs, saf } => {
@@ -1659,6 +1669,7 @@ impl Problem {
                         spacing,
                         dims,
                         mass_kg,
+                        frame_shift: Vec3::ZERO,
                     });
                 }
                 ProbeKind::VolumeDose { volumes } => {
