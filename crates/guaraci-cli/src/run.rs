@@ -582,7 +582,7 @@ fn report_text(
             Normalization::PerSecond { activity } =>
                 format!("Results are per second for a total activity of {activity:.6e} Bq (dose rates)."),
             Normalization::Total { decays } =>
-                format!("Results are totals for {decays:.6e} decays (activity × duration)."),
+                format!("Results are totals for {decays:.6e} decays (activity × duration, or cumulated activity)."),
         }
     );
 

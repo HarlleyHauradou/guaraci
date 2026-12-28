@@ -1,10 +1,10 @@
 //! Images of voxelised volumes, and `guaraci image info <file>`.
 
 use clap::Subcommand;
-use guaraci_core::problem::{VoxelImage, VoxelImages};
+use guaraci_core::problem::{activity_map_key, VoxelImage, VoxelImages};
 use guaraci_core::vec3::Vec3;
 use guaraci_image::{Format, Image};
-use guaraci_input::config::Shape;
+use guaraci_input::config::{Placement, Shape};
 use guaraci_input::{Config, Diagnostic};
 use std::path::{Path, PathBuf};
 
@@ -105,6 +105,19 @@ pub fn load_voxels(c: &Config, input: &Path) -> Result<VoxelImages, Vec<Diagnost
         match read {
             Ok(im) => {
                 out.insert(v.name.node.clone(), to_voxels(&im));
+            }
+            Err(e) => errs.push(Diagnostic::error(e.to_string()).at(image.span)),
+        }
+    }
+    for s in &c.sources {
+        let Placement::Map { image, format, .. } = &s.placement else {
+            continue;
+        };
+        let path = base.join(&image.node);
+        let format = format.as_ref().and_then(|f| Format::parse(&f.node));
+        match guaraci_image::read(&path, format).and_then(|im| im.axis_aligned(&path)) {
+            Ok(im) => {
+                out.insert(activity_map_key(&s.name), to_voxels(&im));
             }
             Err(e) => errs.push(Diagnostic::error(e.to_string()).at(image.span)),
         }

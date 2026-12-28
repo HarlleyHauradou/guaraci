@@ -1,6 +1,7 @@
 //! A complete, validated simulation: geometry, materials, physics tables,
 //! sources and probes, built from a [`Config`] and the nuclear data.
 
+use crate::alias::AliasTable;
 use crate::alpha::AlphaMaterial;
 use crate::atom::{Atom, ImpactIonisation};
 use crate::ct::{binned_density, Calibration, Tissue};
@@ -50,6 +51,24 @@ pub enum Where {
     Region {
         volume: usize,
     },
+    /// Voxels chosen with probability proportional to their weight (an
+    /// activity map, or the voxels of an organ), and a uniform point in the
+    /// voxel.
+    Voxels {
+        /// World position of the low corner of voxel [0, 0, 0].
+        corner: Vec3,
+        spacing: Vec3,
+        dims: [usize; 3],
+        /// Flat index (x fastest) of each voxel that can emit.
+        cells: Vec<u32>,
+        alias: Arc<AliasTable>,
+    },
+}
+
+/// Key of the activity map of source `name` among the images given to
+/// [`Problem::build_with`].
+pub fn activity_map_key(name: &str) -> String {
+    format!("activity map of {name}")
 }
 
 /// A β branch ready for sampling.
@@ -637,6 +656,116 @@ fn voxel_grid(
     Ok(grid.with_organs(organ_labels, names))
 }
 
+/// A source spread over the voxels of the organ `name`.
+fn organ_source(geometry: &Geometry, name: &str) -> Result<Where, String> {
+    let mut found = None;
+    for (vi, v) in geometry.volumes.iter().enumerate() {
+        let Some(g) = &v.grid else { continue };
+        let Some(o) = g.organ(name) else { continue };
+        if found.is_some() {
+            return Err(format!("organ `{name}` is in more than one voxelised volume"));
+        }
+        found = Some((vi, o));
+    }
+    let Some((vi, o)) = found else {
+        return Err(format!("there is no volume or organ called `{name}`"));
+    };
+    let v = &geometry.volumes[vi];
+    let g = v.grid.as_ref().unwrap();
+    let labels = g.labels.as_ref().unwrap();
+    let cells: Vec<u32> = (0..labels.len() as u32)
+        .filter(|&i| labels[i as usize] == o as u16)
+        .collect();
+    if cells.is_empty() {
+        return Err(format!("organ `{name}` has no voxels in the image"));
+    }
+    let alias = AliasTable::new(&vec![1.0; cells.len()]).expect("positive weights");
+    Ok(Where::Voxels {
+        corner: v.center - g.half,
+        spacing: g.spacing,
+        dims: g.dims,
+        cells,
+        alias: Arc::new(alias),
+    })
+}
+
+/// A source spread over an activity map, placed by its patient
+/// coordinates relative to the image of `volume` (or centred on `volume`).
+/// Returns the placement and a warning when part of the activity lies
+/// outside `volume`.
+fn activity_map(
+    geometry: &Geometry,
+    volume: &str,
+    map: Option<&VoxelImage>,
+    reference: Option<&VoxelImage>,
+) -> Result<(Where, Option<String>), String> {
+    let Some(map) = map else {
+        return Err("the activity map was not read".into());
+    };
+    let Some(vi) = geometry.index(volume) else {
+        return Err(format!("there is no volume called `{volume}`"));
+    };
+    let v = &geometry.volumes[vi];
+    let half = Vec3::new(
+        map.dims[0] as f64 * map.spacing.x,
+        map.dims[1] as f64 * map.spacing.y,
+        map.dims[2] as f64 * map.spacing.z,
+    ) * 0.5;
+    // centre of the map in the world: the volume centre, shifted by the offset
+    // between the two images in the patient frame
+    let center = match (reference, &v.grid) {
+        (Some(r), Some(_)) => v.center + (map.center - r.center),
+        _ => v.center,
+    };
+    let corner = center - half;
+    let negative = map.values.iter().filter(|&&x| x < 0.0).count();
+    if negative > 0 {
+        return Err(format!(
+            "the activity map has {negative} negative voxels; set them to zero first"
+        ));
+    }
+    let mut cells = Vec::new();
+    let mut weights = Vec::new();
+    let (mut total, mut outside) = (0.0, 0.0);
+    let [nx, ny, _] = map.dims;
+    for (i, &x) in map.values.iter().enumerate() {
+        if x > 0.0 && x.is_finite() {
+            let ijk = [i % nx, i / nx % ny, i / (nx * ny)];
+            let c = corner
+                + Vec3::new(
+                    (ijk[0] as f64 + 0.5) * map.spacing.x,
+                    (ijk[1] as f64 + 0.5) * map.spacing.y,
+                    (ijk[2] as f64 + 0.5) * map.spacing.z,
+                );
+            total += x as f64;
+            if !v.contains(c) {
+                outside += x as f64;
+            }
+            cells.push(i as u32);
+            weights.push(x as f64);
+        }
+    }
+    let Some(alias) = AliasTable::new(&weights) else {
+        return Err("the activity map has no voxel with activity".into());
+    };
+    let warn = (outside > 1e-3 * total).then(|| {
+        format!(
+            "{:.1} % of the activity map lies outside `{volume}`; check that the two images are registered",
+            100.0 * outside / total
+        )
+    });
+    Ok((
+        Where::Voxels {
+            corner,
+            spacing: map.spacing,
+            dims: map.dims,
+            cells,
+            alias: Arc::new(alias),
+        },
+        warn,
+    ))
+}
+
 /// The calibration of a CT volume: Schneider et al. (2000) unless the
 /// input gives its own curve or materials.
 fn calibration(ct: &CtCalibration) -> Calibration {
@@ -1206,11 +1335,12 @@ impl Problem {
         }
 
         // ---- sources: placement and weights
-        let all_activity = c.sources.iter().all(|s| s.activity.is_some());
-        let any_activity = c.sources.iter().any(|s| s.activity.is_some());
-        let all_duration = c.sources.iter().all(|s| s.duration.is_some());
+        // a cumulated activity counts as an activity and a duration
+        let all_activity = c.sources.iter().all(|s| s.activity.is_some() || s.decays.is_some());
+        let any_activity = c.sources.iter().any(|s| s.activity.is_some() || s.decays.is_some());
+        let all_duration = c.sources.iter().all(|s| s.duration.is_some() || s.decays.is_some());
         if any_activity && !all_activity {
-            for s in c.sources.iter().filter(|s| s.activity.is_none()) {
+            for s in c.sources.iter().filter(|s| s.activity.is_none() && s.decays.is_none()) {
                 errs.push(
                     Diagnostic::error("some sources have `activity` and this one does not")
                         .at(s.span)
@@ -1228,6 +1358,32 @@ impl Problem {
                     }
                     Where::Point(p)
                 }
+                Placement::Map { volume, .. } => {
+                    match activity_map(
+                        &geometry,
+                        &volume.node,
+                        images.get(&activity_map_key(&s.name)),
+                        images.get(&volume.node),
+                    ) {
+                        Ok((w, warn)) => {
+                            if let Some(msg) = warn {
+                                warnings.push(Diagnostic::warning(msg).at(s.span));
+                            }
+                            w
+                        }
+                        Err(msg) => {
+                            errs.push(Diagnostic::error(msg).at(s.span));
+                            continue;
+                        }
+                    }
+                }
+                Placement::In(v) if geometry.index(&v.node).is_none() => match organ_source(&geometry, &v.node) {
+                    Ok(w) => w,
+                    Err(msg) => {
+                        errs.push(Diagnostic::error(msg).at(v.span));
+                        continue;
+                    }
+                },
                 Placement::In(v) => match geometry.index(&v.node) {
                     Some(i) => {
                         if geometry.region_volume(i) <= 1e-12 * geometry.volumes[i].solid.volume() {
@@ -1244,9 +1400,10 @@ impl Problem {
                     None => continue,
                 },
             };
-            let weight = match (s.activity, s.duration) {
-                (Some(a), Some(t)) if all_duration => a * t,
-                (Some(a), _) => a,
+            let weight = match (s.activity, s.duration, s.decays) {
+                (_, _, Some(d)) => d,
+                (Some(a), Some(t), _) if all_duration => a * t,
+                (Some(a), _, _) => a,
                 _ => 1.0,
             };
             out_sources.push(Source {
@@ -1271,6 +1428,15 @@ impl Problem {
                 acc
             })
             .collect();
+        if all_activity && !all_duration && c.sources.iter().any(|s| s.decays.is_some()) {
+            for s in c.sources.iter().filter(|s| s.decays.is_none() && s.duration.is_none()) {
+                errs.push(
+                    Diagnostic::error("other sources have a cumulated activity and this one has no duration")
+                        .at(s.span)
+                        .help("give `duration` with `activity`, or `cumulated_activity`"),
+                );
+            }
+        }
         let normalization = if all_activity && all_duration {
             Normalization::Total { decays: wsum }
         } else if all_activity {

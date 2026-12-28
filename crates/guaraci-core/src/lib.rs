@@ -1,6 +1,7 @@
 //! Guaraci core: physics, geometry, materials, sources and probes.
 //! Nothing in this crate does I/O; engines (CPU, GPU) drive it.
 
+pub mod alias;
 pub mod alpha;
 pub mod atom;
 pub mod ct;

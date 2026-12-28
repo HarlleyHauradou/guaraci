@@ -404,3 +404,115 @@ fn own_calibration_and_organs() {
     assert_eq!(g.organs, ["kidneys"]);
     assert_eq!(g.labels.as_deref(), Some(&[guaraci_core::voxel::NO_ORGAN, 0, 0][..]));
 }
+
+/// A 4 × 3 × 2 label map of 1 cm voxels: value 1 (liver) in the voxels with
+/// i ≥ 2, value 0 (body) elsewhere.
+fn liver_phantom() -> guaraci_core::problem::VoxelImages {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let values = (0..24).map(|i| if i % 4 >= 2 { 1.0 } else { 0.0 }).collect();
+    let mut m = VoxelImages::new();
+    m.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [4, 3, 2],
+            spacing: Vec3::new(1.0, 1.0, 1.0),
+            values,
+            // where the image sits in its own patient frame
+            center: Vec3::new(10.0, 20.0, 30.0),
+        },
+    );
+    m
+}
+
+const LIVER_TEXT: &str = "[world]\nmaterial = Air\nsize = 1 m\n\
+                          [volume body]\nshape = voxels\nimage = \"body.nii\"\ncenter = [1, 0, 0] cm\n\
+                          materials = { 0 = Water, 1 = Water }\norgans = { 1 = liver }\n";
+
+/// A source `in = liver` emits only from the liver voxels, uniformly.
+#[test]
+fn organ_source() {
+    use guaraci_core::rng::{Philox, StreamRng};
+    use guaraci_core::transport::sample_position;
+    let text = format!("{LIVER_TEXT}[source]\nenergy = 100 keV\nin = liver\ncumulated_activity = 2 MBq*h\n");
+    let Some(p) = problem_with(&text, &liver_phantom()) else {
+        return;
+    };
+    // the body box spans x from −1 to 3 cm (centre at 1); the liver is x > 1
+    let mut rng = Philox::stream(5, 0);
+    let mut sum = Vec3::ZERO;
+    let n = 100_000;
+    for _ in 0..n {
+        let q = sample_position(&p, &p.sources[0], &mut rng);
+        assert!(q.x > 1.0 && q.x < 3.0 && q.y.abs() < 1.5 && q.z.abs() < 1.0, "{q:?}");
+        sum = sum + q;
+    }
+    let mean = sum * (1.0 / n as f64);
+    assert!(
+        (mean.x - 2.0).abs() < 0.01 && mean.y.abs() < 0.01 && mean.z.abs() < 0.01,
+        "{mean:?}"
+    );
+    // 2 MBq·h = 7.2e9 decays
+    match p.normalization {
+        guaraci_core::problem::Normalization::Total { decays } => assert!((decays - 7.2e9).abs() < 1.0),
+        ref other => panic!("{other:?}"),
+    }
+}
+
+/// An activity map is sampled in proportion to its values, placed by its
+/// patient coordinates relative to the image of the volume.
+#[test]
+fn activity_map_source() {
+    use guaraci_core::problem::{activity_map_key, VoxelImage};
+    use guaraci_core::rng::{Philox, StreamRng};
+    use guaraci_core::transport::sample_position;
+    let text = format!("{LIVER_TEXT}[source s]\nenergy = 100 keV\nactivity_map = \"spect.nii\"\nin = body\n");
+    let mut images = liver_phantom();
+    // 2 × 1 × 1 voxels of 0.5 cm, with weights 1 and 3, centred 0.5 cm
+    // towards +x from the centre of the CT in the patient frame
+    images.insert(
+        activity_map_key("s"),
+        VoxelImage {
+            dims: [2, 1, 1],
+            spacing: Vec3::new(0.5, 0.5, 0.5),
+            values: vec![1.0, 3.0],
+            center: Vec3::new(10.5, 20.0, 30.0),
+        },
+    );
+    let Some(p) = problem_with(&text, &images) else {
+        return;
+    };
+    // in the world: the body centre is at x = 1, so the map centre at 1.5,
+    // its voxels span x from 1.0 to 1.5 and 1.5 to 2.0
+    let mut rng = Philox::stream(6, 0);
+    let n = 400_000;
+    let mut high = 0;
+    for _ in 0..n {
+        let q = sample_position(&p, &p.sources[0], &mut rng);
+        assert!(
+            q.x >= 1.0 && q.x <= 2.0 && q.y.abs() <= 0.25 && q.z.abs() <= 0.25,
+            "{q:?}"
+        );
+        if q.x > 1.5 {
+            high += 1;
+        }
+    }
+    let f = high as f64 / n as f64;
+    assert!((f - 0.75).abs() < 0.005, "{f}");
+
+    // a map shifted out of the body raises a warning
+    images.insert(
+        activity_map_key("s"),
+        VoxelImage {
+            dims: [2, 1, 1],
+            spacing: Vec3::new(0.5, 0.5, 0.5),
+            values: vec![1.0, 3.0],
+            center: Vec3::new(12.5, 20.0, 30.0),
+        },
+    );
+    let p = problem_with(&text, &images).unwrap();
+    assert!(
+        p.warnings.iter().any(|w| w.message.contains("outside `body`")),
+        "{:?}",
+        p.warnings
+    );
+}

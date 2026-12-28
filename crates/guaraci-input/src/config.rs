@@ -259,10 +259,19 @@ pub enum BetaMode {
 
 #[derive(Debug, Clone)]
 pub enum Placement {
-    /// Uniformly inside a volume.
+    /// Uniformly inside a volume, or in the voxels of an organ of a
+    /// voxelised volume.
     In(Spanned<String>),
     /// A point (cm, world coordinates).
     Point([f64; 3]),
+    /// In proportion to the voxel values of an image (SPECT, PET, a dose
+    /// planning map), placed by its patient coordinates relative to the
+    /// image of `volume` (or centred on `volume` if it has no image).
+    Map {
+        image: Spanned<String>,
+        format: Option<Spanned<String>>,
+        volume: Spanned<String>,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -275,6 +284,8 @@ pub struct Source {
     pub activity: Option<f64>,
     /// s; with `activity`, gives the number of decays
     pub duration: Option<f64>,
+    /// Number of decays (cumulated activity, e.g. `120 MBq*h`).
+    pub decays: Option<f64>,
     /// What to do with β particles and conversion/Auger electrons.
     pub beta: BetaMode,
     /// What to do with the alpha particles of a nuclide.
@@ -1195,7 +1206,25 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
     };
     let inside = r.text("in", n);
     let position = r.vec3("position", Kind::Length, n);
+    let map = r.text("activity_map", n);
+    let map_format = r.text("map_format", n);
+    if map_format.is_some() && map.is_none() {
+        n.error(Diagnostic::error("`map_format` goes with `activity_map`").at(r_span(&r, "map_format")));
+    }
     let placement = match (inside, position) {
+        (Some(v), None) if map.is_some() => Some(Placement::Map {
+            image: map.clone().unwrap(),
+            format: map_format,
+            volume: v,
+        }),
+        (None, _) if map.is_some() => {
+            n.error(
+                Diagnostic::error("`activity_map` needs `in`: the volume whose image it goes with")
+                    .at(r_span(&r, "activity_map"))
+                    .help("e.g. `in = patient`, the voxelised volume of the CT"),
+            );
+            None
+        }
         (Some(v), None) => Some(Placement::In(v)),
         (None, Some(p)) => Some(Placement::Point(cm3(p))),
         (Some(v), Some(_)) => {
@@ -1268,6 +1297,22 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
     if duration.is_some() && activity.is_none() {
         n.error(Diagnostic::error("`duration` needs an `activity`").at(r_span(&r, "duration")));
     }
+    // activity × time: a number of decays (`120 MBq*h`)
+    let decays = r.quantity("cumulated_activity", Kind::Dimensionless, n).map(|q| q.si);
+    if let Some(d) = decays {
+        if activity.is_some() {
+            n.error(
+                Diagnostic::error("give either `activity` or `cumulated_activity`, not both")
+                    .at(r_span(&r, "cumulated_activity")),
+            );
+        } else if d <= 0.0 {
+            n.error(
+                Diagnostic::error("`cumulated_activity` must be greater than zero")
+                    .at(r_span(&r, "cumulated_activity"))
+                    .help("e.g. `cumulated_activity = 120 MBq*h`"),
+            );
+        }
+    }
     r.finish(n);
     Some(Source {
         name,
@@ -1276,6 +1321,7 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
         placement: placement?,
         activity,
         duration,
+        decays,
         beta,
         alpha,
         chain,
@@ -1503,9 +1549,43 @@ fn check_references(
             cur = next;
         }
     }
+    // organs of the label maps: a source may be `in` one
+    let organ_names: Vec<&str> = volumes
+        .iter()
+        .flat_map(|v| match &v.shape {
+            Shape::Voxels { organs, .. } => organs.iter().map(|o| o.1.node.as_str()).collect(),
+            _ => Vec::new(),
+        })
+        .collect();
     for s in sources {
-        if let Placement::In(v) = &s.placement {
-            check_vol(v, n, true);
+        match &s.placement {
+            Placement::In(v) => {
+                if vol_names.contains(&v.node.as_str()) && organ_names.contains(&v.node.as_str()) {
+                    n.error(
+                        Diagnostic::error(format!("`{}` is both a volume and an organ", v.node))
+                            .at(v.span)
+                            .help("rename the volume or the organ"),
+                    );
+                } else if !organ_names.contains(&v.node.as_str()) {
+                    check_vol(v, n, true);
+                }
+            }
+            Placement::Map { volume, format, .. } => {
+                check_vol(volume, n, false);
+                if let Some(f) = format {
+                    if !matches!(
+                        f.node.to_ascii_lowercase().as_str(),
+                        "metaimage" | "mhd" | "mha" | "nifti" | "nii" | "dicom" | "dcm"
+                    ) {
+                        n.error(
+                            Diagnostic::error(format!("unknown image format `{}`", f.node))
+                                .at(f.span)
+                                .label("formats: metaimage, nifti, dicom"),
+                        );
+                    }
+                }
+            }
+            Placement::Point(_) => {}
         }
     }
     for (i, p) in probes.iter().enumerate() {
