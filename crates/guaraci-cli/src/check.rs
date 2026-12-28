@@ -457,7 +457,26 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
     let _ = writeln!(o, "\nProbes");
     for pr in &c.probes {
         let what = match &pr.kind {
-            ProbeKind::DoseGrid { region, voxel } => format!("dose grid over {}, voxels {}", region.node, v3(*voxel)),
+            ProbeKind::DoseGrid {
+                region,
+                voxel: Some(voxel),
+            } => format!("dose grid over {}, voxels {}", region.node, v3(*voxel)),
+            ProbeKind::DoseGrid { region, voxel: None } => format!("dose grid on the voxels of {}", region.node),
+            ProbeKind::OrganDose { region, organs, saf } => {
+                let which = match organs {
+                    Some(list) => list.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(", "),
+                    None => "all organs".into(),
+                };
+                let q = if *saf { "specific absorbed fractions" } else { "dose" };
+                format!("{q} in the organs of {} ({which})", region.node)
+            }
+            ProbeKind::Dvh { grid, organs, bins } => {
+                let which = match organs {
+                    Some(list) => list.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(", "),
+                    None => "all organs".into(),
+                };
+                format!("dose-volume histograms from {} ({which}), {bins} bins", grid.node)
+            }
             ProbeKind::VolumeDose { volumes } => format!(
                 "dose in {}",
                 volumes.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(", ")

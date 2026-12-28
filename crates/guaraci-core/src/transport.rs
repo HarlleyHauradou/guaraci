@@ -11,6 +11,7 @@ use crate::physics::{interact, lerp, Interaction, ELECTRON_MASS};
 use crate::problem::{LineKind, Probe, Problem, Source, Where};
 use crate::rng::Rng;
 use crate::vec3::Vec3;
+use crate::voxel::NO_ORGAN;
 
 /// Accumulated scores (energies in MeV, track lengths in cm), per simulated decay sum.
 #[derive(Debug, Clone)]
@@ -98,6 +99,23 @@ impl Tally {
         }
         for &(pi, cell) in &p.volume_slots[vol] {
             self.cells[pi][cell] += e;
+        }
+        if !p.organ_slots[vol].is_empty() {
+            let v = &p.geometry.volumes[vol];
+            if let Some(labels) = v.grid.as_ref().and_then(|g| g.labels.as_ref().map(|l| (g, l))) {
+                let (g, labels) = labels;
+                let l = labels[g.index(v.local(pos))];
+                if l != NO_ORGAN {
+                    for &pi in &p.organ_slots[vol] {
+                        if let Probe::OrganDose { cell_of, .. } = &p.probes[pi] {
+                            let c = cell_of[l as usize];
+                            if c != usize::MAX {
+                                self.cells[pi][c] += e;
+                            }
+                        }
+                    }
+                }
+            }
         }
         for (pi, probe) in p.probes.iter().enumerate() {
             if let Probe::DoseGrid {

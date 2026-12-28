@@ -71,7 +71,7 @@ fn parses_example() {
     assert!((s.activity.unwrap() - 370e6).abs() < 1e-3);
     match &c.probes[0].kind {
         ProbeKind::DoseGrid { voxel, .. } => {
-            for (a, b) in voxel.iter().zip([0.2, 0.2, 0.25]) {
+            for (a, b) in voxel.unwrap().iter().zip([0.2, 0.2, 0.25]) {
                 assert!((a - b).abs() < 1e-12);
             }
         }

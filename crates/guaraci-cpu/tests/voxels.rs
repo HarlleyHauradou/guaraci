@@ -516,3 +516,108 @@ fn activity_map_source() {
         p.warnings
     );
 }
+
+/// The organ-dose probe scores exactly the energy that a dose grid on the
+/// same voxels gets in the organ's voxels.
+#[test]
+fn organ_dose_matches_the_voxel_grid() {
+    let text = format!(
+        "{LIVER_TEXT}[source]\nenergy = 300 keV\nin = liver\n\
+         [probe grid]\ntype = dose_grid\nin = body\n\
+         [probe organs]\ntype = organ_dose\nin = body\n"
+    );
+    let Some(p) = problem_with(&text, &liver_phantom()) else {
+        return;
+    };
+    let r = simulate(&p, 50_000);
+    let Probe::DoseGrid { dims, mass_kg, .. } = &p.probes[0] else {
+        panic!()
+    };
+    assert_eq!(*dims, [4, 3, 2]);
+    // 1 cm³ of water per voxel
+    assert!(mass_kg.iter().all(|&m| (m - 1e-3 * water_density(&p)).abs() < 1e-12));
+    let Probe::OrganDose {
+        mass_kg: om, voxels, ..
+    } = &p.probes[1]
+    else {
+        panic!()
+    };
+    assert_eq!(voxels, &[12]);
+    assert!((om[0] - 12e-3 * water_density(&p)).abs() < 1e-12);
+    let in_liver: f64 = (0..24).filter(|i| i % 4 >= 2).map(|i| r.total.cells[0][i]).sum();
+    let organ = r.total.cells[1][0];
+    assert!(
+        organ > 0.0 && (organ - in_liver).abs() <= 1e-9 * organ,
+        "{organ} vs {in_liver}"
+    );
+}
+
+fn water_density(p: &Problem) -> f64 {
+    p.materials.iter().find(|m| m.name == "Water").unwrap().density
+}
+
+/// The absorbed fraction of a voxelised sphere (an organ of a label map)
+/// against the same sphere built as a solid.
+#[test]
+fn saf_of_a_voxelised_sphere() {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let (r_cm, h, e) = (2.0, 0.1, 0.1);
+    let n = 60;
+    let c = |x: usize| (x as f64 + 0.5) * h - n as f64 * h / 2.0;
+    let mut values = Vec::with_capacity(n * n * n);
+    for k in 0..n {
+        for j in 0..n {
+            for i in 0..n {
+                values.push(if c(i).powi(2) + c(j).powi(2) + c(k).powi(2) <= r_cm * r_cm {
+                    1.0
+                } else {
+                    0.0
+                });
+            }
+        }
+    }
+    let mut images = VoxelImages::new();
+    images.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [n, n, n],
+            spacing: Vec3::new(h, h, h),
+            values,
+            center: Vec3::ZERO,
+        },
+    );
+    let text = format!(
+        "[world]\nmaterial = Water\nsize = 1 m\n\
+         [volume body]\nshape = voxels\nimage = \"b\"\nmaterials = {{ 0 = Water, 1 = Water }}\norgans = {{ 1 = ball }}\n\
+         [source]\nenergy = {e} MeV\nin = ball\n\
+         [probe saf]\ntype = organ_dose\nin = body\nquantity = saf\n"
+    );
+    let Some(vox) = problem_with(&text, &images) else {
+        return;
+    };
+    let csg = problem(&format!(
+        "[world]\nmaterial = Water\nsize = 1 m\n\
+         [volume ball]\nshape = sphere\nradius = {r_cm} cm\nmaterial = Water\n\
+         [source]\nenergy = {e} MeV\nin = ball\n\
+         [probe af]\ntype = volume_dose\nvolumes = [ball]\n"
+    ))
+    .unwrap();
+    let (a, ea) = simulate(&csg, 200_000).mean_and_error(0, 0);
+    let rv = simulate(&vox, 200_000);
+    let (b, eb) = rv.mean_and_error(0, 0);
+    let emitted = rv.total.emitted / rv.total.histories as f64;
+    assert!((emitted - e).abs() < 1e-12);
+    let (phi_a, phi_b) = (a / e, b / emitted);
+    eprintln!("absorbed fraction: {phi_a:.4} (solid)  {phi_b:.4} (voxels)");
+    // the voxelised sphere has the same volume within ~1 %
+    assert!((phi_a - phi_b).abs() < 4.0 * (ea * ea + eb * eb).sqrt() / e + 0.01 * phi_a);
+    let Probe::OrganDose { mass_kg, .. } = &vox.probes[0] else {
+        panic!()
+    };
+    let m_sphere = 4.0 / 3.0 * std::f64::consts::PI * r_cm.powi(3) * water_density(&vox) * 1e-3;
+    assert!(
+        (mass_kg[0] - m_sphere).abs() < 0.01 * m_sphere,
+        "{} vs {m_sphere}",
+        mass_kg[0]
+    );
+}

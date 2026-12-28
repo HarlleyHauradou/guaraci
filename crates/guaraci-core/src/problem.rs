@@ -162,6 +162,31 @@ pub enum Probe {
         emax: f64,
         bins: usize,
     },
+    /// Energy in organs of the voxelised volume `volume`: one cell per entry
+    /// of `organs` (indices into the grid's organ list).
+    OrganDose {
+        name: String,
+        output: String,
+        volume: usize,
+        organs: Vec<usize>,
+        /// Cell of each organ of the grid (`usize::MAX`: not scored).
+        cell_of: Vec<usize>,
+        mass_kg: Vec<f64>,
+        /// Voxels per organ.
+        voxels: Vec<usize>,
+        /// Report specific absorbed fractions instead of doses.
+        saf: bool,
+    },
+    /// Cumulative dose-volume histograms of `organs` of `volume`, from the
+    /// dose grid probe `grid` (no cells of its own).
+    Dvh {
+        name: String,
+        output: String,
+        grid: usize,
+        volume: usize,
+        organs: Vec<usize>,
+        bins: usize,
+    },
 }
 
 impl Probe {
@@ -170,7 +195,9 @@ impl Probe {
             Probe::DoseGrid { name, .. }
             | Probe::VolumeDose { name, .. }
             | Probe::Spectrum { name, .. }
-            | Probe::PulseHeight { name, .. } => name,
+            | Probe::PulseHeight { name, .. }
+            | Probe::OrganDose { name, .. }
+            | Probe::Dvh { name, .. } => name,
         }
     }
     pub fn output(&self) -> &str {
@@ -178,7 +205,9 @@ impl Probe {
             Probe::DoseGrid { output, .. }
             | Probe::VolumeDose { output, .. }
             | Probe::Spectrum { output, .. }
-            | Probe::PulseHeight { output, .. } => output,
+            | Probe::PulseHeight { output, .. }
+            | Probe::OrganDose { output, .. }
+            | Probe::Dvh { output, .. } => output,
         }
     }
     /// Number of accumulator cells.
@@ -188,6 +217,8 @@ impl Probe {
             Probe::VolumeDose { volumes, .. } => volumes.len(),
             Probe::Spectrum { bins, .. } => *bins,
             Probe::PulseHeight { bins, .. } => bins + 2,
+            Probe::OrganDose { organs, .. } => organs.len(),
+            Probe::Dvh { .. } => 0,
         }
     }
 }
@@ -211,6 +242,8 @@ pub struct Problem {
     pub spectrum_slots: Vec<Vec<usize>>,
     /// Per volume: pulse-height probes adding the energy deposited there.
     pub pulse_slots: Vec<Vec<usize>>,
+    /// Per volume: organ-dose probes scoring its voxels.
+    pub organ_slots: Vec<Vec<usize>>,
     pub has_pulse_height: bool,
     pub max_energy: f64,
     /// Electrons and positrons are transported.
@@ -1451,10 +1484,119 @@ impl Problem {
         let mut volume_slots = vec![Vec::new(); nvol];
         let mut spectrum_slots = vec![Vec::new(); nvol];
         let mut pulse_slots = vec![Vec::new(); nvol];
+        let mut organ_slots = vec![Vec::new(); nvol];
+        let mut dvh_grids: Vec<(usize, &Spanned<String>)> = Vec::new();
+        let mut dvh_organs: Vec<Option<Vec<Spanned<String>>>> = Vec::new();
         for p in &c.probes {
             let pi = probes.len();
             match &p.kind {
-                ProbeKind::DoseGrid { region, voxel } => {
+                ProbeKind::DoseGrid { region, voxel: None } => {
+                    // on the voxels of a voxelised volume
+                    let Some(v) = geometry.index(&region.node) else {
+                        continue;
+                    };
+                    let vol = &geometry.volumes[v];
+                    let Some(g) = &vol.grid else {
+                        errs.push(Diagnostic::error(format!("probe `{}` needs `voxel`", p.name.node)).at(p.name.span));
+                        continue;
+                    };
+                    let vvol = g.voxel_volume();
+                    let mass_kg = g
+                        .cells
+                        .iter()
+                        .map(|&c| materials[g.materials[c as usize]].density * vvol * 1e-3)
+                        .collect();
+                    probes.push(Probe::DoseGrid {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        origin: vol.center - g.half,
+                        spacing: g.spacing,
+                        dims: g.dims,
+                        mass_kg,
+                    });
+                }
+                ProbeKind::OrganDose { region, organs, saf } => {
+                    let Some(v) = geometry.index(&region.node) else {
+                        continue;
+                    };
+                    let Some(g) = geometry.volumes[v].grid.as_ref().filter(|g| !g.organs.is_empty()) else {
+                        errs.push(Diagnostic::error(format!("`{}` has no organs", region.node)).at(region.span));
+                        continue;
+                    };
+                    let list: Vec<usize> = match organs {
+                        None => (0..g.organs.len()).collect(),
+                        Some(names) => {
+                            let mut list = Vec::new();
+                            for o in names {
+                                match g.organ(&o.node) {
+                                    Some(i) if !list.contains(&i) => list.push(i),
+                                    Some(_) => {}
+                                    None => {
+                                        let mut d = Diagnostic::error(format!(
+                                            "`{}` has no organ called `{}`",
+                                            region.node, o.node
+                                        ))
+                                        .at(o.span);
+                                        d = match guaraci_input::reader::suggest(
+                                            &o.node,
+                                            g.organs.iter().map(String::as_str),
+                                        ) {
+                                            Some(s) => d.help(format!("did you mean `{s}`?")),
+                                            None => d.help(format!("organs: {}", g.organs.join(", "))),
+                                        };
+                                        errs.push(d);
+                                    }
+                                }
+                            }
+                            list
+                        }
+                    };
+                    let mut cell_of = vec![usize::MAX; g.organs.len()];
+                    for (k, &o) in list.iter().enumerate() {
+                        cell_of[o] = k;
+                    }
+                    let labels = g.labels.as_ref().expect("organs come with labels");
+                    let mut mass_kg = vec![0.0; list.len()];
+                    let mut voxels = vec![0usize; list.len()];
+                    let vvol = g.voxel_volume();
+                    for (i, &l) in labels.iter().enumerate() {
+                        if l == NO_ORGAN || cell_of[l as usize] == usize::MAX {
+                            continue;
+                        }
+                        let k = cell_of[l as usize];
+                        mass_kg[k] += materials[g.materials[g.cells[i] as usize]].density * vvol * 1e-3;
+                        voxels[k] += 1;
+                    }
+                    organ_slots[v].push(pi);
+                    probes.push(Probe::OrganDose {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        volume: v,
+                        organs: list,
+                        cell_of,
+                        mass_kg,
+                        voxels,
+                        saf: *saf,
+                    });
+                }
+                ProbeKind::Dvh { grid, organs, bins } => {
+                    // the grid and its volume are resolved once every probe exists
+                    dvh_grids.push((pi, grid));
+                    probes.push(Probe::Dvh {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        grid: usize::MAX,
+                        volume: usize::MAX,
+                        organs: Vec::new(),
+                        bins: *bins,
+                    });
+                    // organ names are checked below, with the grid's volume
+                    dvh_organs.push(organs.clone());
+                }
+                ProbeKind::DoseGrid {
+                    region,
+                    voxel: Some(voxel),
+                } => {
                     let Some(v) = geometry.index(&region.node) else {
                         continue;
                     };
@@ -1569,6 +1711,56 @@ impl Problem {
             }
         }
 
+        // DVHs: their dose grid, its volume and the organs
+        for ((pi, grid), organs) in dvh_grids.into_iter().zip(dvh_organs) {
+            let found = probes.iter().position(|q| q.name() == grid.node);
+            let target = found.and_then(|gi| match &probes[gi] {
+                Probe::DoseGrid { origin, dims, .. } => geometry
+                    .volumes
+                    .iter()
+                    .position(|v| {
+                        v.grid
+                            .as_ref()
+                            .is_some_and(|g| g.dims == *dims && (v.center - g.half - *origin).norm() < 1e-9)
+                    })
+                    .map(|v| (gi, v)),
+                _ => None,
+            });
+            let Some((gi, v)) = target else {
+                errs.push(
+                    Diagnostic::error(format!("`{}` is not a dose grid on the voxels of a volume", grid.node))
+                        .at(grid.span),
+                );
+                continue;
+            };
+            let g = geometry.volumes[v].grid.as_ref().unwrap();
+            let list: Vec<usize> = match organs {
+                None => (0..g.organs.len()).collect(),
+                Some(names) => names
+                    .iter()
+                    .filter_map(|o| {
+                        let i = g.organ(&o.node);
+                        if i.is_none() {
+                            errs.push(
+                                Diagnostic::error(format!("there is no organ called `{}`", o.node))
+                                    .at(o.span)
+                                    .help(format!("organs: {}", g.organs.join(", "))),
+                            );
+                        }
+                        i
+                    })
+                    .collect(),
+            };
+            if let Probe::Dvh {
+                grid, volume, organs, ..
+            } = &mut probes[pi]
+            {
+                *grid = gi;
+                *volume = v;
+                *organs = list;
+            }
+        }
+
         if !errs.is_empty() {
             return Err(errs);
         }
@@ -1585,6 +1777,7 @@ impl Problem {
             photon_cut: c.physics.photon_cut.max(1e-6),
             compton_sf: processes.compton_sf,
             volume_slots,
+            organ_slots,
             spectrum_slots,
             has_pulse_height,
             pulse_slots,

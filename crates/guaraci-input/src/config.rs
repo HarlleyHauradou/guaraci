@@ -303,8 +303,27 @@ pub struct Source {
 
 #[derive(Debug, Clone)]
 pub enum ProbeKind {
-    /// 3D dose map over the bounding box of a volume.
-    DoseGrid { region: Spanned<String>, voxel: [f64; 3] },
+    /// 3D dose map over the bounding box of a volume; without `voxel`, on
+    /// the voxels of a voxelised volume.
+    DoseGrid {
+        region: Spanned<String>,
+        voxel: Option<[f64; 3]>,
+    },
+    /// Energy and mean dose in the organs of a voxelised volume (or the
+    /// specific absorbed fractions, `quantity = saf`).
+    OrganDose {
+        region: Spanned<String>,
+        /// All the organs of the volume when absent.
+        organs: Option<Vec<Spanned<String>>>,
+        saf: bool,
+    },
+    /// Cumulative dose-volume histograms of organs, from a dose grid on the
+    /// voxels of a voxelised volume.
+    Dvh {
+        grid: Spanned<String>,
+        organs: Option<Vec<Spanned<String>>>,
+        bins: usize,
+    },
     /// Energy and mean dose in whole volumes.
     VolumeDose { volumes: Vec<Spanned<String>> },
     /// Photon fluence spectrum in a volume (track-length estimator).
@@ -1368,19 +1387,43 @@ fn read_probe(s: &Section, n: &mut Notes) -> Option<Probe> {
     let name = s.name.clone()?;
     let mut r = Reader::new(s);
     let kind_word = r.require_text("type", "dose_grid", n)?;
-    let types = ["dose_grid", "volume_dose", "spectrum", "pulse_height"];
+    let types = [
+        "dose_grid",
+        "volume_dose",
+        "organ_dose",
+        "dvh",
+        "spectrum",
+        "pulse_height",
+    ];
     let kind = match kind_word.node.as_str() {
         "dose_grid" => {
             let region = r.require_text("in", "phantom", n);
-            let voxel = r.require_vec3("voxel", Kind::Length, n).map(cm3);
+            let voxel = r.vec3("voxel", Kind::Length, n).map(cm3);
             if let Some(v) = voxel {
                 if v.iter().any(|&x| x <= 0.0) {
                     n.error(Diagnostic::error("voxel size must be greater than zero").at(r_span(&r, "voxel")));
                 }
             }
-            Some(ProbeKind::DoseGrid {
+            Some(ProbeKind::DoseGrid { region: region?, voxel })
+        }
+        "organ_dose" => {
+            let region = r.require_text("in", "patient", n);
+            let organs = r.has("organs").then(|| r.text_list("organs", n)).flatten();
+            let saf = r.choice("quantity", &["dose", "saf"], "dose", n) == "saf";
+            Some(ProbeKind::OrganDose {
                 region: region?,
-                voxel: voxel?,
+                organs,
+                saf,
+            })
+        }
+        "dvh" => {
+            let grid = r.require_text("grid", "dose", n);
+            let organs = r.has("organs").then(|| r.text_list("organs", n)).flatten();
+            let bins = r.count_or("bins", 200, n).max(1) as usize;
+            Some(ProbeKind::Dvh {
+                grid: grid?,
+                organs,
+                bins,
             })
         }
         "volume_dose" => {
@@ -1596,7 +1639,55 @@ fn check_references(
                     .related(prev.name.span, "first definition"),
             );
         }
+        let voxelised_with_organs = |name: &Spanned<String>, n: &mut Notes, why: &str| {
+            let Some(v) = volumes.iter().find(|v| v.name.node == name.node) else {
+                check_vol(name, n, false);
+                return;
+            };
+            match &v.shape {
+                Shape::Voxels { organs, .. } if !organs.is_empty() => {}
+                _ => n.error(
+                    Diagnostic::error(format!("`{}` has no organs", name.node))
+                        .at(name.span)
+                        .help(format!(
+                            "{why} needs a voxelised volume with `organs = {{ 1 = liver, ... }}`"
+                        )),
+                ),
+            }
+        };
         match &p.kind {
+            ProbeKind::DoseGrid { region, voxel: None } => {
+                check_vol(region, n, false);
+                if let Some(v) = volumes.iter().find(|v| v.name.node == region.node) {
+                    if !matches!(v.shape, Shape::Voxels { .. }) {
+                        n.error(
+                            Diagnostic::error(format!("probe `{}` needs `voxel`", p.name.node))
+                                .at(p.name.span)
+                                .help("only a voxelised volume gives the voxels of the grid; add e.g. `voxel = [2, 2, 2] mm`"),
+                        );
+                    }
+                }
+            }
+            ProbeKind::OrganDose { region, .. } => voxelised_with_organs(region, n, "`organ_dose`"),
+            ProbeKind::Dvh { grid, .. } => match probes.iter().find(|o| o.name.node == grid.node) {
+                Some(Probe {
+                    kind: ProbeKind::DoseGrid { region, voxel: None },
+                    ..
+                }) => voxelised_with_organs(region, n, "a DVH"),
+                Some(_) => n.error(
+                    Diagnostic::error(format!(
+                        "probe `{}` is not a dose grid on the voxels of a volume",
+                        grid.node
+                    ))
+                    .at(grid.span)
+                    .help("a DVH reads a `dose_grid` given without `voxel`"),
+                ),
+                None => n.error(
+                    Diagnostic::error(format!("there is no probe called `{}`", grid.node))
+                        .at(grid.span)
+                        .help("add a `dose_grid` on the voxelised volume, without `voxel`"),
+                ),
+            },
             ProbeKind::DoseGrid { region, .. } | ProbeKind::Spectrum { region, .. } => check_vol(region, n, true),
             ProbeKind::VolumeDose { volumes } | ProbeKind::PulseHeight { volumes, .. } => {
                 volumes.iter().for_each(|v| check_vol(v, n, true))
