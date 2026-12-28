@@ -3,20 +3,22 @@
 
 use crate::alpha::AlphaMaterial;
 use crate::atom::{Atom, ImpactIonisation};
+use crate::ct::{binned_density, Calibration, Tissue};
 use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
 use crate::physics::{Component, ElementSampling, Grid, Material, Processes, AVOGADRO};
 use crate::vec3::Vec3;
-use crate::voxel::VoxelGrid;
+use crate::voxel::{VoxelGrid, NO_ORGAN};
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
 use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
 use guaraci_data::{NuclideDecay, NuclideId, PhotonKind};
 use guaraci_input::config::{
-    BetaMode, Composition, Config, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
+    BetaMode, Composition, Config, CtCalibration, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
+    VoxelKind,
 };
 use guaraci_input::{Diagnostic, Span, Spanned};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 /// MeV -> J
@@ -550,6 +552,7 @@ pub type VoxelImages = BTreeMap<String, VoxelImage>;
 fn voxel_grid(
     name: &Spanned<String>,
     labels: &[(u32, Spanned<String>)],
+    organs: &[(u32, Spanned<String>)],
     image: Option<&VoxelImage>,
     mat_index: &dyn Fn(&str) -> usize,
 ) -> Result<VoxelGrid, Box<Diagnostic>> {
@@ -612,7 +615,42 @@ fn voxel_grid(
         ));
     }
     let materials = labels.iter().map(|l| mat_index(&l.1.node)).collect();
-    Ok(VoxelGrid::new(img.dims, img.spacing, cells, materials))
+    let grid = VoxelGrid::new(img.dims, img.spacing, cells, materials);
+    if organs.is_empty() {
+        return Ok(grid);
+    }
+    // organs: several voxel values may share one name
+    let mut names: Vec<String> = Vec::new();
+    let mut organ_of = BTreeMap::new();
+    for (l, o) in organs {
+        let i = names.iter().position(|n| *n == o.node).unwrap_or_else(|| {
+            names.push(o.node.clone());
+            names.len() - 1
+        });
+        organ_of.insert(*l, i as u16);
+    }
+    let organ_labels = img
+        .values
+        .iter()
+        .map(|&v| organ_of.get(&(v as u32)).copied().unwrap_or(NO_ORGAN))
+        .collect();
+    Ok(grid.with_organs(organ_labels, names))
+}
+
+/// The calibration of a CT volume: Schneider et al. (2000) unless the
+/// input gives its own curve or materials.
+fn calibration(ct: &CtCalibration) -> Calibration {
+    let default = Calibration::schneider2000();
+    Calibration {
+        density: ct.density.clone().unwrap_or(default.density),
+        tissues: match &ct.materials {
+            Some(list) => list
+                .iter()
+                .map(|(hu, m)| (*hu, Tissue::Material(m.node.clone())))
+                .collect(),
+            None => default.tissues,
+        },
+    }
 }
 
 fn solid(s: &Shape) -> Solid {
@@ -852,21 +890,112 @@ impl Problem {
                 }
             }
         }
-        let mut element_z: Vec<u32> = Vec::new();
-        let mut materials = Vec::new();
-        let mut comps_all = Vec::new();
+        // (name, density, mass fractions by Z, mean excitation energy in eV, where)
+        type Spec = (String, f64, Vec<(u32, f64)>, Option<f64>, Option<Span>);
+        let mut specs: Vec<Spec> = Vec::new();
         for name in &used_materials {
             let m = c.material(name).expect("checked by the config");
-            let Some(fracs) = composition(m, photon, &mut errs) else {
+            if let Some(fracs) = composition(m, photon, &mut errs) {
+                specs.push((
+                    name.to_string(),
+                    m.density,
+                    fracs,
+                    m.mean_excitation.map(|e| e * 1e6),
+                    Some(m.name.span),
+                ));
+            }
+        }
+        // CT images: one material per tissue and density bin
+        let mut ct_cells: BTreeMap<String, (Vec<u16>, Vec<String>)> = BTreeMap::new();
+        for v in &c.volumes {
+            let Shape::Voxels {
+                kind: VoxelKind::Ct,
+                ct,
+                image,
+                ..
+            } = &v.shape
+            else {
                 continue;
             };
+            let Some(img) = images.get(&v.name.node) else {
+                errs.push(
+                    Diagnostic::error(format!("the image of volume `{}` was not read", v.name.node)).at(v.name.span),
+                );
+                continue;
+            };
+            let cal = calibration(ct);
+            let (lo, hi) = cal.range();
+            let mut by_value: HashMap<u32, u16> = HashMap::new();
+            let mut names: Vec<String> = Vec::new();
+            let mut outside = 0usize;
+            let mut cells = Vec::with_capacity(img.values.len());
+            for &hu in &img.values {
+                let local = *by_value.entry(hu.to_bits()).or_insert_with(|| {
+                    let h = hu as f64;
+                    let t = cal.tissue(h);
+                    let rho = binned_density(cal.density(h), ct.density_step);
+                    let name = format!("{}@{:.4}", cal.tissues[t].1.name(), rho);
+                    let idx = names.iter().position(|n| *n == name).unwrap_or_else(|| {
+                        names.push(name.clone());
+                        if !specs.iter().any(|sp| sp.0 == name) {
+                            match &cal.tissues[t].1 {
+                                Tissue::Builtin { fractions, .. } => {
+                                    specs.push((name, rho, fractions.clone(), None, None));
+                                }
+                                Tissue::Material(base) => {
+                                    let m = c.material(base).expect("checked by the config");
+                                    if let Some(fracs) = composition(m, photon, &mut errs) {
+                                        specs.push((name, rho, fracs, m.mean_excitation.map(|e| e * 1e6), None));
+                                    }
+                                }
+                            }
+                        }
+                        names.len() - 1
+                    });
+                    idx.min(u16::MAX as usize) as u16
+                });
+                if (hu as f64) < lo || (hu as f64) > hi {
+                    outside += 1;
+                }
+                cells.push(local);
+            }
+            if names.len() >= u16::MAX as usize {
+                errs.push(
+                    Diagnostic::error(format!(
+                        "the CT image of volume `{}` needs too many materials",
+                        v.name.node
+                    ))
+                    .at(image.span)
+                    .help("use a larger `density_step`"),
+                );
+                continue;
+            }
+            if outside > 0 {
+                let pct = 100.0 * outside as f64 / cells.len() as f64;
+                warnings.push(
+                    Diagnostic::warning(format!(
+                        "{outside} voxels ({pct:.2} %) of `{}` are outside the calibration ({lo} to {hi} HU); \
+                         they take the density at the end of the curve",
+                        v.name.node
+                    ))
+                    .at(image.span),
+                );
+            }
+            ct_cells.insert(v.name.node.clone(), (cells, names));
+        }
+        let mut element_z: Vec<u32> = Vec::new();
+        let mut materials = Vec::new();
+        let mut mean_excitation: Vec<Option<f64>> = Vec::new();
+        let mut comps_all = Vec::new();
+        for (name, density, fracs, i_override, span) in specs {
             let mut comps = Vec::new();
             for (z, w) in fracs {
                 let Some(el) = photon.get(&z) else {
-                    errs.push(
-                        Diagnostic::error(format!("the photon data has no element {} (Z = {z})", symbol(z)))
-                            .at(m.name.span),
-                    );
+                    let mut d = Diagnostic::error(format!("the photon data has no element {} (Z = {z})", symbol(z)));
+                    if let Some(sp) = span {
+                        d = d.at(sp);
+                    }
+                    errs.push(d);
                     continue;
                 };
                 let idx = element_z.iter().position(|&e| e == z).unwrap_or_else(|| {
@@ -877,10 +1006,11 @@ impl Problem {
                     element: idx,
                     z,
                     mass_fraction: w,
-                    atom_density: m.density * w * AVOGADRO / el.atomic_mass,
+                    atom_density: density * w * AVOGADRO / el.atomic_mass,
                 });
             }
-            comps_all.push((name.to_string(), m.density, comps));
+            mean_excitation.push(i_override);
+            comps_all.push((name, density, comps));
         }
         let element_data: Vec<&guaraci_data::ElementPhoton> = element_z.iter().map(|z| &photon[z]).collect();
         for (name, density, comps) in comps_all {
@@ -896,10 +1026,26 @@ impl Problem {
         // ---- electron tables
         let electron_cut = c.physics.electron_cut;
         let egrid = Grid::new(electron_cut * 0.999, max_energy.max(electron_cut * 2.0) * 1.01, 200);
-        let mut emats = Vec::new();
+        let mut emats: Vec<ElectronMaterial> = Vec::new();
         if electrons_on {
             let edata = electron.expect("checked");
-            for m in &materials {
+            // materials of one composition at several densities (CT images)
+            // share the density-independent work
+            // (composition: Z and mass fraction bits, mean excitation bits, table)
+            type Template = (Vec<(u32, u64)>, Option<u64>, usize);
+            let mut templates: Vec<Template> = Vec::new();
+            for (mi, m) in materials.iter().enumerate() {
+                let key: Vec<(u32, u64)> = m.components.iter().map(|c| (c.z, c.mass_fraction.to_bits())).collect();
+                let ikey = mean_excitation[mi].map(f64::to_bits);
+                if let Some(em) = templates
+                    .iter()
+                    .filter(|t| t.0 == key && t.1 == ikey)
+                    .find_map(|t| emats[t.2].with_density(&egrid, m.density))
+                {
+                    emats.push(em);
+                    continue;
+                }
+                templates.push((key, ikey, emats.len()));
                 let mut comps = Vec::new();
                 for comp in &m.components {
                     match edata.get(&comp.z) {
@@ -917,7 +1063,7 @@ impl Problem {
                         ))),
                     }
                 }
-                let i_override = c.material(&m.name).and_then(|d| d.mean_excitation).map(|e| e * 1e6);
+                let i_override = mean_excitation[mi];
                 // δ-rays above the electron cut-off, bremsstrahlung photons above the photon cut-off
                 let brem_cut = c.physics.photon_cut.max(1e-3);
                 emats.push(ElectronMaterial::new(
@@ -939,7 +1085,7 @@ impl Problem {
         let agrid = Grid::new(alpha_cut * 0.999, max_alpha.max(alpha_cut * 2.0) * 1.01, 200);
         let mut amats = Vec::new();
         if max_alpha > 0.0 {
-            for m in &materials {
+            for (mi, m) in materials.iter().enumerate() {
                 let comps: Vec<_> = m
                     .components
                     .iter()
@@ -952,7 +1098,7 @@ impl Problem {
                         )
                     })
                     .collect();
-                let i_override = c.material(&m.name).and_then(|d| d.mean_excitation).map(|e| e * 1e6);
+                let i_override = mean_excitation[mi];
                 amats.push(AlphaMaterial::new(&agrid, m.density, &comps, i_override, electron_cut));
             }
         }
@@ -1003,15 +1149,27 @@ impl Problem {
                 };
                 let center = volumes[pi].center + Vec3::from_array(v.center);
                 let grid = match &v.shape {
-                    Shape::Voxels { materials: labels, .. } => {
-                        match voxel_grid(&v.name, labels, images.get(&v.name.node), &mat_index) {
-                            Ok(g) => Some(Arc::new(g)),
-                            Err(d) => {
-                                errs.push(*d);
-                                None
-                            }
+                    Shape::Voxels {
+                        kind: VoxelKind::Labels,
+                        materials: labels,
+                        organs,
+                        ..
+                    } => match voxel_grid(&v.name, labels, organs, images.get(&v.name.node), &mat_index) {
+                        Ok(g) => Some(Arc::new(g)),
+                        Err(d) => {
+                            errs.push(*d);
+                            None
                         }
-                    }
+                    },
+                    Shape::Voxels {
+                        kind: VoxelKind::Ct, ..
+                    } => match (ct_cells.remove(&v.name.node), images.get(&v.name.node)) {
+                        (Some((cells, names)), Some(img)) => {
+                            let mats = names.iter().map(|n| mat_index(n)).collect();
+                            Some(Arc::new(VoxelGrid::new(img.dims, img.spacing, cells, mats)))
+                        }
+                        _ => None,
+                    },
                     _ => None,
                 };
                 let solid = match &grid {

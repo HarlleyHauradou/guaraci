@@ -2,7 +2,7 @@
 
 use crate::{report, BUILTINS};
 use guaraci_data::library::{data_dir, installed, library_info, load_decay, Kind};
-use guaraci_input::config::{Composition, Emission, Placement, ProbeKind, Shape};
+use guaraci_input::config::{Composition, Emission, Placement, ProbeKind, Shape, VoxelKind};
 use guaraci_input::{load, Config};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -66,8 +66,31 @@ fn shape(s: &Shape) -> String {
             format!("cylinder, radius {}, height {}", fmt_len(*radius), fmt_len(*height))
         }
         Shape::Ellipsoid { semi_axes } => format!("ellipsoid, semi-axes {}", v3(*semi_axes)),
-        Shape::Voxels { image, materials, .. } => {
-            format!("voxels from \"{}\" ({} materials)", image.node, materials.len())
+        Shape::Voxels {
+            image,
+            materials,
+            kind: VoxelKind::Labels,
+            organs,
+            ..
+        } => {
+            let organs = if organs.is_empty() {
+                String::new()
+            } else {
+                format!(", {} organ labels", organs.len())
+            };
+            format!("voxels from \"{}\" ({} materials{organs})", image.node, materials.len())
+        }
+        Shape::Voxels { image, ct, .. } => {
+            let cal = if ct.density.is_none() && ct.materials.is_none() {
+                "Schneider et al. 2000 calibration".to_string()
+            } else {
+                "own calibration".to_string()
+            };
+            format!(
+                "CT voxels from \"{}\" ({cal}, density bins of {} g/cm3)",
+                image.node,
+                trim(ct.density_step)
+            )
         }
     }
 }
@@ -279,9 +302,15 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
     tree(c, None, 0, &mut o);
 
     let used: std::collections::BTreeSet<&str> = std::iter::once(c.world.material.node.as_str())
-        .chain(c.volumes.iter().flat_map(|v| match &v.shape {
-            Shape::Voxels { materials, .. } => materials.iter().map(|m| m.1.node.as_str()).collect(),
-            _ => vec![v.material.node.as_str()],
+        .chain(c.volumes.iter().flat_map(|v| {
+            match &v.shape {
+                Shape::Voxels { materials, ct, .. } => materials
+                    .iter()
+                    .map(|m| m.1.node.as_str())
+                    .chain(ct.materials.iter().flatten().map(|m| m.1.node.as_str()))
+                    .collect(),
+                _ => vec![v.material.node.as_str()],
+            }
         }))
         .collect();
     let _ = writeln!(o, "\nMaterials");

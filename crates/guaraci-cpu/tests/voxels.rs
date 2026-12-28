@@ -215,3 +215,192 @@ fn label_image_volume() {
     let msg = errs[0].message.clone();
     assert!(msg.contains("no material") && msg.contains("4 (1 voxels)"), "{msg}");
 }
+
+fn problem_with(text: &str, images: &guaraci_core::problem::VoxelImages) -> Option<Problem> {
+    let dir = PathBuf::from(std::env::var_os("GUARACI_TEST_DATA")?);
+    let photon = load_photon(&dir, "endfb8").ok()?.1;
+    let electron = load_electron(&dir, "endfb8").ok().map(|d| d.1);
+    let relax = load_relaxation(&dir, "endfb8").ok().map(|d| d.1);
+    let prog = load_str("ct.gci", text, &[MATERIALS])
+        .map_err(|(_, d)| d)
+        .expect("input");
+    let c = Config::from_program(&prog).expect("config");
+    Some(Problem::build_with(&c, &photon, None, electron.as_ref(), relax.as_ref(), images).expect("problem"))
+}
+
+/// A CT image of `nz` slices of 4 × 4 voxels (5 mm), slice k with `hu[k]`.
+fn ct_slices(hu: &[f32], dz: f64) -> guaraci_core::problem::VoxelImages {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let values = hu.iter().flat_map(|&h| std::iter::repeat_n(h, 16)).collect();
+    let mut m = VoxelImages::new();
+    m.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [4, 4, hu.len()],
+            spacing: Vec3::new(0.5, 0.5, dz),
+            values,
+            center: Vec3::ZERO,
+        },
+    );
+    m
+}
+
+const CT_TEXT: &str = "[world]\nmaterial = Air\nsize = 1 m\n\
+                       [volume body]\nshape = voxels\nkind = ct\nimage = \"ct.mha\"\n\
+                       [source]\nenergy = 200 keV\nposition = [0, 0, -50] cm\ndirection = [0, 0, 1]\n";
+
+/// HU → tissue and density bin with the calibration of Schneider et al.
+/// (2000), and the electron tables of a density bin derived from another
+/// bin of the same tissue equal those built from scratch.
+#[test]
+fn ct_materials_and_densities() {
+    let Some(p) = problem_with(CT_TEXT, &ct_slices(&[-1000.0, -700.0, 40.0, 60.0, 1000.0, 5000.0], 0.5)) else {
+        return;
+    };
+    let v = p.geometry.index("body").unwrap();
+    let g = p.geometry.volumes[v].grid.as_ref().unwrap();
+    let at = |k: usize| {
+        let m = &p.materials[g.materials[g.cells[16 * k] as usize]];
+        (m.name.clone(), m.density)
+    };
+    // densities from the curve, in bins of 0.01 g/cm³
+    let expect = [
+        ("Air@0.0012", 0.0012),
+        ("Lung@0.3100", 0.31),
+        ("SoftTissue@1.0500", 1.05),
+        ("SoftTissue@1.0700", 1.07),
+        ("Marrow_Bone10@1.6100", 1.61),
+        ("Marrow_Bone15@2.8000", 2.8),
+    ];
+    for (k, (name, rho)) in expect.iter().enumerate() {
+        let (n, d) = at(k);
+        assert_eq!(n, *name, "slice {k}");
+        assert!((d - rho).abs() < 1e-9, "slice {k}: {d}");
+    }
+    // 5000 HU is beyond the curve
+    assert!(
+        p.warnings.iter().any(|w| w.message.contains("outside the calibration")),
+        "{:?}",
+        p.warnings
+    );
+
+    // SoftTissue@1.07 was derived from SoftTissue@1.05; build it alone
+    let alone = problem_with(CT_TEXT, &ct_slices(&[60.0], 0.5)).unwrap();
+    let mi = |p: &Problem, name: &str| p.materials.iter().position(|m| m.name == name).unwrap();
+    let (a, b) = (
+        &p.emats[mi(&p, "SoftTissue@1.0700")],
+        &alone.emats[mi(&alone, "SoftTissue@1.0700")],
+    );
+    let close = |x: &[f64], y: &[f64], what: &str| {
+        for (k, (u, w)) in x.iter().zip(y).enumerate() {
+            assert!((u - w).abs() <= 1e-9 * w.abs().max(1e-30), "{what}[{k}]: {u} vs {w}");
+        }
+    };
+    close(&a.stopping_minus, &b.stopping_minus, "stopping");
+    close(&a.range_minus, &b.range_minus, "range");
+    close(&a.csda_range_minus, &b.csda_range_minus, "csda range");
+    close(&a.sigma_elastic, &b.sigma_elastic, "hard elastic");
+    close(&a.inv_transport_soft, &b.inv_transport_soft, "soft transport");
+    close(&a.sigma_brem, &b.sigma_brem, "bremsstrahlung");
+    close(&a.sigma_delta_minus, &b.sigma_delta_minus, "delta rays");
+}
+
+/// A photon beam through CT slices (soft tissue, lung, bone) against the
+/// same slices built from solids with the same tissues and densities.
+#[test]
+fn ct_slices_match_solids() {
+    use guaraci_core::ct::{Calibration, Tissue};
+    let hu = [40.0f32, -700.0, 1000.0, 40.0];
+    let Some(vox) = problem_with(
+        &format!("{CT_TEXT}[probe d]\ntype = dose_grid\nin = body\nvoxel = [2, 2, 1] cm\n"),
+        &ct_slices(&hu, 1.0),
+    ) else {
+        return;
+    };
+    // the same slices as boxes of materials defined in the input
+    let cal = Calibration::schneider2000();
+    let mut text = String::from(
+        "[world]\nmaterial = Air\nsize = 1 m\n[volume body]\nshape = box\nsize = [2, 2, 4] cm\nmaterial = Air\n",
+    );
+    for (k, &h) in hu.iter().enumerate() {
+        let t = &cal.tissues[cal.tissue(h as f64)].1;
+        let Tissue::Builtin { name, fractions } = t else {
+            unreachable!()
+        };
+        let rho = guaraci_core::ct::binned_density(cal.density(h as f64), 0.01);
+        let comp: Vec<String> = fractions
+            .iter()
+            .map(|(z, w)| format!("{} = {w}", guaraci_data::elements::symbol(*z)))
+            .collect();
+        text += &format!(
+            "[material T{k}]\ntitle = \"{name}\"\ndensity = {rho} g/cm3\ncomposition = {{ {} }}\n\
+             [volume s{k}]\nparent = body\nshape = box\nsize = [2, 2, 1] cm\ncenter = [0, 0, {}] cm\nmaterial = T{k}\n",
+            comp.join(", "),
+            k as f64 - 1.5
+        );
+    }
+    text += "[source]\nenergy = 200 keV\nposition = [0, 0, -50] cm\ndirection = [0, 0, 1]\n\
+             [probe d]\ntype = dose_grid\nin = body\nvoxel = [2, 2, 1] cm\n";
+    let csg = problem(&text).unwrap();
+    let a = cells(&csg, &simulate(&csg, 400_000));
+    let b = cells(&vox, &simulate(&vox, 400_000));
+    for (k, (x, y)) in a.iter().zip(&b).enumerate() {
+        let sigma = (x.1 * x.1 + y.1 * y.1).sqrt();
+        eprintln!(
+            "slice {k}: {:.4e} ± {:.1e} (solids)  {:.4e} ± {:.1e} (CT)",
+            x.0, x.1, y.0, y.1
+        );
+        assert!((x.0 - y.0).abs() < 4.0 * sigma + 1e-3 * x.0, "slice {k}");
+    }
+}
+
+/// A CT calibration given in the input, and organs of a label map.
+#[test]
+fn own_calibration_and_organs() {
+    let text = "[world]\nmaterial = Air\nsize = 1 m\n\
+                [volume body]\nshape = voxels\nkind = ct\nimage = \"ct\"\n\
+                hu_to_density = [[-1000, 0.0012], [0, 1.0], [2000, 2.0]]\n\
+                hu_to_material = [[-1000, Air], [-200, Water], [300, Bone_Cortical]]\n\
+                density_step = 0.05 g/cm3\n\
+                [source]\nenergy = 100 keV\nposition = [0, 0, 0]\n";
+    let Some(p) = problem_with(text, &ct_slices(&[-500.0, 0.0, 1000.0], 0.5)) else {
+        return;
+    };
+    let v = p.geometry.index("body").unwrap();
+    let g = p.geometry.volumes[v].grid.as_ref().unwrap();
+    let at = |k: usize| {
+        let m = &p.materials[g.materials[g.cells[16 * k] as usize]];
+        (m.name.as_str(), m.density)
+    };
+    assert_eq!(at(0), ("Air@0.5000", 0.5));
+    assert_eq!(at(1), ("Water@1.0000", 1.0));
+    assert_eq!(at(2), ("Bone_Cortical@1.5000", 1.5));
+
+    // organs
+    let text = "[world]\nmaterial = Air\nsize = 1 m\n\
+                [volume body]\nshape = voxels\nimage = \"b\"\n\
+                materials = { 0 = Air, 1 = Water, 2 = Water }\n\
+                organs = { 1 = kidneys, 2 = kidneys }\n\
+                [source]\nenergy = 100 keV\nposition = [0, 0, 0]\n";
+    let images = {
+        use guaraci_core::problem::{VoxelImage, VoxelImages};
+        let mut m = VoxelImages::new();
+        m.insert(
+            "body".into(),
+            VoxelImage {
+                dims: [3, 1, 1],
+                spacing: Vec3::new(1.0, 1.0, 1.0),
+                values: vec![0.0, 1.0, 2.0],
+                center: Vec3::ZERO,
+            },
+        );
+        m
+    };
+    let p = problem_with(text, &images).unwrap();
+    let g = p.geometry.volumes[p.geometry.index("body").unwrap()]
+        .grid
+        .as_ref()
+        .unwrap();
+    assert_eq!(g.organs, ["kidneys"]);
+    assert_eq!(g.labels.as_deref(), Some(&[guaraci_core::voxel::NO_ORGAN, 0, 0][..]));
+}

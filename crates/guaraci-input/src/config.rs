@@ -105,16 +105,54 @@ pub enum Shape {
     Ellipsoid {
         semi_axes: [f64; 3],
     },
-    /// A box filled by the voxels of an image (a label map: each voxel value
-    /// names a material); its size comes from the image.
+    /// A box filled by the voxels of an image; its size comes from the image.
     Voxels {
         /// Path of the image, relative to the input file.
         image: Spanned<String>,
         /// `metaimage`, `nifti` or `dicom`; guessed from the name when absent.
         format: Option<Spanned<String>>,
-        /// Voxel value → material.
+        /// What the voxel values are.
+        kind: VoxelKind,
+        /// Label maps: voxel value → material.
         materials: Vec<(u32, Spanned<String>)>,
+        /// Label maps: voxel value → organ name (several values may share one).
+        organs: Vec<(u32, Spanned<String>)>,
+        /// CT images: Hounsfield units → material and density.
+        ct: CtCalibration,
     },
+}
+
+/// What the values of a voxelised volume's image are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VoxelKind {
+    /// Whole numbers naming materials (and organs).
+    Labels,
+    /// Hounsfield units of a CT image.
+    Ct,
+}
+
+/// Conversion of Hounsfield units to materials and densities.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CtCalibration {
+    /// (HU, density in g/cm³) points of a piecewise-linear curve; Schneider
+    /// et al. (2000) when absent.
+    pub density: Option<Vec<(f64, f64)>>,
+    /// (lowest HU, material) of each HU range, in increasing HU; the
+    /// tissues of Schneider et al. (2000) when absent.
+    pub materials: Option<Vec<(f64, Spanned<String>)>>,
+    /// Width of the density bins, g/cm³: voxels of one material whose
+    /// densities fall in the same bin share one material of that density.
+    pub density_step: f64,
+}
+
+impl Default for CtCalibration {
+    fn default() -> Self {
+        CtCalibration {
+            density: None,
+            materials: None,
+            density_step: 0.01,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -669,11 +707,80 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
                     );
                 }
             }
-            let materials = read_label_table(r, "materials", n);
+            let kind = match r.choice("kind", &["labels", "ct"], "labels", n) {
+                "ct" => VoxelKind::Ct,
+                _ => VoxelKind::Labels,
+            };
+            let mut ct = CtCalibration::default();
+            let (materials, organs) = match kind {
+                VoxelKind::Labels => {
+                    for key in ["hu_to_density", "hu_to_material", "density_step"] {
+                        if r.has(key) {
+                            n.error(
+                                Diagnostic::error(format!("`{key}` is for CT images"))
+                                    .at(r_span(r, key))
+                                    .help("add `kind = ct`, or remove the key"),
+                            );
+                        }
+                    }
+                    let materials = read_label_table(r, "materials", n);
+                    let organs = if r.has("organs") {
+                        read_label_table(r, "organs", n)
+                    } else {
+                        Some(Vec::new())
+                    };
+                    (materials, organs)
+                }
+                VoxelKind::Ct => {
+                    for key in ["materials", "organs"] {
+                        if r.has(key) {
+                            n.error(
+                                Diagnostic::error(format!("`{key}` is for label maps, not CT images"))
+                                    .at(r_span(r, key))
+                                    .help("a CT image takes `hu_to_material` and `hu_to_density`, or the default calibration"),
+                            );
+                        }
+                    }
+                    ct.density = read_hu_pairs(r, "hu_to_density", n, |v, n| match &v.kind {
+                        ValueKind::Number { value, .. } if *value > 0.0 => Some(*value),
+                        _ => {
+                            n.error(Diagnostic::error("expected a density (g/cm³) greater than zero").at(v.span));
+                            None
+                        }
+                    });
+                    ct.materials = read_hu_pairs(r, "hu_to_material", n, |v, n| match &v.kind {
+                        ValueKind::Word(w) | ValueKind::Str(w) => Some(Spanned {
+                            node: w.clone(),
+                            span: v.span,
+                        }),
+                        _ => {
+                            n.error(Diagnostic::error("expected a material name").at(v.span));
+                            None
+                        }
+                    });
+                    if r.has("density_step") {
+                        if let Some(q) = r.quantity("density_step", Kind::Density, n) {
+                            let v = q.to("g/cm3");
+                            if v > 0.0 {
+                                ct.density_step = v;
+                            } else {
+                                n.error(
+                                    Diagnostic::error("`density_step` must be greater than zero")
+                                        .at(r_span(r, "density_step")),
+                                );
+                            }
+                        }
+                    }
+                    (Some(Vec::new()), Some(Vec::new()))
+                }
+            };
             Some(Shape::Voxels {
                 image: image?,
                 format,
+                kind,
                 materials: materials?,
+                organs: organs?,
+                ct,
             })
         }
         _ => {
@@ -687,6 +794,68 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
             None
         }
     }
+}
+
+/// A list of `[HU, value]` pairs in increasing HU:
+/// `hu_to_density = [[-1000, 0.0012], [0, 1.0], [3000, 2.8]]`.
+fn read_hu_pairs<T>(
+    r: &mut Reader,
+    key: &'static str,
+    n: &mut Notes,
+    item: impl Fn(&crate::ast::Value, &mut Notes) -> Option<T>,
+) -> Option<Vec<(f64, T)>> {
+    let e = r.entry(key, n)?;
+    let example = "write pairs of HU and value, e.g. `[[-1000, ...], [0, ...]]`";
+    let ValueKind::Array { items, .. } = &e.value.kind else {
+        n.error(
+            Diagnostic::error(format!(
+                "`{key}` should be a list of pairs, not {}",
+                e.value.kind.describe()
+            ))
+            .at(e.value.span)
+            .help(example),
+        );
+        return None;
+    };
+    let mut out: Vec<(f64, T)> = Vec::new();
+    let mut ok = true;
+    for it in items {
+        let pair = match &it.kind {
+            ValueKind::Array { items: p, .. } if p.len() == 2 => p,
+            _ => {
+                n.error(
+                    Diagnostic::error("expected a pair `[HU, value]`")
+                        .at(it.span)
+                        .help(example),
+                );
+                ok = false;
+                continue;
+            }
+        };
+        let hu = match &pair[0].kind {
+            ValueKind::Number { value, unit: None } => *value,
+            _ => {
+                n.error(Diagnostic::error("expected a number of Hounsfield units").at(pair[0].span));
+                ok = false;
+                continue;
+            }
+        };
+        if let Some(prev) = out.last() {
+            if hu <= prev.0 {
+                n.error(Diagnostic::error("the HU values must increase along the list").at(pair[0].span));
+                ok = false;
+            }
+        }
+        match item(&pair[1], n) {
+            Some(v) => out.push((hu, v)),
+            None => ok = false,
+        }
+    }
+    if out.is_empty() && ok {
+        n.error(Diagnostic::error(format!("`{key}` is empty")).at(e.value.span));
+        return None;
+    }
+    ok.then_some(out)
 }
 
 /// A table from voxel values (non-negative integers) to names:
@@ -774,7 +943,16 @@ fn read_volume(s: &Section, n: &mut Notes) -> Option<Volume> {
     // a voxelised volume takes its materials from `materials`; the first one
     // stands for the volume where one material is needed
     let material = match &shape {
-        Some(Shape::Voxels { materials, .. }) => materials.first().map(|m| m.1.clone()),
+        Some(Shape::Voxels {
+            kind: VoxelKind::Labels,
+            materials,
+            ..
+        }) => materials.first().map(|m| m.1.clone()),
+        // a CT image makes its own materials
+        Some(Shape::Voxels { image, .. }) => Some(Spanned {
+            node: "ct".into(),
+            span: image.span,
+        }),
         _ => r.require_text("material", "Water", n),
     };
     let center = r.vec3("center", Kind::Length, n).map(cm3).unwrap_or([0.0; 3]);
@@ -1279,8 +1457,11 @@ fn check_references(
             );
         }
         match &v.shape {
-            Shape::Voxels { materials, .. } => {
+            Shape::Voxels { materials, ct, .. } => {
                 for (_, m) in materials {
+                    check_mat(m, n);
+                }
+                for (_, m) in ct.materials.iter().flatten() {
                     check_mat(m, n);
                 }
                 if let Some(child) = volumes
