@@ -1,0 +1,26 @@
+# A CT image (Hounsfield units) turned into tissues and densities with the
+# calibration of Schneider et al. (2000), and a 200 keV photon point source
+# in the middle of the body. The dose map is written on the CT's own voxels,
+# in the CT's patient coordinates: open dose.nii.gz over ct.mha in a viewer.
+# Run `python3 make_images.py` first.
+
+[run]
+histories = 1e6
+
+[world]
+material = Air
+size = [60, 50, 40] cm
+
+[volume patient]
+shape = voxels
+kind = ct
+image = "ct.mha"
+
+[source]
+energy = 200 keV
+position = [0, 0, 0]
+
+[probe dose]
+type = dose_grid
+in = patient
+output = dose.nii.gz

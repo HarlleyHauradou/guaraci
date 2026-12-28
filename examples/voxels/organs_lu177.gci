@@ -1,0 +1,36 @@
+# Lu-177 in the liver of a segmented patient (a label map with organs):
+# dose per organ, a dose map on the image voxels and dose-volume histograms.
+# The cumulated activity makes the results totals in Gy.
+# Run `python3 make_images.py` first.
+
+[run]
+histories = 1e6
+
+[world]
+material = Air
+size = [60, 50, 40] cm
+
+[volume patient]
+shape = voxels
+image = "labels.nii.gz"
+materials = { 0 = Air, 1 = Tissue_Soft_ICRP, 2 = Tissue_Lung, 3 = Bone_Cortical, 4 = Tissue_Soft_ICRP, 5 = Tissue_Soft_ICRP }
+organs = { 1 = body, 2 = lungs, 3 = spine, 4 = liver, 5 = kidneys }
+
+[source]
+nuclide = Lu-177
+in = liver
+cumulated_activity = 1000 MBq*h
+
+[probe dose]
+type = dose_grid
+in = patient
+output = dose.nii.gz
+
+[probe organs]
+type = organ_dose
+in = patient
+
+[probe dvh]
+type = dvh
+grid = dose
+organs = [liver, kidneys, lungs]

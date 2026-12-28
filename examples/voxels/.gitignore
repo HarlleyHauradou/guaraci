@@ -1,0 +1,4 @@
+# made by make_images.py, and the results of the runs
+*.mha
+*.nii.gz
+*_results/
