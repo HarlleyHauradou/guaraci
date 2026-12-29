@@ -9,9 +9,11 @@
 | `guaraci run <input> --threads 8` | number of threads (default: all cores) |
 | `guaraci run <input> --offline` | never downloads data; fails if something is missing |
 | `guaraci data list` | available and installed libraries |
-| `guaraci data install <library>` | downloads, checks and converts a library |
+| `guaraci data install <library>` | downloads, checks and converts a library (`endfb8`, `icrp110`, `icrp143`) |
+| `guaraci data install phantoms` | both ICRP phantom libraries |
 | `guaraci data install <lib> --kind <photoatomic\|decay\|electron\|relaxation> --from <file>` | installs one part, from a file already downloaded |
 | `guaraci data path` | folder where the data is stored |
+| `guaraci data export <phantom> [-o folder]` | writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10) |
 | `guaraci image info <file> [--format f]` | size, voxel spacing, extent, orientation and value range of a MetaImage, NIfTI or DICOM image |
 | `guaraci info units` | every unit |
 | `guaraci info materials [filter]` | materials of the database |

@@ -219,11 +219,155 @@ msgstr "**Frações absorvidas específicas (`quantity = saf`):** a mesma probe 
 msgid "**DVH (`dvh`):** the cumulative dose-volume histogram of each organ, from such a dose grid. For each dose D it gives the fraction of the organ's voxels with a dose of at least D."
 msgstr "**DVH (`dvh`):** o histograma dose-volume cumulativo de cada órgão, a partir dessa grade de dose. Para cada dose D ele dá a fração dos voxels do órgão com dose de pelo menos D."
 
+msgid "ICRP reference phantoms"
+msgstr "Fantomas de referência da ICRP"
+
+msgid "Module `phantom.rs` of `guaraci-data`. Twelve reference computational phantoms:"
+msgstr "Módulo `phantom.rs` de `guaraci-data`. Doze fantomas computacionais de referência:"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Phantom"
+msgstr "Fantoma"
+
+msgid "Voxels"
+msgstr ""
+
+msgid "Voxel size (mm)"
+msgstr "Tamanho do voxel (mm)"
+
+msgid "`icrp110_male`, `icrp110_female`"
+msgstr ""
+
+msgid "adult male and female (Publication 110)"
+msgstr "homem e mulher adultos (Publicação 110)"
+
+msgid "254 × 127 × 222, 299 × 137 × 348"
+msgstr ""
+
+msgid "2.137 × 2.137 × 8.0, 1.775 × 1.775 × 4.84"
+msgstr "2,137 × 2,137 × 8,0; 1,775 × 1,775 × 4,84"
+
+msgid "`icrp143_newborn_male`, `_female`"
+msgstr ""
+
+msgid "newborn (Publication 143)"
+msgstr "recém-nascido (Publicação 143)"
+
+msgid "345 × 211 × 716"
+msgstr ""
+
+msgid "0.663 × 0.663 × 0.663"
+msgstr "0,663 × 0,663 × 0,663"
+
+msgid "`icrp143_1y_male`, `_female`"
+msgstr ""
+
+msgid "1 year"
+msgstr "1 ano"
+
+msgid "393 × 248 × 546"
+msgstr ""
+
+msgid "0.663 × 0.663 × 1.400"
+msgstr "0,663 × 0,663 × 1,400"
+
+msgid "`icrp143_5y_male`, `_female`"
+msgstr ""
+
+msgid "5 years"
+msgstr "5 anos"
+
+msgid "419 × 230 × 572"
+msgstr ""
+
+msgid "0.850 × 0.850 × 1.928"
+msgstr "0,850 × 0,850 × 1,928"
+
+msgid "`icrp143_10y_male`, `_female`"
+msgstr ""
+
+msgid "10 years"
+msgstr "10 anos"
+
+msgid "419 × 226 × 576"
+msgstr ""
+
+msgid "0.990 × 0.990 × 2.425"
+msgstr "0,990 × 0,990 × 2,425"
+
+msgid "`icrp143_15y_male`"
+msgstr ""
+
+msgid "15 years, male"
+msgstr "15 anos, masculino"
+
+msgid "407 × 225 × 586"
+msgstr ""
+
+msgid "1.250 × 1.250 × 2.832"
+msgstr "1,250 × 1,250 × 2,832"
+
+msgid "`icrp143_15y_female`"
+msgstr ""
+
+msgid "15 years, female"
+msgstr "15 anos, feminino"
+
+msgid "401 × 236 × 571"
+msgstr ""
+
+msgid "1.200 × 1.200 × 2.828"
+msgstr "1,200 × 1,200 × 2,828"
+
+msgid "The sizes come from Publication 110 (Table 3) and Publication 143 (Table 4.1): the archives do not carry them."
+msgstr "Os tamanhos vêm da Publicação 110 (Tabela 3) e da Publicação 143 (Tabela 4.1): os arquivos não os trazem."
+
+msgid "**Files.** Each phantom has:"
+msgstr "**Arquivos.** Cada fantoma tem:"
+
+msgid "an array of organ identification numbers (text in Publication 110, one byte per voxel in 143);"
+msgstr "uma matriz de números de identificação de órgão (texto na Publicação 110, um byte por voxel na 143);"
+
+msgid "the list of organs, with the medium and density of each;"
+msgstr "a lista de órgãos, com o meio e a densidade de cada um;"
+
+msgid "the list of media, with their elemental mass fractions."
+msgstr "a lista de meios, com as suas frações em massa dos elementos."
+
+msgid "The array runs column by column (right to left of the body), then row by row (front to back), then slice by slice (toes to vertex). This is the patient frame LPS already, so no reordering is needed."
+msgstr "A matriz corre coluna a coluna (da direita para a esquerda do corpo), depois linha a linha (da frente para trás), depois fatia a fatia (dos pés ao vértice). Esse já é o sistema do paciente LPS, então não é preciso reordenar."
+
+msgid "**Materials.** Each organ has a medium and a density of its own. The materials of a phantom are the distinct (medium, density) pairs, about 50 for an adult. The air outside the body is the phantom's air medium at 0.001205 g/cm³. Since many pairs share a medium, the electron tables are mostly derived from one another (see *Materials at several densities*)."
+msgstr "**Materiais.** Cada órgão tem um meio e uma densidade próprios. Os materiais de um fantoma são os pares (meio, densidade) distintos, cerca de 50 para um adulto. O ar fora do corpo é o meio ar do fantoma a 0,001205 g/cm³. Como muitos pares compartilham um meio, as tabelas de elétrons são em grande parte derivadas umas das outras (veja *Materiais em várias densidades*)."
+
+msgid "**Organs and groups.** Each organ is named after the ICRP list, in lower case with words joined by `_`: `liver`, `kidney_left_cortex`, `lung_right_tissue`. Groups gather several organs, and their dose is the mean over the mass of their members:"
+msgstr "**Órgãos e grupos.** Cada órgão recebe o nome da lista da ICRP, em minúsculas com as palavras unidas por `_`: `liver`, `kidney_left_cortex`, `lung_right_tissue`. Grupos reúnem vários órgãos, e a sua dose é a média sobre a massa dos seus membros:"
+
+msgid "`kidneys`, `lungs`, `adrenals`, `breasts`, `eyes`, `eye_lenses`, `salivary_glands`, `testes`, `ovaries`, `ureters`;"
+msgstr ""
+
+msgid "`skin`, `muscle`, `lymphatic_nodes`, `blood_vessels`, `cartilage`, `residual_tissue`, `colon_wall`;"
+msgstr ""
+
+msgid "`cortical_bone`, `spongiosa`, `medullary_cavities` and `skeleton` (the three together)."
+msgstr "`cortical_bone`, `spongiosa`, `medullary_cavities` e `skeleton` (os três juntos)."
+
+msgid "**End slices of Publication 110.** The arrays carry skin with an ID of its own (141) on the first and last slices, \"to be used or neglected\". It is kept as the organ `skin_top_and_bottom_slices`, with the medium and density of the skin, and it is part of the group `skin`."
+msgstr "**Fatias das pontas na Publicação 110.** As matrizes trazem pele com um ID próprio (141) na primeira e na última fatia, \"para ser usada ou desprezada\". Ela é mantida como o órgão `skin_top_and_bottom_slices`, com o meio e a densidade da pele, e faz parte do grupo `skin`."
+
+msgid "**Check.** The organ masses of the adult phantoms equal the reference masses (liver 1800 g and 1400 g, brain 1450 g and 1300 g, kidneys 310 g and 275 g...). Those of the children equal the masses of the segmented phantoms in Table 4.2 of Publication 143."
+msgstr "**Conferência.** As massas dos órgãos dos fantomas adultos são iguais às massas de referência (fígado 1800 g e 1400 g, cérebro 1450 g e 1300 g, rins 310 g e 275 g...). As das crianças são iguais às massas dos fantomas segmentados da Tabela 4.2 da Publicação 143."
+
 msgid "Limitations"
 msgstr "Limitações"
 
 msgid "Voxelised volumes cannot hold other volumes."
 msgstr "Volumes voxelizados não podem conter outros volumes."
+
+msgid "**Skeleton of the phantoms:** the dose to spongiosa and medullary cavities is not the dose to the red bone marrow or to the endosteum. The skeletal dose response functions of ICRP Publication 116 are not applied, and `organ_dose` warns when it scores those regions."
+msgstr "**Esqueleto dos fantomas:** a dose no osso esponjoso e nas cavidades medulares não é a dose na medula óssea vermelha nem no endósteo. As funções de resposta de dose do esqueleto da Publicação 116 da ICRP não são aplicadas, e `organ_dose` avisa quando pontua essas regiões."
 
 msgid "The voxels of an organ count with equal volume in a DVH, which is a volume histogram, not a mass histogram."
 msgstr "Os voxels de um órgão contam com volume igual num DVH, que é um histograma de volume, não de massa."

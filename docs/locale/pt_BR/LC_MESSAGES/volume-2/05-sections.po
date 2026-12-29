@@ -321,6 +321,12 @@ msgstr ""
 msgid "`image`, `materials`, `format` (see below)"
 msgstr "`image`, `materials`, `format` (veja abaixo)"
 
+msgid "`phantom`"
+msgstr ""
+
+msgid "`phantom` (see below)"
+msgstr "`phantom` (veja abaixo)"
+
 msgid "Voxelised volumes"
 msgstr "Volumes voxelizados"
 
@@ -374,6 +380,36 @@ msgstr "centro da caixa da imagem (padrão `[0, 0, 0]`)"
 
 msgid "An organ map, with sources and doses by organ:"
 msgstr "Um mapa de órgãos, com fontes e doses por órgão:"
+
+msgid "ICRP reference phantoms"
+msgstr "Fantomas de referência da ICRP"
+
+msgid "The phantoms are:"
+msgstr "Os fantomas são:"
+
+msgid "`icrp110_male` and `icrp110_female`: adults, ICRP Publication 110;"
+msgstr "`icrp110_male` e `icrp110_female`: adultos, Publicação 110 da ICRP;"
+
+msgid "`icrp143_newborn_male`, `icrp143_1y_female`, ..., `icrp143_15y_female`: children, ICRP Publication 143. The ages are `newborn`, `1y`, `5y`, `10y` and `15y`, each `male` or `female`."
+msgstr "`icrp143_newborn_male`, `icrp143_1y_female`, ..., `icrp143_15y_female`: crianças, Publicação 143 da ICRP. As idades são `newborn`, `1y`, `5y`, `10y` e `15y`, cada uma `male` ou `female`."
+
+msgid "The phantom brings its own tissues and organs:"
+msgstr "O fantoma traz os seus próprios tecidos e órgãos:"
+
+msgid "**Organs:** each organ of the ICRP list is named in lower case with `_`, for example `liver`, `kidney_left_cortex` and `lung_right_tissue`."
+msgstr "**Órgãos:** cada órgão da lista da ICRP recebe o nome em minúsculas com `_`, por exemplo `liver`, `kidney_left_cortex` e `lung_right_tissue`."
+
+msgid "**Groups:** groups such as `kidneys`, `lungs`, `colon_wall` and `skeleton` can be used wherever an organ can (Volume I, chapter 10)."
+msgstr "**Grupos:** grupos como `kidneys`, `lungs`, `colon_wall` e `skeleton` podem ser usados onde quer que um órgão possa (Volume I, capítulo 10)."
+
+msgid "**Sources and probes:** `in = liver` places a source in an organ or a group. `organ_dose` and `dvh` take the same names."
+msgstr "**Fontes e probes:** `in = liver` coloca uma fonte num órgão ou num grupo. `organ_dose` e `dvh` aceitam os mesmos nomes."
+
+msgid "**Placement:** the box of the phantom is centred at `center`, like other volumes. The dose maps on its voxels are written in the phantom's own frame, with the corner of the first voxel at the origin."
+msgstr "**Posição:** a caixa do fantoma fica centrada em `center`, como os outros volumes. Os mapas de dose nos seus voxels são gravados no sistema do próprio fantoma, com o canto do primeiro voxel na origem."
+
+msgid "**Images:** `export = on` (default `off`) also writes the phantom with the results, in the frame of its dose maps: `<volume>_density.nii.gz`, `<volume>_labels.nii.gz` and the 3D Slicer colour table `<volume>_labels.ctbl` (chapter 10)."
+msgstr "**Imagens:** `export = on` (padrão `off`) também grava o fantoma com os resultados, no sistema dos seus mapas de dose: `<volume>_density.nii.gz`, `<volume>_labels.nii.gz` e a tabela de cores do 3D Slicer `<volume>_labels.ctbl` (capítulo 10)."
 
 msgid "CT images"
 msgstr "Imagens de TC"

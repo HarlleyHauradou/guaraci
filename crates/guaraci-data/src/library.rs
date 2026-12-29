@@ -5,6 +5,7 @@
 use crate::decay::{read_decay, NuclideDecay};
 use crate::electron::{read_electron, ElementElectron};
 use crate::elements::NuclideId;
+use crate::phantom::{phantom_spec, read_phantom, Phantom, PhantomError, PhantomSpec, PHANTOMS};
 use crate::photon::{read_photoatomic, ElementPhoton};
 use crate::relaxation::{read_relaxation, ElementRelaxation};
 use serde::{Deserialize, Serialize};
@@ -21,6 +22,7 @@ pub fn format_version(kind: Kind) -> u32 {
         Kind::Decay => 5,
         Kind::Electron => 6,
         Kind::Relaxation => 1,
+        Kind::Phantoms => 1,
     }
 }
 
@@ -30,6 +32,8 @@ pub enum Kind {
     Decay,
     Electron,
     Relaxation,
+    /// Reference computational phantoms (ICRP).
+    Phantoms,
 }
 
 impl Kind {
@@ -39,6 +43,7 @@ impl Kind {
             Kind::Decay => "decay",
             Kind::Electron => "electron",
             Kind::Relaxation => "relaxation",
+            Kind::Phantoms => "phantoms",
         }
     }
 }
@@ -99,6 +104,30 @@ pub static CATALOG: &[LibraryInfo] = &[
                 size: 2_851_827,
             },
         ],
+    },
+    LibraryInfo {
+        id: "icrp110",
+        title: "ICRP Publication 110 adult reference computational phantoms",
+        publisher: "International Commission on Radiological Protection (© ICRP)",
+        components: &[Component {
+            kind: Kind::Phantoms,
+            url: Some("https://www.icrp.org/docs/V1.2.zip"),
+            page: "https://www.icrp.org/publication.asp?id=ICRP%20Publication%20110",
+            sha256: Some("91956c95f4397e54824f11fd4245b042b2f74df7878a4f6b014b8ef3f77808eb"),
+            size: 2_089_019,
+        }],
+    },
+    LibraryInfo {
+        id: "icrp143",
+        title: "ICRP Publication 143 paediatric reference computational phantoms",
+        publisher: "International Commission on Radiological Protection (© ICRP)",
+        components: &[Component {
+            kind: Kind::Phantoms,
+            url: Some("https://www.icrp.org/docs/sj-zip-1-ani-49-1.zip"),
+            page: "https://www.icrp.org/publication.asp?id=ICRP%20Publication%20143",
+            sha256: Some("a0a88dada87d5b10a5e7cdb9b95090e15313d99e60732388fd2ba83dd549ccc1"),
+            size: 51_224_836,
+        }],
     },
     LibraryInfo {
         id: "epics2017",
@@ -363,6 +392,7 @@ fn convert_and_store(
             )?;
             prov
         }
+        Kind::Phantoms => convert_phantoms(dir, info, &archive, source, sha, &installed_at)?,
         Kind::Decay => {
             let data: DecayData = convert_archive(&archive, |name, text| {
                 if !name.ends_with(".endf") {
@@ -459,6 +489,126 @@ pub fn load_decay(dir: &Path, lib: &str) -> Result<(Provenance, DecayData), Data
         library_info(lib).ok_or_else(|| DataError::UnknownLibrary(lib.into()))?,
         Kind::Decay,
     )
+}
+
+/// Convert every phantom of the archive of `info` (a zip, or the folder it
+/// was unpacked into): one file per phantom, and the list of them as the
+/// cache file of the library.
+fn convert_phantoms(
+    dir: &Path,
+    info: &'static LibraryInfo,
+    archive: &Path,
+    source: &str,
+    sha: &str,
+    when: &str,
+) -> Result<Provenance, DataError> {
+    let specs: Vec<&PhantomSpec> = PHANTOMS.iter().filter(|p| p.library == info.id).collect();
+    let mut zip = if archive.is_dir() {
+        None
+    } else {
+        let file = std::fs::File::open(archive).map_err(io(archive))?;
+        Some(zip::ZipArchive::new(file).map_err(|e| DataError::Archive {
+            path: archive.into(),
+            msg: e.to_string(),
+        })?)
+    };
+    // the entries of the archive, to find each file by the end of its name
+    let names: Vec<String> = match &zip {
+        Some(z) => z.file_names().map(String::from).collect(),
+        None => walk(archive)?,
+    };
+    let mut done = Vec::new();
+    for spec in specs {
+        let phantom = read_phantom(spec, |suffix| {
+            let want = format!("{}{suffix}", spec.prefix);
+            let found = names
+                .iter()
+                .find(|n| n.replace('\\', "/").ends_with(&format!("/{want}")) || n.as_str() == want)
+                .ok_or_else(|| PhantomError {
+                    file: want.clone(),
+                    msg: "not in the archive".into(),
+                })?;
+            let read_err = |e: String| PhantomError {
+                file: found.clone(),
+                msg: e,
+            };
+            match &mut zip {
+                Some(z) => {
+                    let mut e = z.by_name(found).map_err(|e| read_err(e.to_string()))?;
+                    let mut b = Vec::new();
+                    e.read_to_end(&mut b).map_err(|e| read_err(e.to_string()))?;
+                    Ok(b)
+                }
+                None => std::fs::read(found).map_err(|e| read_err(e.to_string())),
+            }
+        })
+        .map_err(|e| DataError::Archive {
+            path: archive.into(),
+            msg: e.to_string(),
+        })?;
+        let prov = provenance(info, Kind::Phantoms, source, sha, when, 1);
+        store(
+            &phantom_file(dir, info.id, spec.name),
+            &Stored {
+                provenance: prov,
+                data: phantom,
+            },
+        )?;
+        done.push(spec.name.to_string());
+    }
+    let prov = provenance(info, Kind::Phantoms, source, sha, when, done.len());
+    store(
+        &cache_file(dir, info.id, Kind::Phantoms),
+        &Stored {
+            provenance: prov.clone(),
+            data: done,
+        },
+    )?;
+    Ok(prov)
+}
+
+/// Every file under a folder, as paths.
+fn walk(root: &Path) -> Result<Vec<String>, DataError> {
+    let mut out = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).map_err(io(&d))?.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else {
+                out.push(p.display().to_string());
+            }
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+fn phantom_file(dir: &Path, lib: &str, name: &str) -> PathBuf {
+    dir.join(lib).join(format!("{name}.bin"))
+}
+
+/// Load a reference phantom (`icrp110_male`...), installed with
+/// `guaraci data install icrp110` (or `icrp143`).
+pub fn load_phantom(dir: &Path, name: &str) -> Result<(Provenance, Phantom), DataError> {
+    let spec = phantom_spec(name).ok_or_else(|| DataError::UnknownLibrary(name.into()))?;
+    let info = library_info(spec.library).expect("catalogued");
+    if installed(dir, info.id, Kind::Phantoms).is_none() {
+        return Err(DataError::NotInstalled {
+            title: info.title,
+            kind: Kind::Phantoms.name(),
+            id: info.id,
+        });
+    }
+    let path = phantom_file(dir, info.id, spec.name);
+    let f = std::fs::File::open(&path).map_err(io(&path))?;
+    let s: Stored<Phantom> = bincode::deserialize_from(std::io::BufReader::new(f)).map_err(|e| DataError::Cache {
+        path: path.clone(),
+        msg: e.to_string(),
+        id: info.id.into(),
+    })?;
+    Ok((s.provenance, s.data))
 }
 
 /// Read every file of a zip archive (or every file of a directory) through `f`.

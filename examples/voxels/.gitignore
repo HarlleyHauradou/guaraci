@@ -2,3 +2,4 @@
 *.mha
 *.nii.gz
 *_results/
+*.ctbl

@@ -87,6 +87,27 @@ msgstr ""
 msgid "`e8a30b41…388b86fc6`[^sha]"
 msgstr ""
 
+msgid "ICRP Publication 110 phantoms"
+msgstr "Maniquíes de la Publicación 110 de la ICRP"
+
+msgid "`V1.2.zip` (2 089 019 B)"
+msgstr ""
+
+msgid "`91956c95…f77808eb`[^sha]"
+msgstr ""
+
+msgid "ICRP Publication 143 phantoms"
+msgstr "Maniquíes de la Publicación 143 de la ICRP"
+
+msgid "`sj-zip-1-ani-49-1.zip` (51 224 836 B)"
+msgstr ""
+
+msgid "`a0a88dad…dd549ccc1`[^sha]"
+msgstr ""
+
+msgid "The reference phantoms of the ICRP (© ICRP) are downloaded from www.icrp.org like the ENDF libraries. Each phantom is written to a file of its own, `<GUARACI_DATA>/icrp110/icrp110_male.bin` for example (format version 1); see [chapter 10](10-voxels.md)."
+msgstr "Los maniquíes de referencia de la ICRP (© ICRP) se descargan de www.icrp.org como las bibliotecas ENDF. Cada maniquí se guarda en un archivo propio, `<GUARACI_DATA>/icrp110/icrp110_male.bin` por ejemplo (versión de formato 1); véase el [capítulo 10](10-voxels.md)."
+
 msgid "ENDF-6 reader"
 msgstr "Lector ENDF-6"
 

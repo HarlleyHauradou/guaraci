@@ -57,8 +57,14 @@ msgstr "bibliotecas disponibles e instaladas"
 msgid "`guaraci data install <library>`"
 msgstr ""
 
-msgid "downloads, checks and converts a library"
-msgstr "descarga, verifica y convierte una biblioteca"
+msgid "downloads, checks and converts a library (`endfb8`, `icrp110`, `icrp143`)"
+msgstr "descarga, comprueba y convierte una biblioteca (`endfb8`, `icrp110`, `icrp143`)"
+
+msgid "`guaraci data install phantoms`"
+msgstr ""
+
+msgid "both ICRP phantom libraries"
+msgstr "las dos bibliotecas de maniquíes de la ICRP"
 
 msgid "`guaraci data install <lib> --kind <photoatomic|decay|electron|relaxation> --from <file>`"
 msgstr ""
@@ -71,6 +77,12 @@ msgstr ""
 
 msgid "folder where the data is stored"
 msgstr "carpeta donde se guardan los datos"
+
+msgid "`guaraci data export <phantom> [-o folder]`"
+msgstr "`guaraci data export <maniquí> [-o carpeta]`"
+
+msgid "writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10)"
+msgstr "escribe un maniquí de la ICRP como imágenes, en el sistema de sus mapas de dosis: `<maniquí>_density.nii.gz` (g/cm³), `<maniquí>_labels.nii.gz` (ID de órgano de la ICRP) y la tabla de colores de 3D Slicer `<maniquí>_labels.ctbl` (véase el capítulo 10)"
 
 msgid "`guaraci image info <file> [--format f]`"
 msgstr ""

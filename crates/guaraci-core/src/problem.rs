@@ -166,15 +166,17 @@ pub enum Probe {
         emax: f64,
         bins: usize,
     },
-    /// Energy in organs of the voxelised volume `volume`: one cell per entry
-    /// of `organs` (indices into the grid's organ list).
+    /// Energy in organs (or groups of organs) of the voxelised volume
+    /// `volume`: one cell per entry of `organs`.
     OrganDose {
         name: String,
         output: String,
         volume: usize,
-        organs: Vec<usize>,
-        /// Cell of each organ of the grid (`usize::MAX`: not scored).
-        cell_of: Vec<usize>,
+        /// Name and member organs (indices into the grid's organ list).
+        organs: Vec<(String, Vec<u16>)>,
+        /// Cells scored by each organ of the grid (several when it belongs
+        /// to several requested groups).
+        cell_of: Vec<Vec<usize>>,
         mass_kg: Vec<f64>,
         /// Voxels per organ.
         voxels: Vec<usize>,
@@ -188,7 +190,7 @@ pub enum Probe {
         output: String,
         grid: usize,
         volume: usize,
-        organs: Vec<usize>,
+        organs: Vec<(String, Vec<u16>)>,
         bins: usize,
     },
 }
@@ -598,6 +600,9 @@ pub struct VoxelImage {
     pub values: Vec<f32>,
     /// Centre of the image in its own (patient) frame, cm.
     pub center: Vec3,
+    /// For a reference phantom (`shape = phantom`): its organs and media;
+    /// `values` is then empty (the organ IDs are in the phantom).
+    pub phantom: Option<Arc<guaraci_data::phantom::Phantom>>,
 }
 
 /// Images of the voxelised volumes, by volume name.
@@ -693,25 +698,70 @@ fn voxel_grid(
     Ok(grid.with_organs(organ_labels, names))
 }
 
+/// The organs and groups asked for (all organs, then all groups, when
+/// `names` is absent), with their member organs.
+fn organ_entries(
+    g: &VoxelGrid,
+    names: Option<&[Spanned<String>]>,
+    volume: &str,
+    errs: &mut Vec<Diagnostic>,
+) -> Vec<(String, Vec<u16>)> {
+    let Some(names) = names else {
+        return g
+            .organs
+            .iter()
+            .enumerate()
+            .map(|(i, o)| (o.clone(), vec![i as u16]))
+            .chain(g.groups.iter().cloned())
+            .collect();
+    };
+    let mut list: Vec<(String, Vec<u16>)> = Vec::new();
+    for o in names {
+        match g.organ_set(&o.node) {
+            Some(set) => {
+                if !list.iter().any(|e| e.0 == o.node) {
+                    list.push((o.node.clone(), set));
+                }
+            }
+            None => {
+                let mut d = Diagnostic::error(format!("`{volume}` has no organ called `{}`", o.node)).at(o.span);
+                d = match guaraci_input::reader::suggest(&o.node, g.organ_names()) {
+                    Some(s) => d.help(format!("did you mean `{s}`?")),
+                    None => d.help(format!("organs: {}", g.organ_names().collect::<Vec<_>>().join(", "))),
+                };
+                errs.push(d);
+            }
+        }
+    }
+    list
+}
+
 /// A source spread over the voxels of the organ `name`.
 fn organ_source(geometry: &Geometry, name: &str) -> Result<Where, String> {
     let mut found = None;
     for (vi, v) in geometry.volumes.iter().enumerate() {
         let Some(g) = &v.grid else { continue };
-        let Some(o) = g.organ(name) else { continue };
+        let Some(set) = g.organ_set(name) else { continue };
         if found.is_some() {
             return Err(format!("organ `{name}` is in more than one voxelised volume"));
         }
-        found = Some((vi, o));
+        found = Some((vi, set));
     }
-    let Some((vi, o)) = found else {
+    let Some((vi, set)) = found else {
         return Err(format!("there is no volume or organ called `{name}`"));
     };
     let v = &geometry.volumes[vi];
     let g = v.grid.as_ref().unwrap();
     let labels = g.labels.as_ref().unwrap();
+    let mut member = vec![false; g.organs.len()];
+    for &o in &set {
+        member[o as usize] = true;
+    }
     let cells: Vec<u32> = (0..labels.len() as u32)
-        .filter(|&i| labels[i as usize] == o as u16)
+        .filter(|&i| {
+            let l = labels[i as usize];
+            l != NO_ORGAN && member[l as usize]
+        })
         .collect();
     if cells.is_empty() {
         return Err(format!("organ `{name}` has no voxels in the image"));
@@ -803,6 +853,92 @@ fn activity_map(
     ))
 }
 
+/// A material made for a phantom: name, density (g/cm³), mass fractions by Z.
+type NewMaterial = (String, f64, Vec<(u32, f64)>);
+
+/// A reference phantom ready for a voxel grid.
+struct PhantomGrid {
+    dims: [usize; 3],
+    spacing: Vec3,
+    /// Local material of each voxel.
+    cells: Vec<u16>,
+    /// Name of each local material.
+    materials: Vec<String>,
+    /// Each new material.
+    specs: Vec<NewMaterial>,
+    labels: Vec<u16>,
+    organs: Vec<String>,
+    groups: Vec<(String, Vec<u16>)>,
+}
+
+/// Materials, organs and groups of a reference phantom. Each organ has a
+/// medium and a density of its own, so the materials are the distinct
+/// (medium, density) pairs; the voxels outside the body (ID 0) are the
+/// phantom's air at 0.001205 g/cm³.
+fn phantom_grid(ph: &guaraci_data::phantom::Phantom) -> PhantomGrid {
+    use guaraci_data::phantom::{organ_key, ORGAN_GROUPS};
+    let mut count = [0usize; 256];
+    for &i in &ph.ids {
+        count[i as usize] += 1;
+    }
+    let medium = |m: u16| ph.media.iter().find(|x| x.id == m);
+    let air = ph
+        .media
+        .iter()
+        .find(|m| m.name.to_ascii_lowercase().starts_with("air"))
+        .or_else(|| ph.media.last())
+        .expect("phantoms have media");
+    let mut materials: Vec<String> = Vec::new();
+    let mut specs = Vec::new();
+    let mut local = |name: String, density: f64, fr: &Vec<(u32, f64)>| -> u16 {
+        match materials.iter().position(|n| *n == name) {
+            Some(i) => i as u16,
+            None => {
+                materials.push(name.clone());
+                specs.push((name, density, fr.clone()));
+                (materials.len() - 1) as u16
+            }
+        }
+    };
+    let mut lut = [0u16; 256];
+    let mut organ_of = [NO_ORGAN; 256];
+    let mut organs = Vec::new();
+    lut[0] = local(format!("{}: {} (outside)", ph.name, air.name), 0.001205, &air.fractions);
+    for o in &ph.organs {
+        let (Some(m), Some(d)) = (o.medium.and_then(medium), o.density) else {
+            continue;
+        };
+        if count[o.id as usize] == 0 || o.id == 0 {
+            continue;
+        }
+        lut[o.id as usize] = local(format!("{}: {}@{d:.3}", ph.name, m.name), d, &m.fractions);
+        organ_of[o.id as usize] = organs.len() as u16;
+        organs.push(organ_key(&o.name));
+    }
+    let groups = ORGAN_GROUPS
+        .iter()
+        .filter_map(|(g, member)| {
+            let m: Vec<u16> = organs
+                .iter()
+                .enumerate()
+                .filter(|(_, k)| member(k))
+                .map(|(i, _)| i as u16)
+                .collect();
+            (!m.is_empty() && !organs.iter().any(|o| o == g)).then(|| (g.to_string(), m))
+        })
+        .collect();
+    PhantomGrid {
+        dims: ph.dims,
+        spacing: Vec3::new(ph.spacing_mm[0], ph.spacing_mm[1], ph.spacing_mm[2]) * 0.1,
+        cells: ph.ids.iter().map(|&i| lut[i as usize]).collect(),
+        materials,
+        specs,
+        labels: ph.ids.iter().map(|&i| organ_of[i as usize]).collect(),
+        organs,
+        groups,
+    }
+}
+
 /// The calibration of a CT volume: Schneider et al. (2000) unless the
 /// input gives its own curve or materials.
 fn calibration(ct: &CtCalibration) -> Calibration {
@@ -833,7 +969,7 @@ fn solid(s: &Shape) -> Solid {
             a: Vec3::from_array(semi_axes),
         },
         // replaced by the grid's box once the image is read
-        Shape::Voxels { .. } => Solid::Box {
+        Shape::Voxels { .. } | Shape::Phantom { .. } => Solid::Box {
             half: Vec3::new(1e-3, 1e-3, 1e-3),
         },
     }
@@ -1048,6 +1184,7 @@ impl Problem {
         for v in &c.volumes {
             let names: Vec<&str> = match &v.shape {
                 Shape::Voxels { materials, .. } => materials.iter().map(|m| m.1.node.as_str()).collect(),
+                Shape::Phantom { .. } => Vec::new(),
                 _ => vec![v.material.node.as_str()],
             };
             for name in names {
@@ -1148,6 +1285,24 @@ impl Problem {
                 );
             }
             ct_cells.insert(v.name.node.clone(), (cells, names));
+        }
+        // reference phantoms: one material per medium and organ density
+        let mut phantom_grids: BTreeMap<String, PhantomGrid> = BTreeMap::new();
+        for v in &c.volumes {
+            let Shape::Phantom { name, .. } = &v.shape else {
+                continue;
+            };
+            let Some(ph) = images.get(&v.name.node).and_then(|im| im.phantom.clone()) else {
+                errs.push(Diagnostic::error(format!("the phantom `{}` was not read", name.node)).at(name.span));
+                continue;
+            };
+            let pg = phantom_grid(&ph);
+            for (mname, density, fractions) in &pg.specs {
+                if !specs.iter().any(|sp| sp.0 == *mname) {
+                    specs.push((mname.clone(), *density, fractions.clone(), None, None));
+                }
+            }
+            phantom_grids.insert(v.name.node.clone(), pg);
         }
         let mut element_z: Vec<u32> = Vec::new();
         let mut materials = Vec::new();
@@ -1327,6 +1482,14 @@ impl Problem {
                             None
                         }
                     },
+                    Shape::Phantom { .. } => phantom_grids.remove(&v.name.node).map(|pg| {
+                        let mats = pg.materials.iter().map(|n| mat_index(n)).collect();
+                        Arc::new(
+                            VoxelGrid::new(pg.dims, pg.spacing, pg.cells, mats)
+                                .with_organs(pg.labels, pg.organs)
+                                .with_groups(pg.groups),
+                        )
+                    }),
                     Shape::Voxels {
                         kind: VoxelKind::Ct, ..
                     } => match (ct_cells.remove(&v.name.node), images.get(&v.name.node)) {
@@ -1533,49 +1696,43 @@ impl Problem {
                         errs.push(Diagnostic::error(format!("`{}` has no organs", region.node)).at(region.span));
                         continue;
                     };
-                    let list: Vec<usize> = match organs {
-                        None => (0..g.organs.len()).collect(),
-                        Some(names) => {
-                            let mut list = Vec::new();
-                            for o in names {
-                                match g.organ(&o.node) {
-                                    Some(i) if !list.contains(&i) => list.push(i),
-                                    Some(_) => {}
-                                    None => {
-                                        let mut d = Diagnostic::error(format!(
-                                            "`{}` has no organ called `{}`",
-                                            region.node, o.node
-                                        ))
-                                        .at(o.span);
-                                        d = match guaraci_input::reader::suggest(
-                                            &o.node,
-                                            g.organs.iter().map(String::as_str),
-                                        ) {
-                                            Some(s) => d.help(format!("did you mean `{s}`?")),
-                                            None => d.help(format!("organs: {}", g.organs.join(", "))),
-                                        };
-                                        errs.push(d);
-                                    }
-                                }
-                            }
-                            list
+                    let list = organ_entries(g, organs.as_deref(), &region.node, &mut errs);
+                    let marrow = list.iter().any(|(_, members)| {
+                        members.iter().any(|&o| {
+                            let k = &g.organs[o as usize];
+                            k.ends_with("_spongiosa") || k.ends_with("_medullary_cavity")
+                        })
+                    });
+                    if marrow {
+                        warnings.push(
+                            Diagnostic::warning(format!(
+                                "probe `{}`: the dose to spongiosa and medullary cavities is not the dose to the red \
+                                 bone marrow or the endosteum (the skeletal response functions of ICRP Publication \
+                                 116 are not applied)",
+                                p.name.node
+                            ))
+                            .at(p.name.span),
+                        );
+                    }
+                    let mut cell_of = vec![Vec::new(); g.organs.len()];
+                    for (k, (_, members)) in list.iter().enumerate() {
+                        for &o in members {
+                            cell_of[o as usize].push(k);
                         }
-                    };
-                    let mut cell_of = vec![usize::MAX; g.organs.len()];
-                    for (k, &o) in list.iter().enumerate() {
-                        cell_of[o] = k;
                     }
                     let labels = g.labels.as_ref().expect("organs come with labels");
                     let mut mass_kg = vec![0.0; list.len()];
                     let mut voxels = vec![0usize; list.len()];
                     let vvol = g.voxel_volume();
                     for (i, &l) in labels.iter().enumerate() {
-                        if l == NO_ORGAN || cell_of[l as usize] == usize::MAX {
+                        if l == NO_ORGAN {
                             continue;
                         }
-                        let k = cell_of[l as usize];
-                        mass_kg[k] += materials[g.materials[g.cells[i] as usize]].density * vvol * 1e-3;
-                        voxels[k] += 1;
+                        let m = materials[g.materials[g.cells[i] as usize]].density * vvol * 1e-3;
+                        for &k in &cell_of[l as usize] {
+                            mass_kg[k] += m;
+                            voxels[k] += 1;
+                        }
                     }
                     organ_slots[v].push(pi);
                     probes.push(Probe::OrganDose {
@@ -1745,23 +1902,7 @@ impl Problem {
                 continue;
             };
             let g = geometry.volumes[v].grid.as_ref().unwrap();
-            let list: Vec<usize> = match organs {
-                None => (0..g.organs.len()).collect(),
-                Some(names) => names
-                    .iter()
-                    .filter_map(|o| {
-                        let i = g.organ(&o.node);
-                        if i.is_none() {
-                            errs.push(
-                                Diagnostic::error(format!("there is no organ called `{}`", o.node))
-                                    .at(o.span)
-                                    .help(format!("organs: {}", g.organs.join(", "))),
-                            );
-                        }
-                        i
-                    })
-                    .collect(),
-            };
+            let list = organ_entries(g, organs.as_deref(), &geometry.volumes[v].name, &mut errs);
             if let Probe::Dvh {
                 grid, volume, organs, ..
             } = &mut probes[pi]
@@ -1841,8 +1982,9 @@ fn majorants(geometry: &Geometry, materials: &[Material], grid: &Grid) -> Vec<Op
         .iter()
         .map(|v| {
             v.grid.as_ref().map(|g| {
+                let used = g.used_materials();
                 (0..grid.energies.len())
-                    .map(|i| g.max_over_materials(|m| materials[m].mu_total[i]))
+                    .map(|i| used.iter().map(|&m| materials[m].mu_total[i]).fold(0.0, f64::max))
                     .collect()
             })
         })

@@ -108,8 +108,7 @@ impl Tally {
                 if l != NO_ORGAN {
                     for &pi in &p.organ_slots[vol] {
                         if let Probe::OrganDose { cell_of, .. } = &p.probes[pi] {
-                            let c = cell_of[l as usize];
-                            if c != usize::MAX {
+                            for &c in &cell_of[l as usize] {
                                 self.cells[pi][c] += e;
                             }
                         }

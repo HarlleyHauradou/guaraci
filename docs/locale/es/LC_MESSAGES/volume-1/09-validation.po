@@ -573,6 +573,18 @@ msgstr "cortes de tejido blando, pulmón y hueso a partir de unidades Hounsfield
 msgid "the electron tables of a density bin derived from another bin of the same tissue equal those built from scratch to 10⁻⁹."
 msgstr "las tablas de electrones de un intervalo de densidad derivado de otro intervalo del mismo tejido son iguales a las construidas desde cero, hasta 10⁻⁹."
 
+msgid "**ICRP reference phantoms:**"
+msgstr "**Maniquíes de referencia de la ICRP:**"
+
+msgid "**Adult male and female:** the masses of liver, brain, kidneys, spleen, thyroid, lungs and pancreas equal the reference masses within 1 %."
+msgstr "**Hombre y mujer adultos:** las masas de hígado, cerebro, riñones, bazo, tiroides, pulmones y páncreas son iguales a las masas de referencia dentro del 1 %."
+
+msgid "**Newborn male:** they equal the segmented masses of Publication 143, Table 4.2. The lungs have the 97.1 cm³ of the table; at the density of the revised files (0.591 g/cm³ for the tissue) that is 58.1 g, where the table says 60.0 g."
+msgstr "**Recién nacido masculino:** son iguales a las masas segmentadas de la Publicación 143, Tabla 4.2. Los pulmones tienen los 97,1 cm³ de la tabla; con la densidad de los archivos revisados (0,591 g/cm³ para el tejido) eso da 58,1 g, donde la tabla dice 60,0 g."
+
+msgid "**A group** (`kidneys`) gets exactly the sum of its members."
+msgstr "**Un grupo** (`kidneys`) recibe exactamente la suma de sus miembros."
+
 msgid "**Organs and sources in voxels:**"
 msgstr "**Órganos y fuentes en vóxeles:**"
 

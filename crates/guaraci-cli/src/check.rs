@@ -80,6 +80,24 @@ fn shape(s: &Shape) -> String {
             };
             format!("voxels from \"{}\" ({} materials{organs})", image.node, materials.len())
         }
+        Shape::Phantom { name, export } => {
+            let spec = guaraci_data::phantom::phantom_spec(&name.node).expect("checked by the config");
+            let export = if *export {
+                "; written as images with the results"
+            } else {
+                ""
+            };
+            format!(
+                "reference phantom {} ({} × {} × {} voxels of {} × {} × {} mm{export})",
+                spec.title,
+                spec.dims[0],
+                spec.dims[1],
+                spec.dims[2],
+                trim(spec.spacing_mm[0]),
+                trim(spec.spacing_mm[1]),
+                trim(spec.spacing_mm[2])
+            )
+        }
         Shape::Voxels { image, ct, .. } => {
             let cal = if ct.density.is_none() && ct.materials.is_none() {
                 "Schneider et al. 2000 calibration".to_string()
@@ -284,7 +302,7 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
             .filter(|v| v.parent.as_ref().map(|p| p.node.as_str()).filter(|p| *p != "world") == parent)
         {
             let material = match &v.shape {
-                Shape::Voxels { .. } => String::new(),
+                Shape::Voxels { .. } | Shape::Phantom { .. } => String::new(),
                 _ => format!("  {}", v.material.node),
             };
             let _ = writeln!(
@@ -309,6 +327,7 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
                     .map(|m| m.1.node.as_str())
                     .chain(ct.materials.iter().flatten().map(|m| m.1.node.as_str()))
                     .collect(),
+                Shape::Phantom { .. } => Vec::new(),
                 _ => vec![v.material.node.as_str()],
             }
         }))
