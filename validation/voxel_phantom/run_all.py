@@ -143,6 +143,9 @@ def fluka(a, n, procs, out, exe):
                    if os.path.exists(p)), "rfluka")
     text = open(os.path.join(a.inputs, "fluka_phantom.inp")).read()
     phantom = os.path.abspath(os.path.join(a.inputs, "..", "phantom", "phantom.vxl"))
+    # each FLUKA primary is one emission: n decays are n x emissions per decay
+    per_decay = json.load(open(os.path.join(a.inputs, "case.json"))).get("fluka_particles_per_decay", 1.0)
+    primaries = n * per_decay
     jobs = []
     for k in range(procs):
         d = os.path.abspath(os.path.join(out, f"run_{k}"))
@@ -153,7 +156,7 @@ def fluka(a, n, procs, out, exe):
         if not os.path.exists(link):
             os.symlink(phantom, link)
         t = re.sub(r"^RANDOMIZ .*$", f"RANDOMIZ  {1.0:>10}{float(k + 1):>10}", text, flags=re.M)
-        t = re.sub(r"^START .*$", f"START     {float(max(1, n // procs)):>10}", t, flags=re.M)
+        t = re.sub(r"^START .*$", f"START     {float(max(1, round(primaries / procs))):>10}", t, flags=re.M)
         with open(os.path.join(d, "fluka_phantom.inp"), "w") as f:
             f.write(t)
         jobs.append(([rfluka, "-e", exe, "-N0", "-M1", "fluka_phantom"], d, os.environ.copy(),

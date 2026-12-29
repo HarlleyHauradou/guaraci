@@ -27,11 +27,22 @@ dose-volume histograms in the same way.
 |---|---|---|
 | Guaraci | ENDF/B-VIII.0 decay data, atomic cascade of the vacancies | electrons 10 keV, photons 1 keV |
 | GATE 10 | Geant4 radioactive decay (ENSDF), parent only; fluorescence and Auger electrons | production cut 0.1 mm, option4 |
-| EGSnrc (`egs_app`) | `egs_radionuclide_source` with the ENSDF files of EGSnrc, EADL relaxation; `ncase` counts emitted particles, and the doses are per decay (the source "fluence") | ECUT 1 keV (kinetic), PCUT 1 keV: the source emits the β spectra only above ECUT, renormalised, so ECUT must stay low (with 10 keV the mean β energy of Lu-177 was 4 % high) |
+| EGSnrc (`egs_app`) | `egs_radionuclide_source` with the ENSDF files of EGSnrc, EADL relaxation; `ncase` counts emitted particles, and the doses are per decay (the source "fluence") | ECUT 1 keV (kinetic), PCUT 1 keV |
 | FLUKA 4 | the photon lines, conversion and Auger electron lines and β⁻ spectrum of the Guaraci library (`guaraci info nuclide --csv`, `--electron-csv`, `--beta-csv`), sampled by `source.f` | electrons 10 keV, photons 1 keV |
 
 So FLUKA tests the transport with the same emission data, while GATE and
 EGSnrc also test the decay data.
+
+**The β spectra of EGSnrc:** `EGS_RadionuclideBetaSpectrum::bsp`
+(`egs_radionuclide_source.h`) applies the atomic screening as W → W − V₀,
+with V₀ = 1.13 α² Z^(4/3) mₑc² (9.2 keV for Hf, the daughter of Lu-177;
+6.2 keV for Xe, the daughter of I-131), sets the spectrum to zero where
+W − V₀ < 1 and renormalises it. The probability below V₀ goes to higher
+energies: the main Lu-177 branch has a mean of 155.1 keV, against 149.4 keV in
+ENSDF, and EGSnrc emits 4.6 % more electron energy per decay of Lu-177. The
+spectra written with `output beta spectra = yes`, extended down to zero,
+give back the ENSDF means (149.6 keV). This is a property of the EGSnrc
+spectra, not of the transport cut.
 
 **The phantom files:** `make_inputs.py` writes them from your own ICRP
 installation (`guaraci data export`, which downloads the phantom from

@@ -232,9 +232,9 @@ def egsnrc_input(ph, pdir, d, nuclide, histories):
     simulation source = decay
 :stop source definition:
 
-# ECUT 1 keV (kinetic): egs_radionuclide_source emits the beta spectra only
-# above ECUT, renormalised, so a 10 keV cut raised the mean beta energy of
-# Lu-177 by 4 %
+# ECUT 1 keV (kinetic). Note: the beta spectra of egs_radionuclide_source are
+# zero below the screening potential V0 = 1.13 alpha^2 Z^(4/3) mc^2 (9.2 keV
+# for Hf, 6.2 keV for Xe) and renormalised above it, whatever ECUT is
 :start MC transport parameter:
     Global ECUT = 0.512
     Global PCUT = 0.001
