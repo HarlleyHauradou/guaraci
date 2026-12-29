@@ -198,7 +198,7 @@ def egsnrc_input(ph, pdir, d, nuclide, histories):
 :stop geometry definition:
 
 :start media definition:
-    ae = 0.521
+    ae = 0.512
     ap = 0.001
     ue = 50.511
     up = 50
@@ -231,8 +231,11 @@ def egsnrc_input(ph, pdir, d, nuclide, histories):
     simulation source = decay
 :stop source definition:
 
+# ECUT 1 keV (kinetic): egs_radionuclide_source emits the beta spectra only
+# above ECUT, renormalised, so a 10 keV cut raised the mean beta energy of
+# Lu-177 by 4 %
 :start MC transport parameter:
-    Global ECUT = 0.521
+    Global ECUT = 0.512
     Global PCUT = 0.001
     Atomic relaxations = On
 :stop MC transport parameter:
