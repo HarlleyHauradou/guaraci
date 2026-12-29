@@ -473,3 +473,23 @@ fn ct_volume_and_organs() {
     ));
     assert!(e.contains("for CT images"), "{e}");
 }
+
+#[test]
+fn reference_phantom_volume() {
+    let base = "[world]\nmaterial = Air\nsize = 2 m\n";
+    let c = config(&format!(
+        "{base}[volume body]\nshape = phantom\nphantom = ICRP110_Male\n\
+         [source]\nenergy = 1 MeV\nin = liver\n\
+         [probe d]\ntype = organ_dose\nin = body\norgans = [liver, kidneys]\n\
+         [probe g]\ntype = dose_grid\nin = body\n"
+    ))
+    .unwrap();
+    let Shape::Phantom { name } = &c.volumes[0].shape else {
+        panic!()
+    };
+    assert_eq!(name.node, "icrp110_male");
+    let e = first_error(&format!(
+        "{base}[volume body]\nshape = phantom\nphantom = icrp110_mal\n[source]\nenergy = 1 MeV\nposition = [0, 0, 0]\n"
+    ));
+    assert!(e.contains("unknown phantom `icrp110_mal`"), "{e}");
+}

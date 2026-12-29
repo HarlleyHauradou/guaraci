@@ -36,6 +36,8 @@ pub struct VoxelGrid {
     pub labels: Option<Vec<u16>>,
     /// Organ names.
     pub organs: Vec<String>,
+    /// Named groups of organs (`kidneys`: cortex, medulla, pelvis...).
+    pub groups: Vec<(String, Vec<u16>)>,
     /// Per voxel: every voxel within this Chebyshev distance (in voxels) has
     /// the same material.
     chebyshev: Vec<u8>,
@@ -67,6 +69,7 @@ impl VoxelGrid {
             materials,
             labels: None,
             organs: Vec::new(),
+            groups: Vec::new(),
             chebyshev,
         }
     }
@@ -85,9 +88,34 @@ impl VoxelGrid {
         self
     }
 
+    /// Add named groups of organs (indices into `organs`).
+    pub fn with_groups(mut self, groups: Vec<(String, Vec<u16>)>) -> VoxelGrid {
+        assert!(groups
+            .iter()
+            .all(|g| g.1.iter().all(|&o| (o as usize) < self.organs.len())));
+        self.groups = groups;
+        self
+    }
+
     /// Index of the organ called `name`.
     pub fn organ(&self, name: &str) -> Option<usize> {
         self.organs.iter().position(|o| o == name)
+    }
+
+    /// The organs called `name`: one organ, or the members of a group.
+    pub fn organ_set(&self, name: &str) -> Option<Vec<u16>> {
+        if let Some(i) = self.organ(name) {
+            return Some(vec![i as u16]);
+        }
+        self.groups.iter().find(|g| g.0 == name).map(|g| g.1.clone())
+    }
+
+    /// Every organ and group name, for messages.
+    pub fn organ_names(&self) -> impl Iterator<Item = &str> {
+        self.organs
+            .iter()
+            .map(String::as_str)
+            .chain(self.groups.iter().map(|g| g.0.as_str()))
     }
 
     pub fn len(&self) -> usize {
@@ -212,17 +240,21 @@ impl VoxelGrid {
         }
     }
 
-    /// Largest value of `f(material)` over the materials present in the grid.
-    pub fn max_over_materials(&self, mut f: impl FnMut(usize) -> f64) -> f64 {
+    /// The problem materials present in the grid (each once).
+    pub fn used_materials(&self) -> Vec<usize> {
         let mut used = vec![false; self.materials.len()];
         for &c in &self.cells {
             used[c as usize] = true;
         }
-        used.iter()
+        let mut out: Vec<usize> = used
+            .iter()
             .enumerate()
             .filter(|(_, &u)| u)
-            .map(|(i, _)| f(self.materials[i]))
-            .fold(0.0, f64::max)
+            .map(|(i, _)| self.materials[i])
+            .collect();
+        out.sort_unstable();
+        out.dedup();
+        out
     }
 }
 

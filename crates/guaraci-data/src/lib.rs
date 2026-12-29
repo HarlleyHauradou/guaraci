@@ -9,6 +9,7 @@ pub mod electron;
 pub mod elements;
 pub mod endf;
 pub mod library;
+pub mod phantom;
 pub mod photon;
 pub mod relaxation;
 

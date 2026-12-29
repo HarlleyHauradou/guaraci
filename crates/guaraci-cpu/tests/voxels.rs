@@ -189,6 +189,7 @@ fn label_image_volume() {
                 spacing: Vec3::new(0.5, 0.25, 0.1),
                 values,
                 center: Vec3::ZERO,
+                phantom: None,
             },
         );
         m
@@ -240,6 +241,7 @@ fn ct_slices(hu: &[f32], dz: f64) -> guaraci_core::problem::VoxelImages {
             spacing: Vec3::new(0.5, 0.5, dz),
             values,
             center: Vec3::ZERO,
+            phantom: None,
         },
     );
     m
@@ -392,6 +394,7 @@ fn own_calibration_and_organs() {
                 spacing: Vec3::new(1.0, 1.0, 1.0),
                 values: vec![0.0, 1.0, 2.0],
                 center: Vec3::ZERO,
+                phantom: None,
             },
         );
         m
@@ -419,6 +422,7 @@ fn liver_phantom() -> guaraci_core::problem::VoxelImages {
             values,
             // where the image sits in its own patient frame
             center: Vec3::new(10.0, 20.0, 30.0),
+            phantom: None,
         },
     );
     m
@@ -476,6 +480,7 @@ fn activity_map_source() {
             spacing: Vec3::new(0.5, 0.5, 0.5),
             values: vec![1.0, 3.0],
             center: Vec3::new(10.5, 20.0, 30.0),
+            phantom: None,
         },
     );
     let Some(p) = problem_with(&text, &images) else {
@@ -507,6 +512,7 @@ fn activity_map_source() {
             spacing: Vec3::new(0.5, 0.5, 0.5),
             values: vec![1.0, 3.0],
             center: Vec3::new(12.5, 20.0, 30.0),
+            phantom: None,
         },
     );
     let p = problem_with(&text, &images).unwrap();
@@ -595,6 +601,7 @@ fn saf_of_a_voxelised_sphere() {
             spacing: Vec3::new(h, h, h),
             values,
             center: Vec3::ZERO,
+            phantom: None,
         },
     );
     let text = format!(
@@ -631,4 +638,97 @@ fn saf_of_a_voxelised_sphere() {
         "{} vs {m_sphere}",
         mass_kg[0]
     );
+}
+
+/// An ICRP reference phantom as installed by `guaraci data install icrp110`
+/// (or `icrp143`), read as the CLI does. `None` when it is not installed.
+fn phantom_problem(phantom: &str, extra: &str) -> Option<Problem> {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    use guaraci_data::library::load_phantom;
+    let dir = PathBuf::from(std::env::var_os("GUARACI_TEST_DATA")?);
+    let (_, ph) = load_phantom(&dir, phantom).ok()?;
+    let spacing = Vec3::new(ph.spacing_mm[0], ph.spacing_mm[1], ph.spacing_mm[2]) * 0.1;
+    let mut images = VoxelImages::new();
+    images.insert(
+        "body".into(),
+        VoxelImage {
+            dims: ph.dims,
+            spacing,
+            values: Vec::new(),
+            center: Vec3::ZERO,
+            phantom: Some(std::sync::Arc::new(ph)),
+        },
+    );
+    let text = format!(
+        "[world]\nmaterial = Air\nsize = [80, 50, 200] cm\n\
+         [volume body]\nshape = phantom\nphantom = {phantom}\n{extra}"
+    );
+    problem_with(&text, &images)
+}
+
+/// The organ masses of the ICRP phantoms equal those of the publications:
+/// the reference masses for the adults (ICRP Publications 89 and 110), the
+/// masses of the segmented phantom for the children (Publication 143,
+/// Table 4.2).
+#[test]
+fn icrp_phantom_organ_masses() {
+    let extra = "[source]\nenergy = 100 keV\nin = liver\n\
+                 [probe m]\ntype = organ_dose\nin = body\norgans = [liver, brain, kidneys, spleen, thyroid, lungs, pancreas]\n";
+    for (phantom, reference) in [
+        // (g): liver, brain, kidneys, spleen, thyroid, lungs, pancreas
+        ("icrp110_male", [1800.0, 1450.0, 310.0, 150.0, 20.0, 1200.0, 140.0]),
+        ("icrp110_female", [1400.0, 1300.0, 275.0, 130.0, 17.0, 950.0, 120.0]),
+        // lungs: the 97.1 cm³ of Table 4.2 at the density of the revised files
+        // (0.591 g/cm³ for the tissue) give 58.1 g; the table says 60.0 g
+        ("icrp143_newborn_male", [129.7, 316.7, 26.3, 9.5, 1.3, 58.1, 6.0]),
+    ] {
+        let Some(p) = phantom_problem(phantom, extra) else {
+            eprintln!("{phantom} is not installed: skipped");
+            continue;
+        };
+        let Probe::OrganDose {
+            organs,
+            mass_kg,
+            voxels,
+            ..
+        } = &p.probes[0]
+        else {
+            panic!()
+        };
+        if phantom == "icrp143_newborn_male" {
+            let cm3 = voxels[5] as f64 * 0.0663f64.powi(3);
+            assert!((cm3 - 97.1).abs() < 0.1, "newborn lungs {cm3} cm3");
+        }
+        for ((name, _), (m, r)) in organs.iter().zip(mass_kg.iter().zip(reference)) {
+            let g = m * 1e3;
+            eprintln!("{phantom:>22} {name:<10} {g:9.1} g  (reference {r})");
+            assert!((g - r).abs() < 0.01 * r + 0.06, "{phantom} {name}: {g} g vs {r} g");
+        }
+    }
+}
+
+/// A short run in the adult male: the photons emitted in the liver deposit
+/// most of their absorbed energy in the liver, and the groups add up.
+#[test]
+fn icrp_phantom_run() {
+    let extra = "[source]\nenergy = 100 keV\nin = liver\n\
+                 [probe saf]\ntype = organ_dose\nin = body\nquantity = saf\n\
+                 organs = [liver, kidneys, kidney_left_cortex, kidney_left_medulla, kidney_left_pelvis, \
+                 kidney_right_cortex, kidney_right_medulla, kidney_right_pelvis]\n";
+    let Some(p) = phantom_problem("icrp110_male", extra) else {
+        return;
+    };
+    let r = simulate(&p, 200_000);
+    let e: Vec<f64> = (0..8).map(|k| r.mean_and_error(0, k).0).collect();
+    // the group is the sum of its members
+    let members: f64 = e[2..].iter().sum();
+    assert!(
+        (e[1] - members).abs() <= 1e-9 * e[1].max(1e-30),
+        "{} vs {members}",
+        e[1]
+    );
+    // self-irradiation dominates
+    assert!(e[0] > 20.0 * e[1], "liver {} kidneys {}", e[0], e[1]);
+    let phi = e[0] / 0.1;
+    assert!(phi > 0.1 && phi < 0.6, "absorbed fraction in the liver {phi}");
 }

@@ -9,7 +9,8 @@ use std::path::PathBuf;
 pub enum DataCommand {
     /// Show the available libraries and which are installed.
     List,
-    /// Download, verify and convert a library (e.g. `endfb8`).
+    /// Download, verify and convert a library (e.g. `endfb8`, `icrp110`, or
+    /// `phantoms` for every ICRP reference phantom).
     Install {
         /// Library id (see `guaraci data list`).
         library: String,
@@ -65,6 +66,7 @@ fn parse_kind(s: &str) -> Option<Kind> {
         "decay" => Some(Kind::Decay),
         "electron" | "electrons" => Some(Kind::Electron),
         "relaxation" | "atomic_relax" => Some(Kind::Relaxation),
+        "phantoms" | "phantom" => Some(Kind::Phantoms),
         _ => None,
     }
 }
@@ -97,6 +99,24 @@ pub fn run(cmd: DataCommand) -> Result<(), ()> {
             from,
             force,
         } => {
+            // every reference phantom: both ICRP libraries
+            if lib.eq_ignore_ascii_case("phantoms") {
+                if from.is_some() {
+                    eprintln!("error: with --from, name the library: icrp110 or icrp143");
+                    return Err(());
+                }
+                let mut ok = true;
+                for id in ["icrp110", "icrp143"] {
+                    ok &= run(DataCommand::Install {
+                        library: id.into(),
+                        kind: None,
+                        from: None,
+                        force,
+                    })
+                    .is_ok();
+                }
+                return if ok { Ok(()) } else { Err(()) };
+            }
             let Some(info) = library::library_info(&lib) else {
                 eprintln!("error: unknown library `{lib}`");
                 eprintln!(

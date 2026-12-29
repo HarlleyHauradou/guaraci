@@ -120,6 +120,11 @@ pub enum Shape {
         /// CT images: Hounsfield units → material and density.
         ct: CtCalibration,
     },
+    /// A reference computational phantom of the ICRP (`icrp110_male`...),
+    /// with its tissues and organs.
+    Phantom {
+        name: Spanned<String>,
+    },
 }
 
 /// What the values of a voxelised volume's image are.
@@ -813,8 +818,27 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
                 ct,
             })
         }
+        "phantom" => {
+            let name = r.require_text("phantom", "icrp110_male", n)?;
+            if guaraci_data::phantom::phantom_spec(&name.node).is_none() {
+                let names = guaraci_data::phantom::PHANTOMS.iter().map(|p| p.name);
+                n.error(
+                    Diagnostic::error(format!("unknown phantom `{}`", name.node))
+                        .at(name.span)
+                        .maybe_help(suggest(&name.node, names.clone()).map(|s| format!("did you mean `{s}`?")))
+                        .label(format!("phantoms: {}", names.collect::<Vec<_>>().join(", "))),
+                );
+                return None;
+            }
+            Some(Shape::Phantom {
+                name: Spanned {
+                    node: name.node.to_ascii_lowercase(),
+                    span: name.span,
+                },
+            })
+        }
         _ => {
-            let opts = ["box", "sphere", "cylinder", "ellipsoid", "voxels"];
+            let opts = ["box", "sphere", "cylinder", "ellipsoid", "voxels", "phantom"];
             n.error(
                 Diagnostic::error(format!("unknown shape `{}`", shape.node))
                     .at(shape.span)
@@ -983,6 +1007,8 @@ fn read_volume(s: &Section, n: &mut Notes) -> Option<Volume> {
             node: "ct".into(),
             span: image.span,
         }),
+        // a phantom brings its own tissues
+        Some(Shape::Phantom { name }) => Some(name.clone()),
         _ => r.require_text("material", "Water", n),
     };
     let center = r.vec3("center", Kind::Length, n).map(cm3).unwrap_or([0.0; 3]);
@@ -1546,12 +1572,14 @@ fn check_references(
             );
         }
         match &v.shape {
-            Shape::Voxels { materials, ct, .. } => {
-                for (_, m) in materials {
-                    check_mat(m, n);
-                }
-                for (_, m) in ct.materials.iter().flatten() {
-                    check_mat(m, n);
+            Shape::Voxels { .. } | Shape::Phantom { .. } => {
+                if let Shape::Voxels { materials, ct, .. } = &v.shape {
+                    for (_, m) in materials {
+                        check_mat(m, n);
+                    }
+                    for (_, m) in ct.materials.iter().flatten() {
+                        check_mat(m, n);
+                    }
                 }
                 if let Some(child) = volumes
                     .iter()
@@ -1600,8 +1628,11 @@ fn check_references(
             _ => Vec::new(),
         })
         .collect();
+    // the organs of a phantom are known only once its data is read
+    let any_phantom = volumes.iter().any(|v| matches!(v.shape, Shape::Phantom { .. }));
     for s in sources {
         match &s.placement {
+            Placement::In(v) if any_phantom && !vol_names.contains(&v.node.as_str()) => {}
             Placement::In(v) => {
                 if vol_names.contains(&v.node.as_str()) && organ_names.contains(&v.node.as_str()) {
                     n.error(
@@ -1646,6 +1677,7 @@ fn check_references(
             };
             match &v.shape {
                 Shape::Voxels { organs, .. } if !organs.is_empty() => {}
+                Shape::Phantom { .. } => {}
                 _ => n.error(
                     Diagnostic::error(format!("`{}` has no organs", name.node))
                         .at(name.span)
@@ -1659,7 +1691,7 @@ fn check_references(
             ProbeKind::DoseGrid { region, voxel: None } => {
                 check_vol(region, n, false);
                 if let Some(v) = volumes.iter().find(|v| v.name.node == region.node) {
-                    if !matches!(v.shape, Shape::Voxels { .. }) {
+                    if !matches!(v.shape, Shape::Voxels { .. } | Shape::Phantom { .. }) {
                         n.error(
                             Diagnostic::error(format!("probe `{}` needs `voxel`", p.name.node))
                                 .at(p.name.span)

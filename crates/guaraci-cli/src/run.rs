@@ -54,6 +54,12 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
     if config.physics.fluorescence {
         ensure("endfb8", Kind::Relaxation, offline)?;
     }
+    for v in &config.volumes {
+        if let guaraci_input::config::Shape::Phantom { name } = &v.shape {
+            let spec = guaraci_data::phantom::phantom_spec(&name.node).expect("checked by the config");
+            ensure(spec.library, Kind::Phantoms, offline)?;
+        }
+    }
     let dir = data_dir();
     let (photon_prov, photon) = load_photon(&dir, &lib).map_err(|e| eprintln!("error: {e}"))?;
     let electron = if config.physics.electrons {
@@ -305,24 +311,19 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
         }
         Probe::OrganDose {
             output,
-            volume,
             organs,
             mass_kg,
             voxels,
             saf,
             ..
         } => {
-            let g = p.geometry.volumes[*volume]
-                .grid
-                .as_ref()
-                .expect("organ probes are on voxels");
             let emitted = r.total.emitted / r.total.histories.max(1) as f64;
             let mut s = if *saf {
                 "organ,voxels,mass_g,absorbed_fraction,saf_per_kg,uncertainty_percent\n".to_string()
             } else {
                 "organ,voxels,mass_g,energy_MeV_per_decay,dose,dose_unit,uncertainty_percent\n".to_string()
             };
-            for (k, &o) in organs.iter().enumerate() {
+            for (k, (organ, _)) in organs.iter().enumerate() {
                 let (m, e) = r.mean_and_error(pi, k);
                 let rel = if m > 0.0 { 100.0 * e / m } else { f64::NAN };
                 if *saf {
@@ -331,7 +332,7 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
                     let _ = writeln!(
                         s,
                         "{},{},{:.6e},{:.6e},{:.6e},{:.3}",
-                        g.organs[o],
+                        organ,
                         voxels[k],
                         mass_kg[k] * 1e3,
                         phi,
@@ -347,7 +348,7 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
                     let _ = writeln!(
                         s,
                         "{},{},{:.6e},{:.6e},{:.6e},{unit},{:.3}",
-                        g.organs[o],
+                        organ,
                         voxels[k],
                         mass_kg[k] * 1e3,
                         m,
@@ -380,21 +381,25 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
                     0.0
                 }
             };
-            // doses of the voxels of each organ
+            // doses of the voxels of each organ (or group)
             let mut per_organ: Vec<Vec<f64>> = vec![Vec::new(); organs.len()];
-            let mut slot = vec![usize::MAX; g.organs.len()];
-            for (k, &o) in organs.iter().enumerate() {
-                slot[o] = k;
+            let mut slots: Vec<Vec<usize>> = vec![Vec::new(); g.organs.len()];
+            for (k, (_, members)) in organs.iter().enumerate() {
+                for &o in members {
+                    slots[o as usize].push(k);
+                }
             }
             for (i, &l) in labels.iter().enumerate() {
-                if l != guaraci_core::voxel::NO_ORGAN && slot[l as usize] != usize::MAX {
-                    per_organ[slot[l as usize]].push(dose_of(i));
+                if l != guaraci_core::voxel::NO_ORGAN {
+                    for &k in &slots[l as usize] {
+                        per_organ[k].push(dose_of(i));
+                    }
                 }
             }
             let dmax = per_organ.iter().flatten().copied().fold(0.0, f64::max);
             let mut s = format!("dose_{}", unit.replace(' ', "_").replace('/', "_per_"));
-            for &o in organs {
-                let _ = write!(s, ",{}", g.organs[o]);
+            for (name, _) in organs {
+                let _ = write!(s, ",{name}");
             }
             s.push('\n');
             for b in 0..=*bins {
@@ -598,19 +603,14 @@ fn summary(p: &Problem, r: &Results) -> String {
             }
             Probe::OrganDose {
                 name,
-                volume,
                 organs,
                 mass_kg,
                 saf,
                 ..
             } => {
-                let g = p.geometry.volumes[*volume]
-                    .grid
-                    .as_ref()
-                    .expect("organ probes are on voxels");
                 let emitted = r.total.emitted / r.total.histories.max(1) as f64;
                 let _ = writeln!(o, "  probe {name}:");
-                for (k, &org) in organs.iter().enumerate() {
+                for (k, (org, _)) in organs.iter().enumerate() {
                     let (m, e) = r.mean_and_error(pi, k);
                     let value = if mass_kg[k] <= 0.0 {
                         "–".to_string()
@@ -622,7 +622,7 @@ fn summary(p: &Problem, r: &Results) -> String {
                     let _ = writeln!(
                         o,
                         "    {:<16} {value}  ± {}  ({:.4} kg)",
-                        g.organs[org],
+                        org,
                         pct(if m > 0.0 { e / m } else { f64::NAN }),
                         mass_kg[k]
                     );

@@ -96,6 +96,31 @@ pub fn load_voxels(c: &Config, input: &Path) -> Result<VoxelImages, Vec<Diagnost
     let mut out = VoxelImages::new();
     let mut errs = Vec::new();
     for v in &c.volumes {
+        if let Shape::Phantom { name } = &v.shape {
+            match guaraci_data::library::load_phantom(&guaraci_data::library::data_dir(), &name.node) {
+                Ok((_, ph)) => {
+                    let spacing = Vec3::new(ph.spacing_mm[0], ph.spacing_mm[1], ph.spacing_mm[2]) * 0.1;
+                    let size = Vec3::new(
+                        ph.dims[0] as f64 * spacing.x,
+                        ph.dims[1] as f64 * spacing.y,
+                        ph.dims[2] as f64 * spacing.z,
+                    );
+                    out.insert(
+                        v.name.node.clone(),
+                        VoxelImage {
+                            dims: ph.dims,
+                            spacing,
+                            values: Vec::new(),
+                            // the phantom's own frame: the corner of its first voxel at the origin
+                            center: size * 0.5,
+                            phantom: Some(std::sync::Arc::new(ph)),
+                        },
+                    );
+                }
+                Err(e) => errs.push(Diagnostic::error(e.to_string()).at(name.span)),
+            }
+            continue;
+        }
         let Shape::Voxels { image, format, .. } = &v.shape else {
             continue;
         };
@@ -137,5 +162,6 @@ pub fn to_voxels(im: &Image) -> VoxelImage {
         spacing: Vec3::new(im.spacing[0], im.spacing[1], im.spacing[2]) * 0.1,
         values: im.data.to_f32(),
         center: Vec3::new(c[0], c[1], c[2]) * 0.1,
+        phantom: None,
     }
 }
