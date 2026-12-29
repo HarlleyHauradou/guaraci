@@ -78,6 +78,12 @@ msgstr ""
 msgid "folder where the data is stored"
 msgstr "pasta onde os dados ficam"
 
+msgid "`guaraci data export <phantom> [-o folder]`"
+msgstr "`guaraci data export <fantoma> [-o pasta]`"
+
+msgid "writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10)"
+msgstr "grava um fantoma da ICRP como imagens, no sistema dos seus mapas de dose: `<fantoma>_density.nii.gz` (g/cm³), `<fantoma>_labels.nii.gz` (IDs de órgão da ICRP) e a tabela de cores do 3D Slicer `<fantoma>_labels.ctbl` (veja o capítulo 10)"
+
 msgid "`guaraci image info <file> [--format f]`"
 msgstr ""
 

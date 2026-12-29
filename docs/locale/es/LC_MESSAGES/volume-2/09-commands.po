@@ -78,6 +78,12 @@ msgstr ""
 msgid "folder where the data is stored"
 msgstr "carpeta donde se guardan los datos"
 
+msgid "`guaraci data export <phantom> [-o folder]`"
+msgstr "`guaraci data export <maniquí> [-o carpeta]`"
+
+msgid "writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10)"
+msgstr "escribe un maniquí de la ICRP como imágenes, en el sistema de sus mapas de dosis: `<maniquí>_density.nii.gz` (g/cm³), `<maniquí>_labels.nii.gz` (ID de órgano de la ICRP) y la tabla de colores de 3D Slicer `<maniquí>_labels.ctbl` (véase el capítulo 10)"
+
 msgid "`guaraci image info <file> [--format f]`"
 msgstr ""
 

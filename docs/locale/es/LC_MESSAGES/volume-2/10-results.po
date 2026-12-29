@@ -144,3 +144,21 @@ msgstr ""
 msgid "Distances in the `.mhd` are in **mm**, as these programs expect, and the `Offset` is the centre of the first voxel."
 msgstr "Las distancias en el `.mhd` están en **mm**, como esperan esos programas, y el `Offset` es el centro del primer vóxel."
 
+msgid "Dose over an ICRP phantom in 3D Slicer"
+msgstr "Dosis sobre un maniquí de la ICRP en 3D Slicer"
+
+msgid "A dose map over a reference phantom (`shape = phantom`) is written in the phantom's own frame. To see it over the anatomy, write the phantom as images in that same frame:"
+msgstr "Un mapa de dosis sobre un maniquí de referencia (`shape = phantom`) se escribe en el sistema del propio maniquí. Para verlo sobre la anatomía, escriba el maniquí como imágenes en ese mismo sistema:"
+
+msgid "The files stay on your computer: the phantom data are © ICRP and must not be redistributed. Then, in 3D Slicer:"
+msgstr "Los archivos quedan en su computadora: los datos del maniquí son © ICRP y no deben redistribuirse. Después, en 3D Slicer:"
+
+msgid "*File → Add Data*: choose `icrp110_male_density.nii.gz` and the `dose.nii.gz` of the results. They overlap without moving anything."
+msgstr "*File → Add Data*: elija `icrp110_male_density.nii.gz` y el `dose.nii.gz` de los resultados. Se superponen sin mover nada."
+
+msgid "*Volumes* module, dose selected: pick a colour map (e.g. *Rainbow* or *Inferno*) and the window. In the slice views, set the density as *Background* and the dose as *Foreground*, and move the opacity slider."
+msgstr "Módulo *Volumes*, con la dosis seleccionada: elija un mapa de colores (por ejemplo *Rainbow* o *Inferno*) y la ventana. En las vistas de corte, ponga la densidad como *Background* y la dosis como *Foreground*, y ajuste el control de opacidad."
+
+msgid "Organs: *File → Add Data* with `icrp110_male_labels.ctbl` first (it loads as a colour table), then `icrp110_male_labels.nii.gz` with *Show Options → LabelMap* ticked. In *Volumes → Display → Lookup Table*, choose `icrp110_male_labels`: hovering over a voxel shows the organ name used in Guaraci input. To see the organs in 3D, right-click the label map in the *Data* module, *Convert labelmap to segmentation node*, then *Show 3D* in *Segment Editor*."
+msgstr "Órganos: *File → Add Data* con `icrp110_male_labels.ctbl` primero (se carga como tabla de colores), después `icrp110_male_labels.nii.gz` con *Show Options → LabelMap* marcado. En *Volumes → Display → Lookup Table*, elija `icrp110_male_labels`: al pasar el ratón sobre un vóxel aparece el nombre del órgano usado en la entrada de Guaraci. Para ver los órganos en 3D, haga clic derecho en el mapa de etiquetas en el módulo *Data*, *Convert labelmap to segmentation node*, y después *Show 3D* en el *Segment Editor*."
+

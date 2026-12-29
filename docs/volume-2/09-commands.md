@@ -13,6 +13,7 @@
 | `guaraci data install phantoms` | both ICRP phantom libraries |
 | `guaraci data install <lib> --kind <photoatomic\|decay\|electron\|relaxation> --from <file>` | installs one part, from a file already downloaded |
 | `guaraci data path` | folder where the data is stored |
+| `guaraci data export <phantom> [-o folder]` | writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10) |
 | `guaraci image info <file> [--format f]` | size, voxel spacing, extent, orientation and value range of a MetaImage, NIfTI or DICOM image |
 | `guaraci info units` | every unit |
 | `guaraci info materials [filter]` | materials of the database |

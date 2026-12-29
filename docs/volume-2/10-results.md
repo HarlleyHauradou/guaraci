@@ -64,3 +64,30 @@ dose = sitk.GetArrayFromImage(sitk.ReadImage("thyroid_results/dose.mhd"))  # [z,
 
 Distances in the `.mhd` are in **mm**, as these programs expect, and the
 `Offset` is the centre of the first voxel.
+
+## Dose over an ICRP phantom in 3D Slicer
+
+A dose map over a reference phantom (`shape = phantom`) is written in the
+phantom's own frame. To see it over the anatomy, write the phantom as images
+in that same frame:
+
+```
+guaraci data export icrp110_male
+```
+
+The files stay on your computer: the phantom data are © ICRP and must not be
+redistributed. Then, in 3D Slicer:
+
+1. *File → Add Data*: choose `icrp110_male_density.nii.gz` and the `dose.nii.gz`
+   of the results. They overlap without moving anything.
+2. *Volumes* module, dose selected: pick a colour map (e.g. *Rainbow* or
+   *Inferno*) and the window. In the slice views, set the density as
+   *Background* and the dose as *Foreground*, and move the opacity slider.
+3. Organs: *File → Add Data* with `icrp110_male_labels.ctbl` first (it loads
+   as a colour table), then `icrp110_male_labels.nii.gz` with *Show Options →
+   LabelMap* ticked. In *Volumes → Display → Lookup Table*, choose
+   `icrp110_male_labels`: hovering over a voxel shows the organ name used in
+   Guaraci input. To see the organs in 3D, right-click the label map in the
+   *Data* module, *Convert labelmap to segmentation node*, then *Show 3D* in
+   *Segment Editor*.
+
