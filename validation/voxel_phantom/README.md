@@ -111,18 +111,68 @@ It writes `results/<case>/comparison.csv` and `comparison.png`:
 - the dose profiles along x and z through the source organ;
 - the dose-volume histograms of the liver and the kidneys.
 
-**Expected:**
-- the organs with activity (self-irradiation, dominated by the β⁻): within
-  1–2 % of every code;
-- the other organs (photons only): within a few %, or within the statistics
-  for distant organs;
-- the decay data differ a little (ENDF against ENSDF), mostly in the
-  low-energy X-rays and Auger electrons.
+## Results (10⁷ decays per case)
+
+These were run on a laptop (Intel Core i5-13450HX, 16 threads) with the
+Guaraci of the `voxel-phantoms` branch, GATE 10.1.1 (Geant4 11.4), EGSnrc
+(`egs_app`) and FLUKA 4-5.2.
+
+**Deviation of Guaraci from each code** (organ doses in Gy per decay; the
+numbers are in `results/<case>/comparison.csv`):
+
+| Case | Organ | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| `lu177_organs` | liver | −0.7 % | −4.3 % | −0.1 % |
+| | kidneys | −0.6 % | −4.2 % | −0.2 % |
+| | spleen, lungs, pancreas, stomach wall, heart wall, brain | −2.1 to +0.6 % | −2.9 to +2.6 % | −2.6 to +1.3 % |
+| `i131_thyroid` | thyroid | −1.6 % | −2.5 % | 0.0 % |
+| | liver, kidneys, spleen, lungs, heart wall, brain | −1.8 to +0.2 % | −1.2 to +0.2 % | −3.0 to +0.6 % |
+| | pancreas, stomach wall | −0.6 to −0.5 % | −0.3 to +4.4 % | −1.9 to 0.0 % |
+| `lu177_map` | liver, kidneys, spleen, lungs, pancreas, heart wall, brain | −1.5 to −0.6 % | −4.8 to −3.7 % | −0.6 to +0.9 % |
+| | stomach wall | −2.7 % | −6.8 % | −4.0 % |
+
+Statistical uncertainties of the organ doses: 0.02–0.3 % for the source
+organs; 0.3–1.5 % for the others, up to 3–7 % for the thyroid when it is not
+a source.
+
+- **Guaraci and GATE agree within 0.7 % in the Lu-177 source organs**, with
+  independent decay data (ENDF/B-VIII.0 against ENSDF) and transport. In the
+  I-131 thyroid the difference is 1.6 %.
+- **FLUKA**, with the same emission data as Guaraci, agrees within 0.2 % in the
+  source organs: the transport in the voxels is the same.
+- **EGSnrc is 4–5 % high wherever Lu-177 decays** (the source organs, and every
+  organ of `lu177_map`, which has activity in the whole body), and 2.5 % in
+  the I-131 thyroid: its β spectra are cut below the screening potential and
+  renormalised (see above).
+- **The organs without activity** receive the photons, and agree within 1–3 %
+  or within the statistics.
+- **The thyroid of `lu177_map`** receives about 2 × 10⁻⁴ of the decays. With
+  3 × 10⁷ decays Guaraci gives 2.44 × 10⁻¹⁶ Gy per decay (±2 %), within 1.6σ
+  of the others.
+- **This benchmark found an error in Guaraci:** the approximate Fermi function
+  of 0.3.0 made the Lu-177 β spectrum 6 % too soft, and Guaraci was 6.5 %
+  below GATE in the liver. The relativistic Fermi function closed the gap
+  (CHANGELOG, Volume I chapter 7).
+
+**Speed** (decays per second, wall clock, 16 threads or processes):
+
+| Case | Guaraci | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| `lu177_organs` | 3.41 × 10⁵ | 1.57 × 10⁴ | 5.04 × 10⁴ | 1.29 × 10⁵ |
+| `i131_thyroid` | 1.99 × 10⁵ | 5.28 × 10³ | 5.96 × 10⁴ | 6.98 × 10⁴ |
+| `lu177_map` | 3.04 × 10⁵ | 9.30 × 10³ | 5.34 × 10⁴ | 1.22 × 10⁵ |
+
+- EGSnrc with ECUT = 1 keV; FLUKA counted in decays (its primaries are
+  emissions: 1.54 per decay of Lu-177 and 2.33 per decay of I-131).
+- Guaraci is 2.6–2.9× faster than FLUKA, 3.3–6.8× faster than EGSnrc and
+  22–38× faster than GATE.
+
+![Lu-177 in the liver and the kidneys](../../docs/_static/validation/voxel_phantom.png)
 
 ## If something does not run
 
-The inputs of the external codes were written from their manuals, without
-running them here:
+The inputs of the external codes were written from their manuals, before
+the first runs:
 - **GATE:** the `ImageVolume` with `voxel_materials`, the materials in
   `inputs/phantom/gate_materials.db` and the `VoxelSource`;
 - **EGSnrc:** `EGS_XYZGeometry` from `phantom.egsphant`, media defined

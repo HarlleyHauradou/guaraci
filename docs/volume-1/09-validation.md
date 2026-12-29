@@ -444,6 +444,59 @@ of the solid sphere, and closer than with 2 mm voxels.
 
 ![Voxelised spheres against solid spheres](../_static/validation/voxel_spheres.png)
 
+## ICRP adult male voxel phantom (Guaraci × GATE × EGSnrc × FLUKA)
+
+The ICRP Publication 110 adult male (254 × 127 × 222 voxels of
+2.137 × 2.137 × 8 mm), with its 53 media, in the four codes
+(`validation/voxel_phantom/`). Each source is an activity image on the
+phantom grid, the same for every code:
+
+- **`lu177_organs`:** Lu-177 uniform in the liver and the kidneys;
+- **`i131_thyroid`:** I-131 uniform in the thyroid;
+- **`lu177_map`:** Lu-177 from a synthetic SPECT-like map (kidneys, liver
+  with a 3 cm tumour, spleen, body background), through `activity_map`.
+
+GATE (Geant4 radioactive decay, ENSDF) and EGSnrc (`egs_radionuclide_source`,
+ENSDF) emit their own decays; FLUKA emits the lines and β spectra of the
+Guaraci library. The four energy maps are turned into organ doses (mass-weighted
+over the ICRP organ IDs), profiles and dose-volume histograms in the same way.
+10⁷ decays per case.
+
+Deviation of Guaraci from each code:
+
+| Case | Organ | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| Lu-177, liver and kidneys | liver / kidneys | −0.7 / −0.6 % | −4.3 / −4.2 % | −0.1 / −0.2 % |
+| | six other organs | −2.1 to +0.6 % | −2.9 to +2.6 % | −2.6 to +1.3 % |
+| I-131, thyroid | thyroid | −1.6 % | −2.5 % | 0.0 % |
+| | eight other organs | −1.8 to +0.2 % | −1.2 to +4.4 % | −3.0 to +0.6 % |
+| Lu-177, activity map | seven organs | −1.5 to −0.6 % | −4.8 to −3.7 % | −0.6 to +0.9 % |
+
+- **Source organs:** Guaraci and GATE agree within 0.7 % for Lu-177 and
+  1.6 % for the I-131 thyroid, with independent decay data and transport.
+  FLUKA, with the same emissions as Guaraci, agrees within 0.2 %.
+- **EGSnrc is 4–5 % high wherever Lu-177 decays.** Its β spectra
+  (`EGS_RadionuclideBetaSpectrum`) apply the screening as W → W − V₀, with
+  V₀ = 1.13 α² Z^(4/3) mₑc² (9.2 keV for Hf). The spectrum is set to zero
+  below V₀ and renormalised, so the main Lu-177 branch has a mean of
+  155.1 keV, against 149.4 keV in ENSDF, and 4.6 % more electron energy is
+  emitted per decay. For I-131 (V₀ = 6.2 keV) the effect is smaller.
+- **Organs without activity** (photons): within 1–3 %, or within the
+  statistics of small distant organs.
+- **This benchmark found the error of the β spectra in version 0.3.0**
+  (chapter 7): with the approximate Fermi function, Guaraci was 6.5 % below
+  GATE in the liver.
+
+Speed (decays per second, 16 threads or processes, Intel Core i5-13450HX):
+
+| Case | Guaraci | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| Lu-177, liver and kidneys | 3.41 × 10⁵ | 1.57 × 10⁴ | 5.04 × 10⁴ | 1.29 × 10⁵ |
+| I-131, thyroid | 1.99 × 10⁵ | 5.28 × 10³ | 5.96 × 10⁴ | 6.98 × 10⁴ |
+| Lu-177, activity map | 3.04 × 10⁵ | 9.30 × 10³ | 5.34 × 10⁴ | 1.22 × 10⁵ |
+
+![Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms](../_static/validation/voxel_phantom.png)
+
 ## Comparison with other codes
 
 The [vial benchmark](../examples.md) provides equivalent inputs for Guaraci,

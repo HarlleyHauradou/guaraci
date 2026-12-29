@@ -1200,6 +1200,159 @@ msgstr "![Esferas voxelizadas frente a esferas sólidas](../_static/validation/v
 msgid "Voxelised spheres against solid spheres"
 msgstr "Esferas voxelizadas frente a esferas sólidas"
 
+msgid "ICRP adult male voxel phantom (Guaraci × GATE × EGSnrc × FLUKA)"
+msgstr "Maniquí voxelizado del hombre adulto de la ICRP (Guaraci × GATE × EGSnrc × FLUKA)"
+
+msgid "The ICRP Publication 110 adult male (254 × 127 × 222 voxels of 2.137 × 2.137 × 8 mm), with its 53 media, in the four codes (`validation/voxel_phantom/`). Each source is an activity image on the phantom grid, the same for every code:"
+msgstr "El hombre adulto de la Publicación 110 de la ICRP (254 × 127 × 222 vóxeles de 2,137 × 2,137 × 8 mm), con sus 53 medios, en los cuatro códigos (`validation/voxel_phantom/`). Cada fuente es una imagen de actividad en la rejilla del maniquí, la misma para todos los códigos:"
+
+msgid "**`lu177_organs`:** Lu-177 uniform in the liver and the kidneys;"
+msgstr "**`lu177_organs`:** Lu-177 uniforme en el hígado y los riñones;"
+
+msgid "**`i131_thyroid`:** I-131 uniform in the thyroid;"
+msgstr "**`i131_thyroid`:** I-131 uniforme en la tiroides;"
+
+msgid "**`lu177_map`:** Lu-177 from a synthetic SPECT-like map (kidneys, liver with a 3 cm tumour, spleen, body background), through `activity_map`."
+msgstr "**`lu177_map`:** Lu-177 a partir de un mapa sintético parecido a un SPECT (riñones, hígado con un tumor de 3 cm, bazo, fondo en el cuerpo), mediante `activity_map`."
+
+msgid "GATE (Geant4 radioactive decay, ENSDF) and EGSnrc (`egs_radionuclide_source`, ENSDF) emit their own decays; FLUKA emits the lines and β spectra of the Guaraci library. The four energy maps are turned into organ doses (mass-weighted over the ICRP organ IDs), profiles and dose-volume histograms in the same way. 10⁷ decays per case."
+msgstr "GATE (decaimiento radiactivo de Geant4, ENSDF) y EGSnrc (`egs_radionuclide_source`, ENSDF) emiten sus propios decaimientos; FLUKA emite las líneas y los espectros β de la biblioteca de Guaraci. Los cuatro mapas de energía se convierten en dosis de órgano (medias ponderadas por la masa sobre los ID de órgano de la ICRP), perfiles e histogramas dosis-volumen de la misma forma. 10⁷ decaimientos por caso."
+
+msgid "Deviation of Guaraci from each code:"
+msgstr "Desviación de Guaraci respecto de cada código:"
+
+msgid "Organ"
+msgstr "Órgano"
+
+msgid "GATE"
+msgstr ""
+
+msgid "EGSnrc"
+msgstr ""
+
+msgid "Lu-177, liver and kidneys"
+msgstr "Lu-177, hígado y riñones"
+
+msgid "liver / kidneys"
+msgstr "hígado / riñones"
+
+msgid "−0.7 / −0.6 %"
+msgstr "−0,7 / −0,6 %"
+
+msgid "−4.3 / −4.2 %"
+msgstr "−4,3 / −4,2 %"
+
+msgid "−0.1 / −0.2 %"
+msgstr "−0,1 / −0,2 %"
+
+msgid "six other organs"
+msgstr "otros seis órganos"
+
+msgid "−2.1 to +0.6 %"
+msgstr "−2,1 a +0,6 %"
+
+msgid "−2.9 to +2.6 %"
+msgstr "−2,9 a +2,6 %"
+
+msgid "−2.6 to +1.3 %"
+msgstr "−2,6 a +1,3 %"
+
+msgid "I-131, thyroid"
+msgstr "I-131, tiroides"
+
+msgid "thyroid"
+msgstr "tiroides"
+
+msgid "−1.6 %"
+msgstr "−1,6 %"
+
+msgid "−2.5 %"
+msgstr "−2,5 %"
+
+msgid "eight other organs"
+msgstr "otros ocho órganos"
+
+msgid "−1.8 to +0.2 %"
+msgstr "−1,8 a +0,2 %"
+
+msgid "−1.2 to +4.4 %"
+msgstr "−1,2 a +4,4 %"
+
+msgid "−3.0 to +0.6 %"
+msgstr "−3,0 a +0,6 %"
+
+msgid "Lu-177, activity map"
+msgstr "Lu-177, mapa de actividad"
+
+msgid "seven organs"
+msgstr "siete órganos"
+
+msgid "−1.5 to −0.6 %"
+msgstr "−1,5 a −0,6 %"
+
+msgid "−4.8 to −3.7 %"
+msgstr "−4,8 a −3,7 %"
+
+msgid "−0.6 to +0.9 %"
+msgstr "−0,6 a +0,9 %"
+
+msgid "**Source organs:** Guaraci and GATE agree within 0.7 % for Lu-177 and 1.6 % for the I-131 thyroid, with independent decay data and transport. FLUKA, with the same emissions as Guaraci, agrees within 0.2 %."
+msgstr "**Órganos fuente:** Guaraci y GATE concuerdan dentro del 0,7 % para el Lu-177 y del 1,6 % para la tiroides con I-131, con datos de decaimiento y transporte independientes. FLUKA, con las mismas emisiones que Guaraci, concuerda dentro del 0,2 %."
+
+msgid "**EGSnrc is 4–5 % high wherever Lu-177 decays.** Its β spectra (`EGS_RadionuclideBetaSpectrum`) apply the screening as W → W − V₀, with V₀ = 1.13 α² Z^(4/3) mₑc² (9.2 keV for Hf). The spectrum is set to zero below V₀ and renormalised, so the main Lu-177 branch has a mean of 155.1 keV, against 149.4 keV in ENSDF, and 4.6 % more electron energy is emitted per decay. For I-131 (V₀ = 6.2 keV) the effect is smaller."
+msgstr "**EGSnrc queda 4–5 % alto donde decae el Lu-177.** Sus espectros β (`EGS_RadionuclideBetaSpectrum`) aplican el apantallamiento como W → W − V₀, con V₀ = 1,13 α² Z^(4/3) mₑc² (9,2 keV para el Hf). El espectro se anula por debajo de V₀ y se renormaliza, así que la rama principal del Lu-177 tiene una media de 155,1 keV, frente a 149,4 keV en ENSDF, y se emite un 4,6 % más de energía de electrones por decaimiento. Para el I-131 (V₀ = 6,2 keV) el efecto es menor."
+
+msgid "**Organs without activity** (photons): within 1–3 %, or within the statistics of small distant organs."
+msgstr "**Órganos sin actividad** (fotones): dentro del 1–3 %, o dentro de la estadística de órganos pequeños y lejanos."
+
+msgid "**This benchmark found the error of the β spectra in version 0.3.0** (chapter 7): with the approximate Fermi function, Guaraci was 6.5 % below GATE in the liver."
+msgstr "**Este benchmark encontró el error de los espectros β de la versión 0.3.0** (capítulo 7): con la función de Fermi aproximada, Guaraci quedaba 6,5 % por debajo de GATE en el hígado."
+
+msgid "Speed (decays per second, 16 threads or processes, Intel Core i5-13450HX):"
+msgstr "Velocidad (decaimientos por segundo, 16 hilos o procesos, Intel Core i5-13450HX):"
+
+msgid "3.41 × 10⁵"
+msgstr "3,41 × 10⁵"
+
+msgid "1.57 × 10⁴"
+msgstr "1,57 × 10⁴"
+
+msgid "5.04 × 10⁴"
+msgstr "5,04 × 10⁴"
+
+msgid "1.29 × 10⁵"
+msgstr "1,29 × 10⁵"
+
+msgid "1.99 × 10⁵"
+msgstr "1,99 × 10⁵"
+
+msgid "5.28 × 10³"
+msgstr "5,28 × 10³"
+
+msgid "5.96 × 10⁴"
+msgstr "5,96 × 10⁴"
+
+msgid "6.98 × 10⁴"
+msgstr "6,98 × 10⁴"
+
+msgid "3.04 × 10⁵"
+msgstr "3,04 × 10⁵"
+
+msgid "9.30 × 10³"
+msgstr "9,30 × 10³"
+
+msgid "5.34 × 10⁴"
+msgstr "5,34 × 10⁴"
+
+msgid "1.22 × 10⁵"
+msgstr "1,22 × 10⁵"
+
+msgid "![Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms](../_static/validation/voxel_phantom.png)"
+msgstr "![Lu-177 en el hígado y los riñones del hombre adulto de la ICRP: dosis de órgano respecto de Guaraci, perfiles de dosis e histogramas dosis-volumen](../_static/validation/voxel_phantom.png)"
+
+msgid "Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms"
+msgstr "Lu-177 en el hígado y los riñones del hombre adulto de la ICRP: dosis de órgano respecto de Guaraci, perfiles de dosis e histogramas dosis-volumen"
+
 msgid "Comparison with other codes"
 msgstr "Comparación con otros códigos"
 
@@ -1220,9 +1373,6 @@ msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.
 
 msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
 msgstr "Energía depositada por partícula emitida. Δ es la desviación respecto de la media de los otros tres códigos; la incertidumbre estadística es inferior al 0,2 % en todos los códigos."
-
-msgid "EGSnrc"
-msgstr ""
 
 msgid "I-131, water (keV per photon)"
 msgstr "I-131, agua (keV por fotón)"
