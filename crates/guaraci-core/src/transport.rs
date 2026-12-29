@@ -8,9 +8,10 @@ use crate::electron::{
 };
 use crate::geometry::PUSH;
 use crate::physics::{interact, lerp, Interaction, ELECTRON_MASS};
-use crate::problem::{LineKind, Probe, Problem, Where};
+use crate::problem::{LineKind, Probe, Problem, Source, Where};
 use crate::rng::Rng;
 use crate::vec3::Vec3;
+use crate::voxel::NO_ORGAN;
 
 /// Accumulated scores (energies in MeV, track lengths in cm), per simulated decay sum.
 #[derive(Debug, Clone)]
@@ -98,6 +99,23 @@ impl Tally {
         }
         for &(pi, cell) in &p.volume_slots[vol] {
             self.cells[pi][cell] += e;
+        }
+        if !p.organ_slots[vol].is_empty() {
+            let v = &p.geometry.volumes[vol];
+            if let Some(labels) = v.grid.as_ref().and_then(|g| g.labels.as_ref().map(|l| (g, l))) {
+                let (g, labels) = labels;
+                let l = labels[g.index(v.local(pos))];
+                if l != NO_ORGAN {
+                    for &pi in &p.organ_slots[vol] {
+                        if let Probe::OrganDose { cell_of, .. } = &p.probes[pi] {
+                            let c = cell_of[l as usize];
+                            if c != usize::MAX {
+                                self.cells[pi][c] += e;
+                            }
+                        }
+                    }
+                }
+            }
         }
         for (pi, probe) in p.probes.iter().enumerate() {
             if let Probe::DoseGrid {
@@ -203,16 +221,33 @@ fn count(i: f64, rng: &mut impl Rng) -> u64 {
     base as u64 + u64::from(rng.uniform() < i - base)
 }
 
+/// Emission point of a decay of source `src`.
+pub fn sample_position(p: &Problem, src: &Source, rng: &mut impl Rng) -> Vec3 {
+    match src.place {
+        Where::Point(q) => q,
+        Where::Region { volume } => sample_in_region(p, volume, rng),
+        Where::Voxels {
+            corner,
+            spacing,
+            dims,
+            ref cells,
+            ref alias,
+        } => {
+            let i = cells[alias.sample(rng)] as usize;
+            let (nx, ny) = (dims[0], dims[1]);
+            let ijk = Vec3::new((i % nx) as f64, (i / nx % ny) as f64, (i / (nx * ny)) as f64);
+            corner + (ijk + Vec3::new(rng.uniform(), rng.uniform(), rng.uniform())).mul_elem(spacing)
+        }
+    }
+}
+
 /// Simulate one decay.
 pub fn history(p: &Problem, rng: &mut impl Rng, t: &mut Tally, stack: &mut Vec<Particle>) {
     t.histories += 1;
     let u = rng.uniform();
     let si = p.source_cdf.iter().position(|&c| u < c).unwrap_or(p.sources.len() - 1);
     let src = &p.sources[si];
-    let pos = match src.place {
-        Where::Point(q) => q,
-        Where::Region { volume } => sample_in_region(p, volume, rng),
-    };
+    let pos = sample_position(p, src, rng);
     let Some(vol) = p.geometry.locate(pos) else {
         if p.has_pulse_height {
             t.end_history(p);

@@ -14,7 +14,6 @@ use crate::physics::{Grid, AVOGADRO, BARN, ELECTRON_MASS};
 use crate::rng::Rng;
 use crate::vec3::Vec3;
 use guaraci_data::electron::{BremSpectrum, ElasticAngular, ElementElectron};
-use guaraci_data::Table;
 
 /// Mean excitation energies of the elements (eV), Z = 1..100, gas-phase values
 /// of ICRU Report 37 (1984), as used by NIST ESTAR.
@@ -802,6 +801,13 @@ pub struct ElectronMaterial {
     elastic_partial: Vec<Vec<f64>>,
     elastic_mean: Vec<Vec<f64>>,
     elastic: Vec<ElasticSampler>,
+    /// Radiative stopping power, total and soft (below `brem_cut`), MeV/cm.
+    rad_full: Vec<f64>,
+    rad_soft: Vec<f64>,
+    /// Electrons per gram / Avogadro (Σ w Z/A) and density (g/cm³).
+    z_over_a: f64,
+    density: f64,
+    condensed: bool,
 }
 
 /// Mean free path between hard elastic collisions, in units of λ₁: the
@@ -826,6 +832,27 @@ pub(crate) fn energy_at_range(grid: &Grid, range: &[f64], r: f64) -> f64 {
     let f = (r - range[i]) / (range[i + 1] - range[i]);
     // interpolate in ln E, consistent with the grid
     (grid.energies[i].ln() + f * (grid.energies[i + 1].ln() - grid.energies[i].ln())).exp()
+}
+
+/// Linear interpolation in a table (x, y), constant beyond its ends: the
+/// same as `Table::eval`, without building a `Table`.
+fn eval_table(x: &[f64], y: &[f64], e: f64) -> f64 {
+    let n = x.len();
+    if n == 0 {
+        return 0.0;
+    }
+    if e <= x[0] {
+        return y[0];
+    }
+    if e >= x[n - 1] {
+        return y[n - 1];
+    }
+    let i = x.partition_point(|&v| v <= e) - 1;
+    let (x0, x1, y0, y1) = (x[i], x[i + 1], y[i], y[i + 1]);
+    if x1 == x0 {
+        return y1;
+    }
+    y0 + (y1 - y0) * (e - x0) / (x1 - x0)
 }
 
 impl ElectronMaterial {
@@ -875,18 +902,17 @@ impl ElectronMaterial {
                 .iter()
                 .map(|c| ElasticSampler::new(&c.4.elastic_angular))
                 .collect(),
+            rad_full: vec![0.0; n],
+            rad_soft: vec![0.0; n],
+            z_over_a,
+            density,
+            condensed,
         };
         for (k, &e) in grid.energies.iter().enumerate() {
             let (mut s_rad, mut s_rad_soft, mut inv_tr, mut sig_brem) = (0.0, 0.0, 0.0, 0.0);
             for (ci, c) in components.iter().enumerate() {
                 let el = c.4;
-                let tab = |v: &Vec<f64>| {
-                    Table {
-                        x: el.energy.clone(),
-                        y: v.clone(),
-                    }
-                    .eval(e)
-                };
+                let tab = |v: &Vec<f64>| eval_table(&el.energy, v, e);
                 let rad = c.3 * BARN * tab(&el.stopping_radiative);
                 let (hard, soft) = m.brem[ci].fractions(e, brem_cut);
                 let sb = c.3 * BARN * tab(&el.brem_cross_section) * hard;
@@ -907,9 +933,56 @@ impl ElectronMaterial {
             m.inv_transport[k] = inv_tr.max(1e-30);
             m.split_elastic(e, k);
             m.sigma_brem[k] = sig_brem;
+            m.rad_full[k] = s_rad;
+            m.rad_soft[k] = s_rad_soft;
+        }
+        m.fill_collisions(grid, &de);
+        m
+    }
+
+    /// The same material at another density. Everything but the collision
+    /// stopping power (through the density effect) is proportional to the
+    /// density, so the tables are scaled and the collision part is computed
+    /// again: the result is that of [`ElectronMaterial::new`] at `density`,
+    /// at a small fraction of the cost. `None` when the material would change
+    /// between gas and condensed phase (another mean excitation energy).
+    pub fn with_density(&self, grid: &Grid, density: f64) -> Option<ElectronMaterial> {
+        if (density > 0.01) != self.condensed || density <= 0.0 {
+            return None;
+        }
+        let f = density / self.density;
+        let mut m = self.clone();
+        for v in [
+            &mut m.inv_transport,
+            &mut m.sigma_elastic,
+            &mut m.inv_transport_soft,
+            &mut m.inv_transport2_soft,
+            &mut m.sigma_brem,
+            &mut m.rad_full,
+            &mut m.rad_soft,
+        ] {
+            v.iter_mut().for_each(|x| *x *= f);
+        }
+        for v in m.elastic_partial.iter_mut().chain(m.brem_partial.iter_mut()) {
+            v.iter_mut().for_each(|x| *x *= f);
+        }
+        m.density = density;
+        let de = DensityEffect::new(m.mean_excitation_ev, m.z_over_a, density, m.condensed);
+        m.fill_collisions(grid, &de);
+        Some(m)
+    }
+
+    /// Collision stopping powers, straggling, δ-ray and annihilation cross
+    /// sections, and the ranges, from the radiative parts already filled.
+    fn fill_collisions(&mut self, grid: &Grid, de: &DensityEffect) {
+        let (i_ev, z_over_a, density, delta_cut) =
+            (self.mean_excitation_ev, self.z_over_a, self.density, self.delta_cut);
+        let m = self;
+        for (k, &e) in grid.energies.iter().enumerate() {
+            let (s_rad, s_rad_soft) = (m.rad_full[k], m.rad_soft[k]);
             m.sigma_annihilation[k] = AVOGADRO * z_over_a * density * heitler_cross_section(e);
-            let col_minus = bethe_collision(e, i_ev, z_over_a, density, &de, false);
-            let col_plus = bethe_collision(e, i_ev, z_over_a, density, &de, true);
+            let col_minus = bethe_collision(e, i_ev, z_over_a, density, de, false);
+            let col_plus = bethe_collision(e, i_ev, z_over_a, density, de, true);
             m.stopping_full_minus[k] = col_minus + s_rad;
             m.stopping_full_plus[k] = col_plus + s_rad;
             m.stopping_minus[k] = restricted_collision(col_minus, e, delta_cut, z_over_a, density, false) + s_rad_soft;
@@ -920,6 +993,7 @@ impl ElectronMaterial {
             m.sigma_delta_plus[k] = delta_cross_section(e, delta_cut, z_over_a, density, true);
         }
         // ranges: R(E0) assumes S constant below the first point (tiny), then trapezoid in E
+        let n = grid.energies.len();
         for (range, s) in [
             (&mut m.range_minus, &m.stopping_minus),
             (&mut m.range_plus, &m.stopping_plus),
@@ -931,7 +1005,6 @@ impl ElectronMaterial {
                 range[k] = range[k - 1] + 0.5 * de * (1.0 / s[k].max(1e-30) + 1.0 / s[k - 1].max(1e-30));
             }
         }
-        m
     }
 
     /// Choose the elastic cut-off at grid point `k` (energy `e`): on entry

@@ -1,0 +1,31 @@
+# Lu-177 distributed as an activity map (a SPECT on 8 mm voxels) over the
+# CT of the same patient (4 mm voxels). The map is placed by its patient
+# coordinates, so the two images stay registered without resampling.
+# Run `python3 make_images.py` first.
+
+[run]
+histories = 1e6
+
+[world]
+material = Air
+size = [60, 50, 40] cm
+
+[volume patient]
+shape = voxels
+kind = ct
+image = "ct.mha"
+
+[source]
+nuclide = Lu-177
+activity_map = "spect.mha"
+in = patient
+# Time-integrated activity Ã = ∫A(t) dt, the number of decays. For 7.4 GBq of
+# Lu-177 that stays until it decays (no biological elimination):
+# Ã = A0 · T½ / ln 2 = 7400 MBq × 159.5 h / 0.693 ≈ 1.70e6 MBq·h.
+# For a real patient, use the Ã of the dosimetry protocol (fit of the SPECTs).
+cumulated_activity = 1.70e6 MBq*h
+
+[probe dose]
+type = dose_grid
+in = patient
+output = dose.nii.gz

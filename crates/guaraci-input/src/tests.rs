@@ -71,7 +71,7 @@ fn parses_example() {
     assert!((s.activity.unwrap() - 370e6).abs() < 1e-3);
     match &c.probes[0].kind {
         ProbeKind::DoseGrid { voxel, .. } => {
-            for (a, b) in voxel.iter().zip([0.2, 0.2, 0.25]) {
+            for (a, b) in voxel.unwrap().iter().zip([0.2, 0.2, 0.25]) {
                 assert!((a - b).abs() < 1e-12);
             }
         }
@@ -373,6 +373,7 @@ fn voxelised_volume() {
         image,
         format,
         materials,
+        ..
     } = &c.volumes[0].shape
     else {
         panic!("{:?}", c.volumes[0].shape);
@@ -406,4 +407,69 @@ fn voxelised_volume() {
          [volume inner]\nparent = body\nshape = sphere\nradius = 1\nmaterial = Water\n"
     ));
     assert!(e.contains("cannot hold other volumes"), "{e}");
+}
+
+#[test]
+fn ct_volume_and_organs() {
+    let base = "[world]\nmaterial = Air\nsize = 1 m\n[source]\nenergy = 1 MeV\nposition = [0, 0, 0]\n";
+    let c = config(&format!(
+        "{base}[volume ct]\nshape = voxels\nkind = ct\nimage = \"ct\"\n\
+         hu_to_density = [[-1000, 0.0012], [0, 1.0], [2000, 1.9]]\n\
+         hu_to_material = [[-1000, Air], [-200, Water]]\ndensity_step = 0.02 g/cm3\n"
+    ))
+    .unwrap();
+    let Shape::Voxels { kind, ct, .. } = &c.volumes[0].shape else {
+        panic!()
+    };
+    assert_eq!(*kind, VoxelKind::Ct);
+    assert_eq!(
+        ct.density.as_deref(),
+        Some(&[(-1000.0, 0.0012), (0.0, 1.0), (2000.0, 1.9)][..])
+    );
+    let mats: Vec<(f64, &str)> = ct
+        .materials
+        .iter()
+        .flatten()
+        .map(|(h, m)| (*h, m.node.as_str()))
+        .collect();
+    assert_eq!(mats, [(-1000.0, "Air"), (-200.0, "Water")]);
+    assert!((ct.density_step - 0.02).abs() < 1e-12);
+
+    // the default calibration
+    let c = config(&format!(
+        "{base}[volume ct]\nshape = voxels\nkind = ct\nimage = \"ct\"\n"
+    ))
+    .unwrap();
+    let Shape::Voxels { ct, .. } = &c.volumes[0].shape else {
+        panic!()
+    };
+    assert_eq!(*ct, CtCalibration::default());
+
+    // organs of a label map; two values may share an organ
+    let c = config(&format!(
+        "{base}[volume body]\nshape = voxels\nimage = \"b.nii\"\nmaterials = {{ 1 = Water, 2 = Water, 3 = Air }}\n\
+         organs = {{ 1 = kidneys, 2 = kidneys, 3 = lungs }}\n"
+    ))
+    .unwrap();
+    let Shape::Voxels { organs, .. } = &c.volumes[0].shape else {
+        panic!()
+    };
+    assert_eq!(organs.len(), 3);
+
+    let e = first_error(&format!(
+        "{base}[volume ct]\nshape = voxels\nkind = ct\nimage = \"ct\"\nmaterials = {{ 1 = Water }}\n"
+    ));
+    assert!(e.contains("for label maps"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume ct]\nshape = voxels\nkind = ct\nimage = \"ct\"\nhu_to_density = [[0, 1], [-10, 0.9]]\n"
+    ));
+    assert!(e.contains("must increase"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume ct]\nshape = voxels\nkind = ct\nimage = \"ct\"\nhu_to_material = [[0, Watr]]\n"
+    ));
+    assert!(e.contains("no material called `Watr`"), "{e}");
+    let e = first_error(&format!(
+        "{base}[volume b]\nshape = voxels\nimage = \"b\"\nmaterials = {{ 1 = Water }}\ndensity_step = 0.01\n"
+    ));
+    assert!(e.contains("for CT images"), "{e}");
 }

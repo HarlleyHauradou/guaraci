@@ -564,6 +564,30 @@ msgstr "idénticos"
 msgid "Separate tests check the voxel walk against a fine march along random rays, and that the safety never exceeds the distance to another material."
 msgstr "Pruebas separadas comprueban el recorrido por los vóxeles frente a una marcha fina a lo largo de rayos aleatorios, y que la distancia de seguridad nunca supera la distancia a otro material."
 
+msgid "**CT images:**"
+msgstr "**Imágenes de TC:**"
+
+msgid "slices of soft tissue, lung and bone from Hounsfield units give the same dose to a 200 keV photon beam as the same slices built from solids with the tissues and densities of the calibration (within 4 σ);"
+msgstr "cortes de tejido blando, pulmón y hueso a partir de unidades Hounsfield dan la misma dosis a un haz de fotones de 200 keV que los mismos cortes construidos con sólidos con los tejidos y densidades de la calibración (dentro de 4 σ);"
+
+msgid "the electron tables of a density bin derived from another bin of the same tissue equal those built from scratch to 10⁻⁹."
+msgstr "las tablas de electrones de un intervalo de densidad derivado de otro intervalo del mismo tejido son iguales a las construidas desde cero, hasta 10⁻⁹."
+
+msgid "**Organs and sources in voxels:**"
+msgstr "**Órganos y fuentes en vóxeles:**"
+
+msgid "a source in an organ emits only from its voxels, uniformly;"
+msgstr "una fuente en un órgano emite solo desde sus vóxeles, uniformemente;"
+
+msgid "an activity map is sampled in proportion to its values and placed by its patient coordinates;"
+msgstr "un mapa de actividad se muestrea en proporción a sus valores y se coloca por sus coordenadas del paciente;"
+
+msgid "the organ dose equals the sum of the voxel dose grid over the organ's voxels;"
+msgstr "la dosis en el órgano es igual a la suma de la rejilla de dosis por vóxel sobre los vóxeles del órgano;"
+
+msgid "the absorbed fraction of a voxelised water sphere (radius 2 cm, 1 mm voxels, 100 keV photons) is 0.0436, against 0.0435 for the solid sphere."
+msgstr "la fracción absorbida de una esfera de agua voxelizada (radio 2 cm, vóxeles de 1 mm, fotones de 100 keV) es 0,0436, frente a 0,0435 para la esfera sólida."
+
 msgid "Atomic relaxation"
 msgstr "Relajación atómica"
 

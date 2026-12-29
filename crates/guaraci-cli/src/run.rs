@@ -275,8 +275,10 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
             spacing,
             dims,
             mass_kg,
+            frame_shift,
             ..
         } => {
+            let origin = &(*origin + *frame_shift);
             let n = mass_kg.len();
             let mut dose = vec![0f32; n];
             let mut unc = vec![0f32; n];
@@ -287,12 +289,130 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
                     unc[i] = (e / m) as f32;
                 }
             }
-            let base = output.trim_end_matches(".mhd");
-            let unc_name = format!("{base}_uncertainty.mhd");
-            // absorbed dose in `unit`, and its relative standard uncertainty (1 σ)
-            write_mhd(&out.join(output), &dose, origin, spacing, dims)?;
-            write_mhd(&out.join(&unc_name), &unc, origin, spacing, dims)?;
+            // absorbed dose in `unit`, and its relative standard uncertainty (1 σ);
+            // NIfTI when the name asks for it, MetaImage otherwise
+            let (base, ext) = match [".nii.gz", ".nii", ".mha", ".mhd"]
+                .iter()
+                .find(|e| output.ends_with(*e))
+            {
+                Some(e) => (&output[..output.len() - e.len()], *e),
+                None => (output.as_str(), ".mhd"),
+            };
+            let unc_name = format!("{base}_uncertainty{ext}");
+            write_image(&out.join(output), &dose, origin, spacing, dims)?;
+            write_image(&out.join(&unc_name), &unc, origin, spacing, dims)?;
             Ok(vec![output.clone(), unc_name])
+        }
+        Probe::OrganDose {
+            output,
+            volume,
+            organs,
+            mass_kg,
+            voxels,
+            saf,
+            ..
+        } => {
+            let g = p.geometry.volumes[*volume]
+                .grid
+                .as_ref()
+                .expect("organ probes are on voxels");
+            let emitted = r.total.emitted / r.total.histories.max(1) as f64;
+            let mut s = if *saf {
+                "organ,voxels,mass_g,absorbed_fraction,saf_per_kg,uncertainty_percent\n".to_string()
+            } else {
+                "organ,voxels,mass_g,energy_MeV_per_decay,dose,dose_unit,uncertainty_percent\n".to_string()
+            };
+            for (k, &o) in organs.iter().enumerate() {
+                let (m, e) = r.mean_and_error(pi, k);
+                let rel = if m > 0.0 { 100.0 * e / m } else { f64::NAN };
+                if *saf {
+                    let phi = if emitted > 0.0 { m / emitted } else { 0.0 };
+                    let saf = if mass_kg[k] > 0.0 { phi / mass_kg[k] } else { 0.0 };
+                    let _ = writeln!(
+                        s,
+                        "{},{},{:.6e},{:.6e},{:.6e},{:.3}",
+                        g.organs[o],
+                        voxels[k],
+                        mass_kg[k] * 1e3,
+                        phi,
+                        saf,
+                        rel
+                    );
+                } else {
+                    let dose = if mass_kg[k] > 0.0 {
+                        m * MEV_TO_J / mass_kg[k] * scale
+                    } else {
+                        0.0
+                    };
+                    let _ = writeln!(
+                        s,
+                        "{},{},{:.6e},{:.6e},{:.6e},{unit},{:.3}",
+                        g.organs[o],
+                        voxels[k],
+                        mass_kg[k] * 1e3,
+                        m,
+                        dose,
+                        rel
+                    );
+                }
+            }
+            std::fs::write(out.join(output), s)?;
+            Ok(vec![output.clone()])
+        }
+        Probe::Dvh {
+            output,
+            grid,
+            volume,
+            organs,
+            bins,
+            ..
+        } => {
+            let Probe::DoseGrid { mass_kg, .. } = &p.probes[*grid] else {
+                unreachable!("checked when the problem was built")
+            };
+            let g = p.geometry.volumes[*volume].grid.as_ref().expect("DVHs are on voxels");
+            let labels = g.labels.as_ref().expect("organs come with labels");
+            let dose_of = |i: usize| {
+                let (m, _) = r.mean_and_error(*grid, i);
+                if mass_kg[i] > 0.0 {
+                    m * MEV_TO_J / mass_kg[i] * scale
+                } else {
+                    0.0
+                }
+            };
+            // doses of the voxels of each organ
+            let mut per_organ: Vec<Vec<f64>> = vec![Vec::new(); organs.len()];
+            let mut slot = vec![usize::MAX; g.organs.len()];
+            for (k, &o) in organs.iter().enumerate() {
+                slot[o] = k;
+            }
+            for (i, &l) in labels.iter().enumerate() {
+                if l != guaraci_core::voxel::NO_ORGAN && slot[l as usize] != usize::MAX {
+                    per_organ[slot[l as usize]].push(dose_of(i));
+                }
+            }
+            let dmax = per_organ.iter().flatten().copied().fold(0.0, f64::max);
+            let mut s = format!("dose_{}", unit.replace(' ', "_").replace('/', "_per_"));
+            for &o in organs {
+                let _ = write!(s, ",{}", g.organs[o]);
+            }
+            s.push('\n');
+            for b in 0..=*bins {
+                let d = dmax * b as f64 / *bins as f64;
+                let _ = write!(s, "{d:.6e}");
+                for doses in &per_organ {
+                    // fraction of the organ's voxels with at least dose d
+                    let f = if doses.is_empty() {
+                        0.0
+                    } else {
+                        doses.iter().filter(|&&x| x >= d).count() as f64 / doses.len() as f64
+                    };
+                    let _ = write!(s, ",{f:.6}");
+                }
+                s.push('\n');
+            }
+            std::fs::write(out.join(output), s)?;
+            Ok(vec![output.clone()])
         }
         Probe::VolumeDose {
             output,
@@ -383,7 +503,7 @@ fn write_probe(out: &Path, p: &Problem, r: &Results, pi: usize, probe: &Probe) -
     }
 }
 
-fn write_mhd(
+fn write_image(
     path: &Path,
     data: &[f32],
     origin: &guaraci_core::vec3::Vec3,
@@ -400,7 +520,12 @@ fn write_mhd(
         data: guaraci_image::Data::F32(data.to_vec()),
         units: None,
     };
-    guaraci_image::metaimage::write(path, &image).map_err(std::io::Error::other)
+    let name = path.to_string_lossy();
+    if name.ends_with(".nii") || name.ends_with(".nii.gz") {
+        guaraci_image::nifti::write(path, &image).map_err(std::io::Error::other)
+    } else {
+        guaraci_image::metaimage::write(path, &image).map_err(std::io::Error::other)
+    }
 }
 
 fn summary(p: &Problem, r: &Results) -> String {
@@ -471,6 +596,39 @@ fn summary(p: &Problem, r: &Results) -> String {
                     }
                 }
             }
+            Probe::OrganDose {
+                name,
+                volume,
+                organs,
+                mass_kg,
+                saf,
+                ..
+            } => {
+                let g = p.geometry.volumes[*volume]
+                    .grid
+                    .as_ref()
+                    .expect("organ probes are on voxels");
+                let emitted = r.total.emitted / r.total.histories.max(1) as f64;
+                let _ = writeln!(o, "  probe {name}:");
+                for (k, &org) in organs.iter().enumerate() {
+                    let (m, e) = r.mean_and_error(pi, k);
+                    let value = if mass_kg[k] <= 0.0 {
+                        "–".to_string()
+                    } else if *saf {
+                        format!("SAF {:.4e} kg^-1", m / emitted.max(1e-300) / mass_kg[k])
+                    } else {
+                        format!("{:.4e} {unit}", m * MEV_TO_J / mass_kg[k] * scale)
+                    };
+                    let _ = writeln!(
+                        o,
+                        "    {:<16} {value}  ± {}  ({:.4} kg)",
+                        g.organs[org],
+                        pct(if m > 0.0 { e / m } else { f64::NAN }),
+                        mass_kg[k]
+                    );
+                }
+            }
+            Probe::Dvh { .. } => {}
             Probe::Spectrum { name, volume_cm3, .. } => {
                 let total: f64 = (0..probe.cells()).map(|b| r.mean_and_error(pi, b).0).sum();
                 let _ = writeln!(
@@ -494,6 +652,44 @@ fn summary(p: &Problem, r: &Results) -> String {
             }
         }
     }
+    o
+}
+
+/// Where the number of decays (or the activity) of each source comes from,
+/// and how the doses follow from it.
+fn normalisation_detail(c: &Config, p: &Problem) -> String {
+    use guaraci_input::config::Placement;
+    let mut o = String::new();
+    if matches!(p.normalization, Normalization::PerDecay) {
+        return o;
+    }
+    for s in &c.sources {
+        let what = match (s.activity, s.duration, s.decays) {
+            (_, _, Some(d)) => format!("cumulated activity {:.6e} MBq·h = {d:.6e} decays", d / 3.6e9),
+            (Some(a), Some(t), _) => format!(
+                "activity {:.6e} MBq × duration {:.6e} h = {:.6e} decays",
+                a / 1e6,
+                t / 3600.0,
+                a * t
+            ),
+            (Some(a), None, _) => format!("activity {:.6e} MBq", a / 1e6),
+            _ => continue,
+        };
+        let _ = writeln!(o, "  {}: {what}", s.name);
+        if let Placement::Map { image, .. } = &s.placement {
+            let _ = writeln!(
+                o,
+                "    the activity map \"{}\" only gives how the decays are shared among its voxels \
+                 (its values are relative); the total comes from the line above",
+                image.node
+            );
+        }
+    }
+    let rule = match p.normalization {
+        Normalization::Total { .. } => "dose = energy deposited per decay × decays ÷ mass",
+        _ => "dose rate = energy deposited per decay × activity (decays/s) ÷ mass",
+    };
+    let _ = writeln!(o, "  {rule}");
     o
 }
 
@@ -581,10 +777,10 @@ fn report_text(
             Normalization::PerDecay => "Results are per decay (no activity given).".to_string(),
             Normalization::PerSecond { activity } =>
                 format!("Results are per second for a total activity of {activity:.6e} Bq (dose rates)."),
-            Normalization::Total { decays } =>
-                format!("Results are totals for {decays:.6e} decays (activity × duration)."),
+            Normalization::Total { decays } => format!("Results are totals for {decays:.6e} decays."),
         }
     );
+    let _ = write!(o, "{}", normalisation_detail(c, p));
 
     let t = &r.total;
     let n = t.histories.max(1) as f64;
@@ -669,4 +865,31 @@ fn report_text(
     );
     let _ = writeln!(o, "  - The dose in a voxel cut by a boundary is the mean over the materials it contains (mass from 27 points per voxel).");
     o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The report says where the number of decays comes from.
+    #[test]
+    fn normalisation_names_the_cumulated_activity() {
+        let Some(dir) = std::env::var_os("GUARACI_TEST_DATA").map(PathBuf::from) else {
+            return;
+        };
+        let photon = load_photon(&dir, "endfb8").unwrap().1;
+        let text = "[world]\nmaterial = Water\nsize = 10 cm\n\
+                    [source]\nenergy = 100 keV\nposition = [0, 0, 0]\ncumulated_activity = 2 MBq*h\n";
+        let prog = guaraci_input::load_str("n.gci", text, BUILTINS)
+            .map_err(|(_, d)| d)
+            .unwrap();
+        let c = Config::from_program(&prog).unwrap();
+        let p = Problem::build(&c, &photon, None, None, None).unwrap();
+        let s = normalisation_detail(&c, &p);
+        assert!(
+            s.contains("cumulated activity 2.000000e0 MBq·h = 7.200000e9 decays"),
+            "{s}"
+        );
+        assert!(s.contains("dose = energy deposited per decay × decays ÷ mass"), "{s}");
+    }
 }

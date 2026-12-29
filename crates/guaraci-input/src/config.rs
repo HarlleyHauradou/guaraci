@@ -105,16 +105,54 @@ pub enum Shape {
     Ellipsoid {
         semi_axes: [f64; 3],
     },
-    /// A box filled by the voxels of an image (a label map: each voxel value
-    /// names a material); its size comes from the image.
+    /// A box filled by the voxels of an image; its size comes from the image.
     Voxels {
         /// Path of the image, relative to the input file.
         image: Spanned<String>,
         /// `metaimage`, `nifti` or `dicom`; guessed from the name when absent.
         format: Option<Spanned<String>>,
-        /// Voxel value → material.
+        /// What the voxel values are.
+        kind: VoxelKind,
+        /// Label maps: voxel value → material.
         materials: Vec<(u32, Spanned<String>)>,
+        /// Label maps: voxel value → organ name (several values may share one).
+        organs: Vec<(u32, Spanned<String>)>,
+        /// CT images: Hounsfield units → material and density.
+        ct: CtCalibration,
     },
+}
+
+/// What the values of a voxelised volume's image are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VoxelKind {
+    /// Whole numbers naming materials (and organs).
+    Labels,
+    /// Hounsfield units of a CT image.
+    Ct,
+}
+
+/// Conversion of Hounsfield units to materials and densities.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CtCalibration {
+    /// (HU, density in g/cm³) points of a piecewise-linear curve; Schneider
+    /// et al. (2000) when absent.
+    pub density: Option<Vec<(f64, f64)>>,
+    /// (lowest HU, material) of each HU range, in increasing HU; the
+    /// tissues of Schneider et al. (2000) when absent.
+    pub materials: Option<Vec<(f64, Spanned<String>)>>,
+    /// Width of the density bins, g/cm³: voxels of one material whose
+    /// densities fall in the same bin share one material of that density.
+    pub density_step: f64,
+}
+
+impl Default for CtCalibration {
+    fn default() -> Self {
+        CtCalibration {
+            density: None,
+            materials: None,
+            density_step: 0.01,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -221,10 +259,19 @@ pub enum BetaMode {
 
 #[derive(Debug, Clone)]
 pub enum Placement {
-    /// Uniformly inside a volume.
+    /// Uniformly inside a volume, or in the voxels of an organ of a
+    /// voxelised volume.
     In(Spanned<String>),
     /// A point (cm, world coordinates).
     Point([f64; 3]),
+    /// In proportion to the voxel values of an image (SPECT, PET, a dose
+    /// planning map), placed by its patient coordinates relative to the
+    /// image of `volume` (or centred on `volume` if it has no image).
+    Map {
+        image: Spanned<String>,
+        format: Option<Spanned<String>>,
+        volume: Spanned<String>,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -237,6 +284,8 @@ pub struct Source {
     pub activity: Option<f64>,
     /// s; with `activity`, gives the number of decays
     pub duration: Option<f64>,
+    /// Number of decays (cumulated activity, e.g. `120 MBq*h`).
+    pub decays: Option<f64>,
     /// What to do with β particles and conversion/Auger electrons.
     pub beta: BetaMode,
     /// What to do with the alpha particles of a nuclide.
@@ -254,8 +303,27 @@ pub struct Source {
 
 #[derive(Debug, Clone)]
 pub enum ProbeKind {
-    /// 3D dose map over the bounding box of a volume.
-    DoseGrid { region: Spanned<String>, voxel: [f64; 3] },
+    /// 3D dose map over the bounding box of a volume; without `voxel`, on
+    /// the voxels of a voxelised volume.
+    DoseGrid {
+        region: Spanned<String>,
+        voxel: Option<[f64; 3]>,
+    },
+    /// Energy and mean dose in the organs of a voxelised volume (or the
+    /// specific absorbed fractions, `quantity = saf`).
+    OrganDose {
+        region: Spanned<String>,
+        /// All the organs of the volume when absent.
+        organs: Option<Vec<Spanned<String>>>,
+        saf: bool,
+    },
+    /// Cumulative dose-volume histograms of organs, from a dose grid on the
+    /// voxels of a voxelised volume.
+    Dvh {
+        grid: Spanned<String>,
+        organs: Option<Vec<Spanned<String>>>,
+        bins: usize,
+    },
     /// Energy and mean dose in whole volumes.
     VolumeDose { volumes: Vec<Spanned<String>> },
     /// Photon fluence spectrum in a volume (track-length estimator).
@@ -482,7 +550,7 @@ fn empty(kind: &str) -> Section {
 fn read_run(s: &Section, n: &mut Notes) -> Run {
     let mut r = Reader::new(s);
     let histories = r.count_or("histories", 1_000_000, n);
-    let seed = r.count_or("seed", 1, n);
+    let seed = r.count_or("seed", 42, n);
     let backend = match r.choice("backend", &["cpu", "cuda"], "cpu", n) {
         "cuda" => Backend::Cuda,
         _ => Backend::Cpu,
@@ -669,11 +737,80 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
                     );
                 }
             }
-            let materials = read_label_table(r, "materials", n);
+            let kind = match r.choice("kind", &["labels", "ct"], "labels", n) {
+                "ct" => VoxelKind::Ct,
+                _ => VoxelKind::Labels,
+            };
+            let mut ct = CtCalibration::default();
+            let (materials, organs) = match kind {
+                VoxelKind::Labels => {
+                    for key in ["hu_to_density", "hu_to_material", "density_step"] {
+                        if r.has(key) {
+                            n.error(
+                                Diagnostic::error(format!("`{key}` is for CT images"))
+                                    .at(r_span(r, key))
+                                    .help("add `kind = ct`, or remove the key"),
+                            );
+                        }
+                    }
+                    let materials = read_label_table(r, "materials", n);
+                    let organs = if r.has("organs") {
+                        read_label_table(r, "organs", n)
+                    } else {
+                        Some(Vec::new())
+                    };
+                    (materials, organs)
+                }
+                VoxelKind::Ct => {
+                    for key in ["materials", "organs"] {
+                        if r.has(key) {
+                            n.error(
+                                Diagnostic::error(format!("`{key}` is for label maps, not CT images"))
+                                    .at(r_span(r, key))
+                                    .help("a CT image takes `hu_to_material` and `hu_to_density`, or the default calibration"),
+                            );
+                        }
+                    }
+                    ct.density = read_hu_pairs(r, "hu_to_density", n, |v, n| match &v.kind {
+                        ValueKind::Number { value, .. } if *value > 0.0 => Some(*value),
+                        _ => {
+                            n.error(Diagnostic::error("expected a density (g/cm³) greater than zero").at(v.span));
+                            None
+                        }
+                    });
+                    ct.materials = read_hu_pairs(r, "hu_to_material", n, |v, n| match &v.kind {
+                        ValueKind::Word(w) | ValueKind::Str(w) => Some(Spanned {
+                            node: w.clone(),
+                            span: v.span,
+                        }),
+                        _ => {
+                            n.error(Diagnostic::error("expected a material name").at(v.span));
+                            None
+                        }
+                    });
+                    if r.has("density_step") {
+                        if let Some(q) = r.quantity("density_step", Kind::Density, n) {
+                            let v = q.to("g/cm3");
+                            if v > 0.0 {
+                                ct.density_step = v;
+                            } else {
+                                n.error(
+                                    Diagnostic::error("`density_step` must be greater than zero")
+                                        .at(r_span(r, "density_step")),
+                                );
+                            }
+                        }
+                    }
+                    (Some(Vec::new()), Some(Vec::new()))
+                }
+            };
             Some(Shape::Voxels {
                 image: image?,
                 format,
+                kind,
                 materials: materials?,
+                organs: organs?,
+                ct,
             })
         }
         _ => {
@@ -687,6 +824,68 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
             None
         }
     }
+}
+
+/// A list of `[HU, value]` pairs in increasing HU:
+/// `hu_to_density = [[-1000, 0.0012], [0, 1.0], [3000, 2.8]]`.
+fn read_hu_pairs<T>(
+    r: &mut Reader,
+    key: &'static str,
+    n: &mut Notes,
+    item: impl Fn(&crate::ast::Value, &mut Notes) -> Option<T>,
+) -> Option<Vec<(f64, T)>> {
+    let e = r.entry(key, n)?;
+    let example = "write pairs of HU and value, e.g. `[[-1000, ...], [0, ...]]`";
+    let ValueKind::Array { items, .. } = &e.value.kind else {
+        n.error(
+            Diagnostic::error(format!(
+                "`{key}` should be a list of pairs, not {}",
+                e.value.kind.describe()
+            ))
+            .at(e.value.span)
+            .help(example),
+        );
+        return None;
+    };
+    let mut out: Vec<(f64, T)> = Vec::new();
+    let mut ok = true;
+    for it in items {
+        let pair = match &it.kind {
+            ValueKind::Array { items: p, .. } if p.len() == 2 => p,
+            _ => {
+                n.error(
+                    Diagnostic::error("expected a pair `[HU, value]`")
+                        .at(it.span)
+                        .help(example),
+                );
+                ok = false;
+                continue;
+            }
+        };
+        let hu = match &pair[0].kind {
+            ValueKind::Number { value, unit: None } => *value,
+            _ => {
+                n.error(Diagnostic::error("expected a number of Hounsfield units").at(pair[0].span));
+                ok = false;
+                continue;
+            }
+        };
+        if let Some(prev) = out.last() {
+            if hu <= prev.0 {
+                n.error(Diagnostic::error("the HU values must increase along the list").at(pair[0].span));
+                ok = false;
+            }
+        }
+        match item(&pair[1], n) {
+            Some(v) => out.push((hu, v)),
+            None => ok = false,
+        }
+    }
+    if out.is_empty() && ok {
+        n.error(Diagnostic::error(format!("`{key}` is empty")).at(e.value.span));
+        return None;
+    }
+    ok.then_some(out)
 }
 
 /// A table from voxel values (non-negative integers) to names:
@@ -774,7 +973,16 @@ fn read_volume(s: &Section, n: &mut Notes) -> Option<Volume> {
     // a voxelised volume takes its materials from `materials`; the first one
     // stands for the volume where one material is needed
     let material = match &shape {
-        Some(Shape::Voxels { materials, .. }) => materials.first().map(|m| m.1.clone()),
+        Some(Shape::Voxels {
+            kind: VoxelKind::Labels,
+            materials,
+            ..
+        }) => materials.first().map(|m| m.1.clone()),
+        // a CT image makes its own materials
+        Some(Shape::Voxels { image, .. }) => Some(Spanned {
+            node: "ct".into(),
+            span: image.span,
+        }),
         _ => r.require_text("material", "Water", n),
     };
     let center = r.vec3("center", Kind::Length, n).map(cm3).unwrap_or([0.0; 3]);
@@ -1017,7 +1225,25 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
     };
     let inside = r.text("in", n);
     let position = r.vec3("position", Kind::Length, n);
+    let map = r.text("activity_map", n);
+    let map_format = r.text("map_format", n);
+    if map_format.is_some() && map.is_none() {
+        n.error(Diagnostic::error("`map_format` goes with `activity_map`").at(r_span(&r, "map_format")));
+    }
     let placement = match (inside, position) {
+        (Some(v), None) if map.is_some() => Some(Placement::Map {
+            image: map.clone().unwrap(),
+            format: map_format,
+            volume: v,
+        }),
+        (None, _) if map.is_some() => {
+            n.error(
+                Diagnostic::error("`activity_map` needs `in`: the volume whose image it goes with")
+                    .at(r_span(&r, "activity_map"))
+                    .help("e.g. `in = patient`, the voxelised volume of the CT"),
+            );
+            None
+        }
         (Some(v), None) => Some(Placement::In(v)),
         (None, Some(p)) => Some(Placement::Point(cm3(p))),
         (Some(v), Some(_)) => {
@@ -1090,6 +1316,22 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
     if duration.is_some() && activity.is_none() {
         n.error(Diagnostic::error("`duration` needs an `activity`").at(r_span(&r, "duration")));
     }
+    // activity × time: a number of decays (`120 MBq*h`)
+    let decays = r.quantity("cumulated_activity", Kind::Dimensionless, n).map(|q| q.si);
+    if let Some(d) = decays {
+        if activity.is_some() {
+            n.error(
+                Diagnostic::error("give either `activity` or `cumulated_activity`, not both")
+                    .at(r_span(&r, "cumulated_activity")),
+            );
+        } else if d <= 0.0 {
+            n.error(
+                Diagnostic::error("`cumulated_activity` must be greater than zero")
+                    .at(r_span(&r, "cumulated_activity"))
+                    .help("e.g. `cumulated_activity = 120 MBq*h`"),
+            );
+        }
+    }
     r.finish(n);
     Some(Source {
         name,
@@ -1098,6 +1340,7 @@ fn read_source(s: &Section, index: usize, n: &mut Notes) -> Option<Source> {
         placement: placement?,
         activity,
         duration,
+        decays,
         beta,
         alpha,
         chain,
@@ -1144,19 +1387,43 @@ fn read_probe(s: &Section, n: &mut Notes) -> Option<Probe> {
     let name = s.name.clone()?;
     let mut r = Reader::new(s);
     let kind_word = r.require_text("type", "dose_grid", n)?;
-    let types = ["dose_grid", "volume_dose", "spectrum", "pulse_height"];
+    let types = [
+        "dose_grid",
+        "volume_dose",
+        "organ_dose",
+        "dvh",
+        "spectrum",
+        "pulse_height",
+    ];
     let kind = match kind_word.node.as_str() {
         "dose_grid" => {
             let region = r.require_text("in", "phantom", n);
-            let voxel = r.require_vec3("voxel", Kind::Length, n).map(cm3);
+            let voxel = r.vec3("voxel", Kind::Length, n).map(cm3);
             if let Some(v) = voxel {
                 if v.iter().any(|&x| x <= 0.0) {
                     n.error(Diagnostic::error("voxel size must be greater than zero").at(r_span(&r, "voxel")));
                 }
             }
-            Some(ProbeKind::DoseGrid {
+            Some(ProbeKind::DoseGrid { region: region?, voxel })
+        }
+        "organ_dose" => {
+            let region = r.require_text("in", "patient", n);
+            let organs = r.has("organs").then(|| r.text_list("organs", n)).flatten();
+            let saf = r.choice("quantity", &["dose", "saf"], "dose", n) == "saf";
+            Some(ProbeKind::OrganDose {
                 region: region?,
-                voxel: voxel?,
+                organs,
+                saf,
+            })
+        }
+        "dvh" => {
+            let grid = r.require_text("grid", "dose", n);
+            let organs = r.has("organs").then(|| r.text_list("organs", n)).flatten();
+            let bins = r.count_or("bins", 200, n).max(1) as usize;
+            Some(ProbeKind::Dvh {
+                grid: grid?,
+                organs,
+                bins,
             })
         }
         "volume_dose" => {
@@ -1279,8 +1546,11 @@ fn check_references(
             );
         }
         match &v.shape {
-            Shape::Voxels { materials, .. } => {
+            Shape::Voxels { materials, ct, .. } => {
                 for (_, m) in materials {
+                    check_mat(m, n);
+                }
+                for (_, m) in ct.materials.iter().flatten() {
                     check_mat(m, n);
                 }
                 if let Some(child) = volumes
@@ -1322,9 +1592,43 @@ fn check_references(
             cur = next;
         }
     }
+    // organs of the label maps: a source may be `in` one
+    let organ_names: Vec<&str> = volumes
+        .iter()
+        .flat_map(|v| match &v.shape {
+            Shape::Voxels { organs, .. } => organs.iter().map(|o| o.1.node.as_str()).collect(),
+            _ => Vec::new(),
+        })
+        .collect();
     for s in sources {
-        if let Placement::In(v) = &s.placement {
-            check_vol(v, n, true);
+        match &s.placement {
+            Placement::In(v) => {
+                if vol_names.contains(&v.node.as_str()) && organ_names.contains(&v.node.as_str()) {
+                    n.error(
+                        Diagnostic::error(format!("`{}` is both a volume and an organ", v.node))
+                            .at(v.span)
+                            .help("rename the volume or the organ"),
+                    );
+                } else if !organ_names.contains(&v.node.as_str()) {
+                    check_vol(v, n, true);
+                }
+            }
+            Placement::Map { volume, format, .. } => {
+                check_vol(volume, n, false);
+                if let Some(f) = format {
+                    if !matches!(
+                        f.node.to_ascii_lowercase().as_str(),
+                        "metaimage" | "mhd" | "mha" | "nifti" | "nii" | "dicom" | "dcm"
+                    ) {
+                        n.error(
+                            Diagnostic::error(format!("unknown image format `{}`", f.node))
+                                .at(f.span)
+                                .label("formats: metaimage, nifti, dicom"),
+                        );
+                    }
+                }
+            }
+            Placement::Point(_) => {}
         }
     }
     for (i, p) in probes.iter().enumerate() {
@@ -1335,7 +1639,55 @@ fn check_references(
                     .related(prev.name.span, "first definition"),
             );
         }
+        let voxelised_with_organs = |name: &Spanned<String>, n: &mut Notes, why: &str| {
+            let Some(v) = volumes.iter().find(|v| v.name.node == name.node) else {
+                check_vol(name, n, false);
+                return;
+            };
+            match &v.shape {
+                Shape::Voxels { organs, .. } if !organs.is_empty() => {}
+                _ => n.error(
+                    Diagnostic::error(format!("`{}` has no organs", name.node))
+                        .at(name.span)
+                        .help(format!(
+                            "{why} needs a voxelised volume with `organs = {{ 1 = liver, ... }}`"
+                        )),
+                ),
+            }
+        };
         match &p.kind {
+            ProbeKind::DoseGrid { region, voxel: None } => {
+                check_vol(region, n, false);
+                if let Some(v) = volumes.iter().find(|v| v.name.node == region.node) {
+                    if !matches!(v.shape, Shape::Voxels { .. }) {
+                        n.error(
+                            Diagnostic::error(format!("probe `{}` needs `voxel`", p.name.node))
+                                .at(p.name.span)
+                                .help("only a voxelised volume gives the voxels of the grid; add e.g. `voxel = [2, 2, 2] mm`"),
+                        );
+                    }
+                }
+            }
+            ProbeKind::OrganDose { region, .. } => voxelised_with_organs(region, n, "`organ_dose`"),
+            ProbeKind::Dvh { grid, .. } => match probes.iter().find(|o| o.name.node == grid.node) {
+                Some(Probe {
+                    kind: ProbeKind::DoseGrid { region, voxel: None },
+                    ..
+                }) => voxelised_with_organs(region, n, "a DVH"),
+                Some(_) => n.error(
+                    Diagnostic::error(format!(
+                        "probe `{}` is not a dose grid on the voxels of a volume",
+                        grid.node
+                    ))
+                    .at(grid.span)
+                    .help("a DVH reads a `dose_grid` given without `voxel`"),
+                ),
+                None => n.error(
+                    Diagnostic::error(format!("there is no probe called `{}`", grid.node))
+                        .at(grid.span)
+                        .help("add a `dose_grid` on the voxelised volume, without `voxel`"),
+                ),
+            },
             ProbeKind::DoseGrid { region, .. } | ProbeKind::Spectrum { region, .. } => check_vol(region, n, true),
             ProbeKind::VolumeDose { volumes } | ProbeKind::PulseHeight { volumes, .. } => {
                 volumes.iter().for_each(|v| check_vol(v, n, true))

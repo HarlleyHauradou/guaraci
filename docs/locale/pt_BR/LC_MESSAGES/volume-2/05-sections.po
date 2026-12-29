@@ -39,7 +39,7 @@ msgstr "histórias (decaimentos simulados)"
 msgid "`seed`"
 msgstr ""
 
-msgid "1"
+msgid "42"
 msgstr ""
 
 msgid "seed of the random number generator"
@@ -336,14 +336,29 @@ msgstr "texto"
 msgid "image file (MetaImage `.mhd`/`.mha`, NIfTI `.nii`/`.nii.gz`) or DICOM folder, relative to the input file"
 msgstr "arquivo de imagem (MetaImage `.mhd`/`.mha`, NIfTI `.nii`/`.nii.gz`) ou pasta DICOM, relativo ao arquivo de entrada"
 
+msgid "`kind`"
+msgstr ""
+
+msgid "`labels`, `ct`"
+msgstr ""
+
+msgid "what the voxel values are (default `labels`)"
+msgstr "o que são os valores dos voxels (padrão `labels`)"
+
 msgid "`materials`*"
 msgstr ""
 
 msgid "table"
 msgstr "tabela"
 
-msgid "material of each voxel value; every value in the image must be listed"
-msgstr "material de cada valor de voxel; todo valor da imagem deve estar na lista"
+msgid "label maps: material of each voxel value; every value in the image must be listed"
+msgstr "mapas de rótulos: material de cada valor de voxel; todo valor da imagem deve estar na lista"
+
+msgid "`organs`"
+msgstr ""
+
+msgid "label maps: organ of each voxel value; several values may share an organ"
+msgstr "mapas de rótulos: órgão de cada valor de voxel; vários valores podem compartilhar um órgão"
 
 msgid "`format`"
 msgstr ""
@@ -356,6 +371,51 @@ msgstr "quando o nome do arquivo não diz"
 
 msgid "centre of the image box (default `[0, 0, 0]`)"
 msgstr "centro da caixa da imagem (padrão `[0, 0, 0]`)"
+
+msgid "An organ map, with sources and doses by organ:"
+msgstr "Um mapa de órgãos, com fontes e doses por órgão:"
+
+msgid "CT images"
+msgstr "Imagens de TC"
+
+msgid "With `kind = ct`, the voxel values are Hounsfield units. Each voxel becomes a tissue and a density:"
+msgstr "Com `kind = ct`, os valores dos voxels são unidades Hounsfield. Cada voxel vira um tecido e uma densidade:"
+
+msgid "By default the calibration is that of Schneider et al. (2000): 24 tissues by HU range, and a density curve (Volume I, chapter 10). Your own scanner calibration replaces either part:"
+msgstr "Por padrão a calibração é a de Schneider et al. (2000): 24 tecidos por faixa de HU e uma curva de densidade (Volume I, capítulo 10). A calibração do seu tomógrafo substitui qualquer das partes:"
+
+msgid "`hu_to_density`"
+msgstr ""
+
+msgid "list of `[HU, g/cm³]`"
+msgstr "lista de `[HU, g/cm³]`"
+
+msgid "density curve, linear between the points, constant beyond the ends"
+msgstr "curva de densidade, linear entre os pontos, constante além das extremidades"
+
+msgid "`hu_to_material`"
+msgstr ""
+
+msgid "list of `[HU, material]`"
+msgstr "lista de `[HU, material]`"
+
+msgid "lowest HU of the range of each material; the material's composition is used, with the density from the curve"
+msgstr "menor HU da faixa de cada material; usa-se a composição do material, com a densidade da curva"
+
+msgid "`density_step`"
+msgstr ""
+
+msgid "density"
+msgstr "densidade"
+
+msgid "width of the density bins (default 0.01 g/cm³): voxels of one tissue with densities in one bin share one material"
+msgstr "largura das faixas de densidade (padrão 0,01 g/cm³): voxels de um tecido com densidades na mesma faixa compartilham um material"
+
+msgid "The HU values must increase along each list."
+msgstr "Os valores de HU devem crescer ao longo de cada lista."
+
+msgid "Voxels outside the density curve give a warning."
+msgstr "Voxels fora da curva de densidade geram um aviso."
 
 msgid "The size of the box comes from the image; the image's own position in the patient frame is not used."
 msgstr "O tamanho da caixa vem da imagem; a posição da própria imagem no sistema do paciente não é usada."

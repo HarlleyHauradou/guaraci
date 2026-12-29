@@ -215,3 +215,420 @@ fn label_image_volume() {
     let msg = errs[0].message.clone();
     assert!(msg.contains("no material") && msg.contains("4 (1 voxels)"), "{msg}");
 }
+
+fn problem_with(text: &str, images: &guaraci_core::problem::VoxelImages) -> Option<Problem> {
+    let dir = PathBuf::from(std::env::var_os("GUARACI_TEST_DATA")?);
+    let photon = load_photon(&dir, "endfb8").ok()?.1;
+    let electron = load_electron(&dir, "endfb8").ok().map(|d| d.1);
+    let relax = load_relaxation(&dir, "endfb8").ok().map(|d| d.1);
+    let prog = load_str("ct.gci", text, &[MATERIALS])
+        .map_err(|(_, d)| d)
+        .expect("input");
+    let c = Config::from_program(&prog).expect("config");
+    Some(Problem::build_with(&c, &photon, None, electron.as_ref(), relax.as_ref(), images).expect("problem"))
+}
+
+/// A CT image of `nz` slices of 4 × 4 voxels (5 mm), slice k with `hu[k]`.
+fn ct_slices(hu: &[f32], dz: f64) -> guaraci_core::problem::VoxelImages {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let values = hu.iter().flat_map(|&h| std::iter::repeat_n(h, 16)).collect();
+    let mut m = VoxelImages::new();
+    m.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [4, 4, hu.len()],
+            spacing: Vec3::new(0.5, 0.5, dz),
+            values,
+            center: Vec3::ZERO,
+        },
+    );
+    m
+}
+
+const CT_TEXT: &str = "[world]\nmaterial = Air\nsize = 1 m\n\
+                       [volume body]\nshape = voxels\nkind = ct\nimage = \"ct.mha\"\n\
+                       [source]\nenergy = 200 keV\nposition = [0, 0, -50] cm\ndirection = [0, 0, 1]\n";
+
+/// HU → tissue and density bin with the calibration of Schneider et al.
+/// (2000), and the electron tables of a density bin derived from another
+/// bin of the same tissue equal those built from scratch.
+#[test]
+fn ct_materials_and_densities() {
+    let Some(p) = problem_with(CT_TEXT, &ct_slices(&[-1000.0, -700.0, 40.0, 60.0, 1000.0, 5000.0], 0.5)) else {
+        return;
+    };
+    let v = p.geometry.index("body").unwrap();
+    let g = p.geometry.volumes[v].grid.as_ref().unwrap();
+    let at = |k: usize| {
+        let m = &p.materials[g.materials[g.cells[16 * k] as usize]];
+        (m.name.clone(), m.density)
+    };
+    // densities from the curve, in bins of 0.01 g/cm³
+    let expect = [
+        ("Air@0.0012", 0.0012),
+        ("Lung@0.3100", 0.31),
+        ("SoftTissue@1.0500", 1.05),
+        ("SoftTissue@1.0700", 1.07),
+        ("Marrow_Bone10@1.6100", 1.61),
+        ("Marrow_Bone15@2.8000", 2.8),
+    ];
+    for (k, (name, rho)) in expect.iter().enumerate() {
+        let (n, d) = at(k);
+        assert_eq!(n, *name, "slice {k}");
+        assert!((d - rho).abs() < 1e-9, "slice {k}: {d}");
+    }
+    // 5000 HU is beyond the curve
+    assert!(
+        p.warnings.iter().any(|w| w.message.contains("outside the calibration")),
+        "{:?}",
+        p.warnings
+    );
+
+    // SoftTissue@1.07 was derived from SoftTissue@1.05; build it alone
+    let alone = problem_with(CT_TEXT, &ct_slices(&[60.0], 0.5)).unwrap();
+    let mi = |p: &Problem, name: &str| p.materials.iter().position(|m| m.name == name).unwrap();
+    let (a, b) = (
+        &p.emats[mi(&p, "SoftTissue@1.0700")],
+        &alone.emats[mi(&alone, "SoftTissue@1.0700")],
+    );
+    let close = |x: &[f64], y: &[f64], what: &str| {
+        for (k, (u, w)) in x.iter().zip(y).enumerate() {
+            assert!((u - w).abs() <= 1e-9 * w.abs().max(1e-30), "{what}[{k}]: {u} vs {w}");
+        }
+    };
+    close(&a.stopping_minus, &b.stopping_minus, "stopping");
+    close(&a.range_minus, &b.range_minus, "range");
+    close(&a.csda_range_minus, &b.csda_range_minus, "csda range");
+    close(&a.sigma_elastic, &b.sigma_elastic, "hard elastic");
+    close(&a.inv_transport_soft, &b.inv_transport_soft, "soft transport");
+    close(&a.sigma_brem, &b.sigma_brem, "bremsstrahlung");
+    close(&a.sigma_delta_minus, &b.sigma_delta_minus, "delta rays");
+}
+
+/// A photon beam through CT slices (soft tissue, lung, bone) against the
+/// same slices built from solids with the same tissues and densities.
+#[test]
+fn ct_slices_match_solids() {
+    use guaraci_core::ct::{Calibration, Tissue};
+    let hu = [40.0f32, -700.0, 1000.0, 40.0];
+    let Some(vox) = problem_with(
+        &format!("{CT_TEXT}[probe d]\ntype = dose_grid\nin = body\nvoxel = [2, 2, 1] cm\n"),
+        &ct_slices(&hu, 1.0),
+    ) else {
+        return;
+    };
+    // the same slices as boxes of materials defined in the input
+    let cal = Calibration::schneider2000();
+    let mut text = String::from(
+        "[world]\nmaterial = Air\nsize = 1 m\n[volume body]\nshape = box\nsize = [2, 2, 4] cm\nmaterial = Air\n",
+    );
+    for (k, &h) in hu.iter().enumerate() {
+        let t = &cal.tissues[cal.tissue(h as f64)].1;
+        let Tissue::Builtin { name, fractions } = t else {
+            unreachable!()
+        };
+        let rho = guaraci_core::ct::binned_density(cal.density(h as f64), 0.01);
+        let comp: Vec<String> = fractions
+            .iter()
+            .map(|(z, w)| format!("{} = {w}", guaraci_data::elements::symbol(*z)))
+            .collect();
+        text += &format!(
+            "[material T{k}]\ntitle = \"{name}\"\ndensity = {rho} g/cm3\ncomposition = {{ {} }}\n\
+             [volume s{k}]\nparent = body\nshape = box\nsize = [2, 2, 1] cm\ncenter = [0, 0, {}] cm\nmaterial = T{k}\n",
+            comp.join(", "),
+            k as f64 - 1.5
+        );
+    }
+    text += "[source]\nenergy = 200 keV\nposition = [0, 0, -50] cm\ndirection = [0, 0, 1]\n\
+             [probe d]\ntype = dose_grid\nin = body\nvoxel = [2, 2, 1] cm\n";
+    let csg = problem(&text).unwrap();
+    let a = cells(&csg, &simulate(&csg, 400_000));
+    let b = cells(&vox, &simulate(&vox, 400_000));
+    for (k, (x, y)) in a.iter().zip(&b).enumerate() {
+        let sigma = (x.1 * x.1 + y.1 * y.1).sqrt();
+        eprintln!(
+            "slice {k}: {:.4e} ± {:.1e} (solids)  {:.4e} ± {:.1e} (CT)",
+            x.0, x.1, y.0, y.1
+        );
+        assert!((x.0 - y.0).abs() < 4.0 * sigma + 1e-3 * x.0, "slice {k}");
+    }
+}
+
+/// A CT calibration given in the input, and organs of a label map.
+#[test]
+fn own_calibration_and_organs() {
+    let text = "[world]\nmaterial = Air\nsize = 1 m\n\
+                [volume body]\nshape = voxels\nkind = ct\nimage = \"ct\"\n\
+                hu_to_density = [[-1000, 0.0012], [0, 1.0], [2000, 2.0]]\n\
+                hu_to_material = [[-1000, Air], [-200, Water], [300, Bone_Cortical]]\n\
+                density_step = 0.05 g/cm3\n\
+                [source]\nenergy = 100 keV\nposition = [0, 0, 0]\n";
+    let Some(p) = problem_with(text, &ct_slices(&[-500.0, 0.0, 1000.0], 0.5)) else {
+        return;
+    };
+    let v = p.geometry.index("body").unwrap();
+    let g = p.geometry.volumes[v].grid.as_ref().unwrap();
+    let at = |k: usize| {
+        let m = &p.materials[g.materials[g.cells[16 * k] as usize]];
+        (m.name.as_str(), m.density)
+    };
+    assert_eq!(at(0), ("Air@0.5000", 0.5));
+    assert_eq!(at(1), ("Water@1.0000", 1.0));
+    assert_eq!(at(2), ("Bone_Cortical@1.5000", 1.5));
+
+    // organs
+    let text = "[world]\nmaterial = Air\nsize = 1 m\n\
+                [volume body]\nshape = voxels\nimage = \"b\"\n\
+                materials = { 0 = Air, 1 = Water, 2 = Water }\n\
+                organs = { 1 = kidneys, 2 = kidneys }\n\
+                [source]\nenergy = 100 keV\nposition = [0, 0, 0]\n";
+    let images = {
+        use guaraci_core::problem::{VoxelImage, VoxelImages};
+        let mut m = VoxelImages::new();
+        m.insert(
+            "body".into(),
+            VoxelImage {
+                dims: [3, 1, 1],
+                spacing: Vec3::new(1.0, 1.0, 1.0),
+                values: vec![0.0, 1.0, 2.0],
+                center: Vec3::ZERO,
+            },
+        );
+        m
+    };
+    let p = problem_with(text, &images).unwrap();
+    let g = p.geometry.volumes[p.geometry.index("body").unwrap()]
+        .grid
+        .as_ref()
+        .unwrap();
+    assert_eq!(g.organs, ["kidneys"]);
+    assert_eq!(g.labels.as_deref(), Some(&[guaraci_core::voxel::NO_ORGAN, 0, 0][..]));
+}
+
+/// A 4 × 3 × 2 label map of 1 cm voxels: value 1 (liver) in the voxels with
+/// i ≥ 2, value 0 (body) elsewhere.
+fn liver_phantom() -> guaraci_core::problem::VoxelImages {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let values = (0..24).map(|i| if i % 4 >= 2 { 1.0 } else { 0.0 }).collect();
+    let mut m = VoxelImages::new();
+    m.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [4, 3, 2],
+            spacing: Vec3::new(1.0, 1.0, 1.0),
+            values,
+            // where the image sits in its own patient frame
+            center: Vec3::new(10.0, 20.0, 30.0),
+        },
+    );
+    m
+}
+
+const LIVER_TEXT: &str = "[world]\nmaterial = Air\nsize = 1 m\n\
+                          [volume body]\nshape = voxels\nimage = \"body.nii\"\ncenter = [1, 0, 0] cm\n\
+                          materials = { 0 = Water, 1 = Water }\norgans = { 1 = liver }\n";
+
+/// A source `in = liver` emits only from the liver voxels, uniformly.
+#[test]
+fn organ_source() {
+    use guaraci_core::rng::{Philox, StreamRng};
+    use guaraci_core::transport::sample_position;
+    let text = format!("{LIVER_TEXT}[source]\nenergy = 100 keV\nin = liver\ncumulated_activity = 2 MBq*h\n");
+    let Some(p) = problem_with(&text, &liver_phantom()) else {
+        return;
+    };
+    // the body box spans x from −1 to 3 cm (centre at 1); the liver is x > 1
+    let mut rng = Philox::stream(5, 0);
+    let mut sum = Vec3::ZERO;
+    let n = 100_000;
+    for _ in 0..n {
+        let q = sample_position(&p, &p.sources[0], &mut rng);
+        assert!(q.x > 1.0 && q.x < 3.0 && q.y.abs() < 1.5 && q.z.abs() < 1.0, "{q:?}");
+        sum = sum + q;
+    }
+    let mean = sum * (1.0 / n as f64);
+    assert!(
+        (mean.x - 2.0).abs() < 0.01 && mean.y.abs() < 0.01 && mean.z.abs() < 0.01,
+        "{mean:?}"
+    );
+    // 2 MBq·h = 7.2e9 decays
+    match p.normalization {
+        guaraci_core::problem::Normalization::Total { decays } => assert!((decays - 7.2e9).abs() < 1.0),
+        ref other => panic!("{other:?}"),
+    }
+}
+
+/// An activity map is sampled in proportion to its values, placed by its
+/// patient coordinates relative to the image of the volume.
+#[test]
+fn activity_map_source() {
+    use guaraci_core::problem::{activity_map_key, VoxelImage};
+    use guaraci_core::rng::{Philox, StreamRng};
+    use guaraci_core::transport::sample_position;
+    let text = format!("{LIVER_TEXT}[source s]\nenergy = 100 keV\nactivity_map = \"spect.nii\"\nin = body\n");
+    let mut images = liver_phantom();
+    // 2 × 1 × 1 voxels of 0.5 cm, with weights 1 and 3, centred 0.5 cm
+    // towards +x from the centre of the CT in the patient frame
+    images.insert(
+        activity_map_key("s"),
+        VoxelImage {
+            dims: [2, 1, 1],
+            spacing: Vec3::new(0.5, 0.5, 0.5),
+            values: vec![1.0, 3.0],
+            center: Vec3::new(10.5, 20.0, 30.0),
+        },
+    );
+    let Some(p) = problem_with(&text, &images) else {
+        return;
+    };
+    // in the world: the body centre is at x = 1, so the map centre at 1.5,
+    // its voxels span x from 1.0 to 1.5 and 1.5 to 2.0
+    let mut rng = Philox::stream(6, 0);
+    let n = 400_000;
+    let mut high = 0;
+    for _ in 0..n {
+        let q = sample_position(&p, &p.sources[0], &mut rng);
+        assert!(
+            q.x >= 1.0 && q.x <= 2.0 && q.y.abs() <= 0.25 && q.z.abs() <= 0.25,
+            "{q:?}"
+        );
+        if q.x > 1.5 {
+            high += 1;
+        }
+    }
+    let f = high as f64 / n as f64;
+    assert!((f - 0.75).abs() < 0.005, "{f}");
+
+    // a map shifted out of the body raises a warning
+    images.insert(
+        activity_map_key("s"),
+        VoxelImage {
+            dims: [2, 1, 1],
+            spacing: Vec3::new(0.5, 0.5, 0.5),
+            values: vec![1.0, 3.0],
+            center: Vec3::new(12.5, 20.0, 30.0),
+        },
+    );
+    let p = problem_with(&text, &images).unwrap();
+    assert!(
+        p.warnings.iter().any(|w| w.message.contains("outside `body`")),
+        "{:?}",
+        p.warnings
+    );
+}
+
+/// The organ-dose probe scores exactly the energy that a dose grid on the
+/// same voxels gets in the organ's voxels.
+#[test]
+fn organ_dose_matches_the_voxel_grid() {
+    let text = format!(
+        "{LIVER_TEXT}[source]\nenergy = 300 keV\nin = liver\n\
+         [probe grid]\ntype = dose_grid\nin = body\n\
+         [probe organs]\ntype = organ_dose\nin = body\n"
+    );
+    let Some(p) = problem_with(&text, &liver_phantom()) else {
+        return;
+    };
+    let r = simulate(&p, 50_000);
+    let Probe::DoseGrid {
+        dims,
+        mass_kg,
+        origin,
+        frame_shift,
+        ..
+    } = &p.probes[0]
+    else {
+        panic!()
+    };
+    assert_eq!(*dims, [4, 3, 2]);
+    // written in the image's patient frame: its corner is the image's corner
+    // (image centre [10, 20, 30] cm, half size [2, 1.5, 1] cm)
+    let corner = *origin + *frame_shift;
+    assert!((corner - Vec3::new(8.0, 18.5, 29.0)).norm() < 1e-12, "{corner:?}");
+    // 1 cm³ of water per voxel
+    assert!(mass_kg.iter().all(|&m| (m - 1e-3 * water_density(&p)).abs() < 1e-12));
+    let Probe::OrganDose {
+        mass_kg: om, voxels, ..
+    } = &p.probes[1]
+    else {
+        panic!()
+    };
+    assert_eq!(voxels, &[12]);
+    assert!((om[0] - 12e-3 * water_density(&p)).abs() < 1e-12);
+    let in_liver: f64 = (0..24).filter(|i| i % 4 >= 2).map(|i| r.total.cells[0][i]).sum();
+    let organ = r.total.cells[1][0];
+    assert!(
+        organ > 0.0 && (organ - in_liver).abs() <= 1e-9 * organ,
+        "{organ} vs {in_liver}"
+    );
+}
+
+fn water_density(p: &Problem) -> f64 {
+    p.materials.iter().find(|m| m.name == "Water").unwrap().density
+}
+
+/// The absorbed fraction of a voxelised sphere (an organ of a label map)
+/// against the same sphere built as a solid.
+#[test]
+fn saf_of_a_voxelised_sphere() {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let (r_cm, h, e) = (2.0, 0.1, 0.1);
+    let n = 60;
+    let c = |x: usize| (x as f64 + 0.5) * h - n as f64 * h / 2.0;
+    let mut values = Vec::with_capacity(n * n * n);
+    for k in 0..n {
+        for j in 0..n {
+            for i in 0..n {
+                values.push(if c(i).powi(2) + c(j).powi(2) + c(k).powi(2) <= r_cm * r_cm {
+                    1.0
+                } else {
+                    0.0
+                });
+            }
+        }
+    }
+    let mut images = VoxelImages::new();
+    images.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [n, n, n],
+            spacing: Vec3::new(h, h, h),
+            values,
+            center: Vec3::ZERO,
+        },
+    );
+    let text = format!(
+        "[world]\nmaterial = Water\nsize = 1 m\n\
+         [volume body]\nshape = voxels\nimage = \"b\"\nmaterials = {{ 0 = Water, 1 = Water }}\norgans = {{ 1 = ball }}\n\
+         [source]\nenergy = {e} MeV\nin = ball\n\
+         [probe saf]\ntype = organ_dose\nin = body\nquantity = saf\n"
+    );
+    let Some(vox) = problem_with(&text, &images) else {
+        return;
+    };
+    let csg = problem(&format!(
+        "[world]\nmaterial = Water\nsize = 1 m\n\
+         [volume ball]\nshape = sphere\nradius = {r_cm} cm\nmaterial = Water\n\
+         [source]\nenergy = {e} MeV\nin = ball\n\
+         [probe af]\ntype = volume_dose\nvolumes = [ball]\n"
+    ))
+    .unwrap();
+    let (a, ea) = simulate(&csg, 200_000).mean_and_error(0, 0);
+    let rv = simulate(&vox, 200_000);
+    let (b, eb) = rv.mean_and_error(0, 0);
+    let emitted = rv.total.emitted / rv.total.histories as f64;
+    assert!((emitted - e).abs() < 1e-12);
+    let (phi_a, phi_b) = (a / e, b / emitted);
+    eprintln!("absorbed fraction: {phi_a:.4} (solid)  {phi_b:.4} (voxels)");
+    // the voxelised sphere has the same volume within ~1 %
+    assert!((phi_a - phi_b).abs() < 4.0 * (ea * ea + eb * eb).sqrt() / e + 0.01 * phi_a);
+    let Probe::OrganDose { mass_kg, .. } = &vox.probes[0] else {
+        panic!()
+    };
+    let m_sphere = 4.0 / 3.0 * std::f64::consts::PI * r_cm.powi(3) * water_density(&vox) * 1e-3;
+    assert!(
+        (mass_kg[0] - m_sphere).abs() < 0.01 * m_sphere,
+        "{} vs {m_sphere}",
+        mass_kg[0]
+    );
+}

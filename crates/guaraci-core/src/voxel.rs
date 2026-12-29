@@ -13,6 +13,9 @@
 use crate::geometry::INF;
 use crate::vec3::Vec3;
 
+/// Label of the voxels that belong to no organ.
+pub const NO_ORGAN: u16 = u16::MAX;
+
 /// The largest value stored in the distance map (voxels).
 const MAX_CHEBYSHEV: u8 = u8::MAX;
 
@@ -28,8 +31,11 @@ pub struct VoxelGrid {
     pub cells: Vec<u16>,
     /// Problem material of each local index.
     pub materials: Vec<usize>,
-    /// Organ label of each voxel (segmented phantoms), x fastest.
+    /// Organ of each voxel (index into `organs`, or [`NO_ORGAN`]), x fastest;
+    /// segmented images only.
     pub labels: Option<Vec<u16>>,
+    /// Organ names.
+    pub organs: Vec<String>,
     /// Per voxel: every voxel within this Chebyshev distance (in voxels) has
     /// the same material.
     chebyshev: Vec<u8>,
@@ -60,18 +66,28 @@ impl VoxelGrid {
             cells,
             materials,
             labels: None,
+            organs: Vec::new(),
             chebyshev,
         }
     }
 
-    pub fn with_labels(mut self, labels: Vec<u16>) -> VoxelGrid {
+    /// Attach organs: `labels[i]` is the index into `organs` of voxel i, or
+    /// [`NO_ORGAN`].
+    pub fn with_organs(mut self, labels: Vec<u16>, organs: Vec<String>) -> VoxelGrid {
         assert_eq!(
             labels.len(),
             self.cells.len(),
             "label count does not match the grid size"
         );
+        assert!(labels.iter().all(|&l| l == NO_ORGAN || (l as usize) < organs.len()));
         self.labels = Some(labels);
+        self.organs = organs;
         self
+    }
+
+    /// Index of the organ called `name`.
+    pub fn organ(&self, name: &str) -> Option<usize> {
+        self.organs.iter().position(|o| o == name)
     }
 
     pub fn len(&self) -> usize {

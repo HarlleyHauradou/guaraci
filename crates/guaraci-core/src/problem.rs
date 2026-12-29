@@ -1,22 +1,25 @@
 //! A complete, validated simulation: geometry, materials, physics tables,
 //! sources and probes, built from a [`Config`] and the nuclear data.
 
+use crate::alias::AliasTable;
 use crate::alpha::AlphaMaterial;
 use crate::atom::{Atom, ImpactIonisation};
+use crate::ct::{binned_density, Calibration, Tissue};
 use crate::electron::{BetaSpectrum, ElectronMaterial};
 use crate::geometry::{Geometry, Solid, Volume};
 use crate::physics::{Component, ElementSampling, Grid, Material, Processes, AVOGADRO};
 use crate::vec3::Vec3;
-use crate::voxel::VoxelGrid;
+use crate::voxel::{VoxelGrid, NO_ORGAN};
 use guaraci_data::decay::BetaKind;
 use guaraci_data::elements::{symbol, z_of};
 use guaraci_data::library::{DecayData, ElectronData, PhotonData, RelaxationData};
 use guaraci_data::{NuclideDecay, NuclideId, PhotonKind};
 use guaraci_input::config::{
-    BetaMode, Composition, Config, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
+    BetaMode, Composition, Config, CtCalibration, Emission, MaterialDef, Placement, ProbeKind, Shape, SourceParticle,
+    VoxelKind,
 };
 use guaraci_input::{Diagnostic, Span, Spanned};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 /// MeV -> J
@@ -48,6 +51,24 @@ pub enum Where {
     Region {
         volume: usize,
     },
+    /// Voxels chosen with probability proportional to their weight (an
+    /// activity map, or the voxels of an organ), and a uniform point in the
+    /// voxel.
+    Voxels {
+        /// World position of the low corner of voxel [0, 0, 0].
+        corner: Vec3,
+        spacing: Vec3,
+        dims: [usize; 3],
+        /// Flat index (x fastest) of each voxel that can emit.
+        cells: Vec<u32>,
+        alias: Arc<AliasTable>,
+    },
+}
+
+/// Key of the activity map of source `name` among the images given to
+/// [`Problem::build_with`].
+pub fn activity_map_key(name: &str) -> String {
+    format!("activity map of {name}")
 }
 
 /// A β branch ready for sampling.
@@ -116,6 +137,10 @@ pub enum Probe {
         spacing: Vec3,
         dims: [usize; 3],
         mass_kg: Vec<f64>,
+        /// Added to the world position for the output file: on the voxels of
+        /// an image, the map is written in the image's own patient frame, so
+        /// it lies on the image in a viewer (zero otherwise).
+        frame_shift: Vec3,
     },
     VolumeDose {
         name: String,
@@ -141,6 +166,31 @@ pub enum Probe {
         emax: f64,
         bins: usize,
     },
+    /// Energy in organs of the voxelised volume `volume`: one cell per entry
+    /// of `organs` (indices into the grid's organ list).
+    OrganDose {
+        name: String,
+        output: String,
+        volume: usize,
+        organs: Vec<usize>,
+        /// Cell of each organ of the grid (`usize::MAX`: not scored).
+        cell_of: Vec<usize>,
+        mass_kg: Vec<f64>,
+        /// Voxels per organ.
+        voxels: Vec<usize>,
+        /// Report specific absorbed fractions instead of doses.
+        saf: bool,
+    },
+    /// Cumulative dose-volume histograms of `organs` of `volume`, from the
+    /// dose grid probe `grid` (no cells of its own).
+    Dvh {
+        name: String,
+        output: String,
+        grid: usize,
+        volume: usize,
+        organs: Vec<usize>,
+        bins: usize,
+    },
 }
 
 impl Probe {
@@ -149,7 +199,9 @@ impl Probe {
             Probe::DoseGrid { name, .. }
             | Probe::VolumeDose { name, .. }
             | Probe::Spectrum { name, .. }
-            | Probe::PulseHeight { name, .. } => name,
+            | Probe::PulseHeight { name, .. }
+            | Probe::OrganDose { name, .. }
+            | Probe::Dvh { name, .. } => name,
         }
     }
     pub fn output(&self) -> &str {
@@ -157,7 +209,9 @@ impl Probe {
             Probe::DoseGrid { output, .. }
             | Probe::VolumeDose { output, .. }
             | Probe::Spectrum { output, .. }
-            | Probe::PulseHeight { output, .. } => output,
+            | Probe::PulseHeight { output, .. }
+            | Probe::OrganDose { output, .. }
+            | Probe::Dvh { output, .. } => output,
         }
     }
     /// Number of accumulator cells.
@@ -167,6 +221,8 @@ impl Probe {
             Probe::VolumeDose { volumes, .. } => volumes.len(),
             Probe::Spectrum { bins, .. } => *bins,
             Probe::PulseHeight { bins, .. } => bins + 2,
+            Probe::OrganDose { organs, .. } => organs.len(),
+            Probe::Dvh { .. } => 0,
         }
     }
 }
@@ -190,6 +246,8 @@ pub struct Problem {
     pub spectrum_slots: Vec<Vec<usize>>,
     /// Per volume: pulse-height probes adding the energy deposited there.
     pub pulse_slots: Vec<Vec<usize>>,
+    /// Per volume: organ-dose probes scoring its voxels.
+    pub organ_slots: Vec<Vec<usize>>,
     pub has_pulse_height: bool,
     pub max_energy: f64,
     /// Electrons and positrons are transported.
@@ -550,6 +608,7 @@ pub type VoxelImages = BTreeMap<String, VoxelImage>;
 fn voxel_grid(
     name: &Spanned<String>,
     labels: &[(u32, Spanned<String>)],
+    organs: &[(u32, Spanned<String>)],
     image: Option<&VoxelImage>,
     mat_index: &dyn Fn(&str) -> usize,
 ) -> Result<VoxelGrid, Box<Diagnostic>> {
@@ -612,7 +671,152 @@ fn voxel_grid(
         ));
     }
     let materials = labels.iter().map(|l| mat_index(&l.1.node)).collect();
-    Ok(VoxelGrid::new(img.dims, img.spacing, cells, materials))
+    let grid = VoxelGrid::new(img.dims, img.spacing, cells, materials);
+    if organs.is_empty() {
+        return Ok(grid);
+    }
+    // organs: several voxel values may share one name
+    let mut names: Vec<String> = Vec::new();
+    let mut organ_of = BTreeMap::new();
+    for (l, o) in organs {
+        let i = names.iter().position(|n| *n == o.node).unwrap_or_else(|| {
+            names.push(o.node.clone());
+            names.len() - 1
+        });
+        organ_of.insert(*l, i as u16);
+    }
+    let organ_labels = img
+        .values
+        .iter()
+        .map(|&v| organ_of.get(&(v as u32)).copied().unwrap_or(NO_ORGAN))
+        .collect();
+    Ok(grid.with_organs(organ_labels, names))
+}
+
+/// A source spread over the voxels of the organ `name`.
+fn organ_source(geometry: &Geometry, name: &str) -> Result<Where, String> {
+    let mut found = None;
+    for (vi, v) in geometry.volumes.iter().enumerate() {
+        let Some(g) = &v.grid else { continue };
+        let Some(o) = g.organ(name) else { continue };
+        if found.is_some() {
+            return Err(format!("organ `{name}` is in more than one voxelised volume"));
+        }
+        found = Some((vi, o));
+    }
+    let Some((vi, o)) = found else {
+        return Err(format!("there is no volume or organ called `{name}`"));
+    };
+    let v = &geometry.volumes[vi];
+    let g = v.grid.as_ref().unwrap();
+    let labels = g.labels.as_ref().unwrap();
+    let cells: Vec<u32> = (0..labels.len() as u32)
+        .filter(|&i| labels[i as usize] == o as u16)
+        .collect();
+    if cells.is_empty() {
+        return Err(format!("organ `{name}` has no voxels in the image"));
+    }
+    let alias = AliasTable::new(&vec![1.0; cells.len()]).expect("positive weights");
+    Ok(Where::Voxels {
+        corner: v.center - g.half,
+        spacing: g.spacing,
+        dims: g.dims,
+        cells,
+        alias: Arc::new(alias),
+    })
+}
+
+/// A source spread over an activity map, placed by its patient
+/// coordinates relative to the image of `volume` (or centred on `volume`).
+/// Returns the placement and a warning when part of the activity lies
+/// outside `volume`.
+fn activity_map(
+    geometry: &Geometry,
+    volume: &str,
+    map: Option<&VoxelImage>,
+    reference: Option<&VoxelImage>,
+) -> Result<(Where, Option<String>), String> {
+    let Some(map) = map else {
+        return Err("the activity map was not read".into());
+    };
+    let Some(vi) = geometry.index(volume) else {
+        return Err(format!("there is no volume called `{volume}`"));
+    };
+    let v = &geometry.volumes[vi];
+    let half = Vec3::new(
+        map.dims[0] as f64 * map.spacing.x,
+        map.dims[1] as f64 * map.spacing.y,
+        map.dims[2] as f64 * map.spacing.z,
+    ) * 0.5;
+    // centre of the map in the world: the volume centre, shifted by the offset
+    // between the two images in the patient frame
+    let center = match (reference, &v.grid) {
+        (Some(r), Some(_)) => v.center + (map.center - r.center),
+        _ => v.center,
+    };
+    let corner = center - half;
+    let negative = map.values.iter().filter(|&&x| x < 0.0).count();
+    if negative > 0 {
+        return Err(format!(
+            "the activity map has {negative} negative voxels; set them to zero first"
+        ));
+    }
+    let mut cells = Vec::new();
+    let mut weights = Vec::new();
+    let (mut total, mut outside) = (0.0, 0.0);
+    let [nx, ny, _] = map.dims;
+    for (i, &x) in map.values.iter().enumerate() {
+        if x > 0.0 && x.is_finite() {
+            let ijk = [i % nx, i / nx % ny, i / (nx * ny)];
+            let c = corner
+                + Vec3::new(
+                    (ijk[0] as f64 + 0.5) * map.spacing.x,
+                    (ijk[1] as f64 + 0.5) * map.spacing.y,
+                    (ijk[2] as f64 + 0.5) * map.spacing.z,
+                );
+            total += x as f64;
+            if !v.contains(c) {
+                outside += x as f64;
+            }
+            cells.push(i as u32);
+            weights.push(x as f64);
+        }
+    }
+    let Some(alias) = AliasTable::new(&weights) else {
+        return Err("the activity map has no voxel with activity".into());
+    };
+    let warn = (outside > 1e-3 * total).then(|| {
+        format!(
+            "{:.1} % of the activity map lies outside `{volume}`; check that the two images are registered",
+            100.0 * outside / total
+        )
+    });
+    Ok((
+        Where::Voxels {
+            corner,
+            spacing: map.spacing,
+            dims: map.dims,
+            cells,
+            alias: Arc::new(alias),
+        },
+        warn,
+    ))
+}
+
+/// The calibration of a CT volume: Schneider et al. (2000) unless the
+/// input gives its own curve or materials.
+fn calibration(ct: &CtCalibration) -> Calibration {
+    let default = Calibration::schneider2000();
+    Calibration {
+        density: ct.density.clone().unwrap_or(default.density),
+        tissues: match &ct.materials {
+            Some(list) => list
+                .iter()
+                .map(|(hu, m)| (*hu, Tissue::Material(m.node.clone())))
+                .collect(),
+            None => default.tissues,
+        },
+    }
 }
 
 fn solid(s: &Shape) -> Solid {
@@ -852,21 +1056,112 @@ impl Problem {
                 }
             }
         }
-        let mut element_z: Vec<u32> = Vec::new();
-        let mut materials = Vec::new();
-        let mut comps_all = Vec::new();
+        // (name, density, mass fractions by Z, mean excitation energy in eV, where)
+        type Spec = (String, f64, Vec<(u32, f64)>, Option<f64>, Option<Span>);
+        let mut specs: Vec<Spec> = Vec::new();
         for name in &used_materials {
             let m = c.material(name).expect("checked by the config");
-            let Some(fracs) = composition(m, photon, &mut errs) else {
+            if let Some(fracs) = composition(m, photon, &mut errs) {
+                specs.push((
+                    name.to_string(),
+                    m.density,
+                    fracs,
+                    m.mean_excitation.map(|e| e * 1e6),
+                    Some(m.name.span),
+                ));
+            }
+        }
+        // CT images: one material per tissue and density bin
+        let mut ct_cells: BTreeMap<String, (Vec<u16>, Vec<String>)> = BTreeMap::new();
+        for v in &c.volumes {
+            let Shape::Voxels {
+                kind: VoxelKind::Ct,
+                ct,
+                image,
+                ..
+            } = &v.shape
+            else {
                 continue;
             };
+            let Some(img) = images.get(&v.name.node) else {
+                errs.push(
+                    Diagnostic::error(format!("the image of volume `{}` was not read", v.name.node)).at(v.name.span),
+                );
+                continue;
+            };
+            let cal = calibration(ct);
+            let (lo, hi) = cal.range();
+            let mut by_value: HashMap<u32, u16> = HashMap::new();
+            let mut names: Vec<String> = Vec::new();
+            let mut outside = 0usize;
+            let mut cells = Vec::with_capacity(img.values.len());
+            for &hu in &img.values {
+                let local = *by_value.entry(hu.to_bits()).or_insert_with(|| {
+                    let h = hu as f64;
+                    let t = cal.tissue(h);
+                    let rho = binned_density(cal.density(h), ct.density_step);
+                    let name = format!("{}@{:.4}", cal.tissues[t].1.name(), rho);
+                    let idx = names.iter().position(|n| *n == name).unwrap_or_else(|| {
+                        names.push(name.clone());
+                        if !specs.iter().any(|sp| sp.0 == name) {
+                            match &cal.tissues[t].1 {
+                                Tissue::Builtin { fractions, .. } => {
+                                    specs.push((name, rho, fractions.clone(), None, None));
+                                }
+                                Tissue::Material(base) => {
+                                    let m = c.material(base).expect("checked by the config");
+                                    if let Some(fracs) = composition(m, photon, &mut errs) {
+                                        specs.push((name, rho, fracs, m.mean_excitation.map(|e| e * 1e6), None));
+                                    }
+                                }
+                            }
+                        }
+                        names.len() - 1
+                    });
+                    idx.min(u16::MAX as usize) as u16
+                });
+                if (hu as f64) < lo || (hu as f64) > hi {
+                    outside += 1;
+                }
+                cells.push(local);
+            }
+            if names.len() >= u16::MAX as usize {
+                errs.push(
+                    Diagnostic::error(format!(
+                        "the CT image of volume `{}` needs too many materials",
+                        v.name.node
+                    ))
+                    .at(image.span)
+                    .help("use a larger `density_step`"),
+                );
+                continue;
+            }
+            if outside > 0 {
+                let pct = 100.0 * outside as f64 / cells.len() as f64;
+                warnings.push(
+                    Diagnostic::warning(format!(
+                        "{outside} voxels ({pct:.2} %) of `{}` are outside the calibration ({lo} to {hi} HU); \
+                         they take the density at the end of the curve",
+                        v.name.node
+                    ))
+                    .at(image.span),
+                );
+            }
+            ct_cells.insert(v.name.node.clone(), (cells, names));
+        }
+        let mut element_z: Vec<u32> = Vec::new();
+        let mut materials = Vec::new();
+        let mut mean_excitation: Vec<Option<f64>> = Vec::new();
+        let mut comps_all = Vec::new();
+        for (name, density, fracs, i_override, span) in specs {
             let mut comps = Vec::new();
             for (z, w) in fracs {
                 let Some(el) = photon.get(&z) else {
-                    errs.push(
-                        Diagnostic::error(format!("the photon data has no element {} (Z = {z})", symbol(z)))
-                            .at(m.name.span),
-                    );
+                    let mut d = Diagnostic::error(format!("the photon data has no element {} (Z = {z})", symbol(z)));
+                    if let Some(sp) = span {
+                        d = d.at(sp);
+                    }
+                    errs.push(d);
                     continue;
                 };
                 let idx = element_z.iter().position(|&e| e == z).unwrap_or_else(|| {
@@ -877,10 +1172,11 @@ impl Problem {
                     element: idx,
                     z,
                     mass_fraction: w,
-                    atom_density: m.density * w * AVOGADRO / el.atomic_mass,
+                    atom_density: density * w * AVOGADRO / el.atomic_mass,
                 });
             }
-            comps_all.push((name.to_string(), m.density, comps));
+            mean_excitation.push(i_override);
+            comps_all.push((name, density, comps));
         }
         let element_data: Vec<&guaraci_data::ElementPhoton> = element_z.iter().map(|z| &photon[z]).collect();
         for (name, density, comps) in comps_all {
@@ -896,10 +1192,26 @@ impl Problem {
         // ---- electron tables
         let electron_cut = c.physics.electron_cut;
         let egrid = Grid::new(electron_cut * 0.999, max_energy.max(electron_cut * 2.0) * 1.01, 200);
-        let mut emats = Vec::new();
+        let mut emats: Vec<ElectronMaterial> = Vec::new();
         if electrons_on {
             let edata = electron.expect("checked");
-            for m in &materials {
+            // materials of one composition at several densities (CT images)
+            // share the density-independent work
+            // (composition: Z and mass fraction bits, mean excitation bits, table)
+            type Template = (Vec<(u32, u64)>, Option<u64>, usize);
+            let mut templates: Vec<Template> = Vec::new();
+            for (mi, m) in materials.iter().enumerate() {
+                let key: Vec<(u32, u64)> = m.components.iter().map(|c| (c.z, c.mass_fraction.to_bits())).collect();
+                let ikey = mean_excitation[mi].map(f64::to_bits);
+                if let Some(em) = templates
+                    .iter()
+                    .filter(|t| t.0 == key && t.1 == ikey)
+                    .find_map(|t| emats[t.2].with_density(&egrid, m.density))
+                {
+                    emats.push(em);
+                    continue;
+                }
+                templates.push((key, ikey, emats.len()));
                 let mut comps = Vec::new();
                 for comp in &m.components {
                     match edata.get(&comp.z) {
@@ -917,7 +1229,7 @@ impl Problem {
                         ))),
                     }
                 }
-                let i_override = c.material(&m.name).and_then(|d| d.mean_excitation).map(|e| e * 1e6);
+                let i_override = mean_excitation[mi];
                 // δ-rays above the electron cut-off, bremsstrahlung photons above the photon cut-off
                 let brem_cut = c.physics.photon_cut.max(1e-3);
                 emats.push(ElectronMaterial::new(
@@ -939,7 +1251,7 @@ impl Problem {
         let agrid = Grid::new(alpha_cut * 0.999, max_alpha.max(alpha_cut * 2.0) * 1.01, 200);
         let mut amats = Vec::new();
         if max_alpha > 0.0 {
-            for m in &materials {
+            for (mi, m) in materials.iter().enumerate() {
                 let comps: Vec<_> = m
                     .components
                     .iter()
@@ -952,7 +1264,7 @@ impl Problem {
                         )
                     })
                     .collect();
-                let i_override = c.material(&m.name).and_then(|d| d.mean_excitation).map(|e| e * 1e6);
+                let i_override = mean_excitation[mi];
                 amats.push(AlphaMaterial::new(&agrid, m.density, &comps, i_override, electron_cut));
             }
         }
@@ -1003,15 +1315,27 @@ impl Problem {
                 };
                 let center = volumes[pi].center + Vec3::from_array(v.center);
                 let grid = match &v.shape {
-                    Shape::Voxels { materials: labels, .. } => {
-                        match voxel_grid(&v.name, labels, images.get(&v.name.node), &mat_index) {
-                            Ok(g) => Some(Arc::new(g)),
-                            Err(d) => {
-                                errs.push(*d);
-                                None
-                            }
+                    Shape::Voxels {
+                        kind: VoxelKind::Labels,
+                        materials: labels,
+                        organs,
+                        ..
+                    } => match voxel_grid(&v.name, labels, organs, images.get(&v.name.node), &mat_index) {
+                        Ok(g) => Some(Arc::new(g)),
+                        Err(d) => {
+                            errs.push(*d);
+                            None
                         }
-                    }
+                    },
+                    Shape::Voxels {
+                        kind: VoxelKind::Ct, ..
+                    } => match (ct_cells.remove(&v.name.node), images.get(&v.name.node)) {
+                        (Some((cells, names)), Some(img)) => {
+                            let mats = names.iter().map(|n| mat_index(n)).collect();
+                            Some(Arc::new(VoxelGrid::new(img.dims, img.spacing, cells, mats)))
+                        }
+                        _ => None,
+                    },
                     _ => None,
                 };
                 let solid = match &grid {
@@ -1048,11 +1372,12 @@ impl Problem {
         }
 
         // ---- sources: placement and weights
-        let all_activity = c.sources.iter().all(|s| s.activity.is_some());
-        let any_activity = c.sources.iter().any(|s| s.activity.is_some());
-        let all_duration = c.sources.iter().all(|s| s.duration.is_some());
+        // a cumulated activity counts as an activity and a duration
+        let all_activity = c.sources.iter().all(|s| s.activity.is_some() || s.decays.is_some());
+        let any_activity = c.sources.iter().any(|s| s.activity.is_some() || s.decays.is_some());
+        let all_duration = c.sources.iter().all(|s| s.duration.is_some() || s.decays.is_some());
         if any_activity && !all_activity {
-            for s in c.sources.iter().filter(|s| s.activity.is_none()) {
+            for s in c.sources.iter().filter(|s| s.activity.is_none() && s.decays.is_none()) {
                 errs.push(
                     Diagnostic::error("some sources have `activity` and this one does not")
                         .at(s.span)
@@ -1070,6 +1395,32 @@ impl Problem {
                     }
                     Where::Point(p)
                 }
+                Placement::Map { volume, .. } => {
+                    match activity_map(
+                        &geometry,
+                        &volume.node,
+                        images.get(&activity_map_key(&s.name)),
+                        images.get(&volume.node),
+                    ) {
+                        Ok((w, warn)) => {
+                            if let Some(msg) = warn {
+                                warnings.push(Diagnostic::warning(msg).at(s.span));
+                            }
+                            w
+                        }
+                        Err(msg) => {
+                            errs.push(Diagnostic::error(msg).at(s.span));
+                            continue;
+                        }
+                    }
+                }
+                Placement::In(v) if geometry.index(&v.node).is_none() => match organ_source(&geometry, &v.node) {
+                    Ok(w) => w,
+                    Err(msg) => {
+                        errs.push(Diagnostic::error(msg).at(v.span));
+                        continue;
+                    }
+                },
                 Placement::In(v) => match geometry.index(&v.node) {
                     Some(i) => {
                         if geometry.region_volume(i) <= 1e-12 * geometry.volumes[i].solid.volume() {
@@ -1086,9 +1437,10 @@ impl Problem {
                     None => continue,
                 },
             };
-            let weight = match (s.activity, s.duration) {
-                (Some(a), Some(t)) if all_duration => a * t,
-                (Some(a), _) => a,
+            let weight = match (s.activity, s.duration, s.decays) {
+                (_, _, Some(d)) => d,
+                (Some(a), Some(t), _) if all_duration => a * t,
+                (Some(a), _, _) => a,
                 _ => 1.0,
             };
             out_sources.push(Source {
@@ -1113,6 +1465,15 @@ impl Problem {
                 acc
             })
             .collect();
+        if all_activity && !all_duration && c.sources.iter().any(|s| s.decays.is_some()) {
+            for s in c.sources.iter().filter(|s| s.decays.is_none() && s.duration.is_none()) {
+                errs.push(
+                    Diagnostic::error("other sources have a cumulated activity and this one has no duration")
+                        .at(s.span)
+                        .help("give `duration` with `activity`, or `cumulated_activity`"),
+                );
+            }
+        }
         let normalization = if all_activity && all_duration {
             Normalization::Total { decays: wsum }
         } else if all_activity {
@@ -1127,10 +1488,125 @@ impl Problem {
         let mut volume_slots = vec![Vec::new(); nvol];
         let mut spectrum_slots = vec![Vec::new(); nvol];
         let mut pulse_slots = vec![Vec::new(); nvol];
+        let mut organ_slots = vec![Vec::new(); nvol];
+        let mut dvh_grids: Vec<(usize, &Spanned<String>)> = Vec::new();
+        let mut dvh_organs: Vec<Option<Vec<Spanned<String>>>> = Vec::new();
         for p in &c.probes {
             let pi = probes.len();
             match &p.kind {
-                ProbeKind::DoseGrid { region, voxel } => {
+                ProbeKind::DoseGrid { region, voxel: None } => {
+                    // on the voxels of a voxelised volume
+                    let Some(v) = geometry.index(&region.node) else {
+                        continue;
+                    };
+                    let vol = &geometry.volumes[v];
+                    let Some(g) = &vol.grid else {
+                        errs.push(Diagnostic::error(format!("probe `{}` needs `voxel`", p.name.node)).at(p.name.span));
+                        continue;
+                    };
+                    let vvol = g.voxel_volume();
+                    let mass_kg = g
+                        .cells
+                        .iter()
+                        .map(|&c| materials[g.materials[c as usize]].density * vvol * 1e-3)
+                        .collect();
+                    // world → patient frame of the image
+                    let frame_shift = images
+                        .get(&region.node)
+                        .map(|im| im.center - vol.center)
+                        .unwrap_or(Vec3::ZERO);
+                    probes.push(Probe::DoseGrid {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        origin: vol.center - g.half,
+                        spacing: g.spacing,
+                        dims: g.dims,
+                        mass_kg,
+                        frame_shift,
+                    });
+                }
+                ProbeKind::OrganDose { region, organs, saf } => {
+                    let Some(v) = geometry.index(&region.node) else {
+                        continue;
+                    };
+                    let Some(g) = geometry.volumes[v].grid.as_ref().filter(|g| !g.organs.is_empty()) else {
+                        errs.push(Diagnostic::error(format!("`{}` has no organs", region.node)).at(region.span));
+                        continue;
+                    };
+                    let list: Vec<usize> = match organs {
+                        None => (0..g.organs.len()).collect(),
+                        Some(names) => {
+                            let mut list = Vec::new();
+                            for o in names {
+                                match g.organ(&o.node) {
+                                    Some(i) if !list.contains(&i) => list.push(i),
+                                    Some(_) => {}
+                                    None => {
+                                        let mut d = Diagnostic::error(format!(
+                                            "`{}` has no organ called `{}`",
+                                            region.node, o.node
+                                        ))
+                                        .at(o.span);
+                                        d = match guaraci_input::reader::suggest(
+                                            &o.node,
+                                            g.organs.iter().map(String::as_str),
+                                        ) {
+                                            Some(s) => d.help(format!("did you mean `{s}`?")),
+                                            None => d.help(format!("organs: {}", g.organs.join(", "))),
+                                        };
+                                        errs.push(d);
+                                    }
+                                }
+                            }
+                            list
+                        }
+                    };
+                    let mut cell_of = vec![usize::MAX; g.organs.len()];
+                    for (k, &o) in list.iter().enumerate() {
+                        cell_of[o] = k;
+                    }
+                    let labels = g.labels.as_ref().expect("organs come with labels");
+                    let mut mass_kg = vec![0.0; list.len()];
+                    let mut voxels = vec![0usize; list.len()];
+                    let vvol = g.voxel_volume();
+                    for (i, &l) in labels.iter().enumerate() {
+                        if l == NO_ORGAN || cell_of[l as usize] == usize::MAX {
+                            continue;
+                        }
+                        let k = cell_of[l as usize];
+                        mass_kg[k] += materials[g.materials[g.cells[i] as usize]].density * vvol * 1e-3;
+                        voxels[k] += 1;
+                    }
+                    organ_slots[v].push(pi);
+                    probes.push(Probe::OrganDose {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        volume: v,
+                        organs: list,
+                        cell_of,
+                        mass_kg,
+                        voxels,
+                        saf: *saf,
+                    });
+                }
+                ProbeKind::Dvh { grid, organs, bins } => {
+                    // the grid and its volume are resolved once every probe exists
+                    dvh_grids.push((pi, grid));
+                    probes.push(Probe::Dvh {
+                        name: p.name.node.clone(),
+                        output: p.output.clone(),
+                        grid: usize::MAX,
+                        volume: usize::MAX,
+                        organs: Vec::new(),
+                        bins: *bins,
+                    });
+                    // organ names are checked below, with the grid's volume
+                    dvh_organs.push(organs.clone());
+                }
+                ProbeKind::DoseGrid {
+                    region,
+                    voxel: Some(voxel),
+                } => {
                     let Some(v) = geometry.index(&region.node) else {
                         continue;
                     };
@@ -1193,6 +1669,7 @@ impl Problem {
                         spacing,
                         dims,
                         mass_kg,
+                        frame_shift: Vec3::ZERO,
                     });
                 }
                 ProbeKind::VolumeDose { volumes } => {
@@ -1245,6 +1722,56 @@ impl Problem {
             }
         }
 
+        // DVHs: their dose grid, its volume and the organs
+        for ((pi, grid), organs) in dvh_grids.into_iter().zip(dvh_organs) {
+            let found = probes.iter().position(|q| q.name() == grid.node);
+            let target = found.and_then(|gi| match &probes[gi] {
+                Probe::DoseGrid { origin, dims, .. } => geometry
+                    .volumes
+                    .iter()
+                    .position(|v| {
+                        v.grid
+                            .as_ref()
+                            .is_some_and(|g| g.dims == *dims && (v.center - g.half - *origin).norm() < 1e-9)
+                    })
+                    .map(|v| (gi, v)),
+                _ => None,
+            });
+            let Some((gi, v)) = target else {
+                errs.push(
+                    Diagnostic::error(format!("`{}` is not a dose grid on the voxels of a volume", grid.node))
+                        .at(grid.span),
+                );
+                continue;
+            };
+            let g = geometry.volumes[v].grid.as_ref().unwrap();
+            let list: Vec<usize> = match organs {
+                None => (0..g.organs.len()).collect(),
+                Some(names) => names
+                    .iter()
+                    .filter_map(|o| {
+                        let i = g.organ(&o.node);
+                        if i.is_none() {
+                            errs.push(
+                                Diagnostic::error(format!("there is no organ called `{}`", o.node))
+                                    .at(o.span)
+                                    .help(format!("organs: {}", g.organs.join(", "))),
+                            );
+                        }
+                        i
+                    })
+                    .collect(),
+            };
+            if let Probe::Dvh {
+                grid, volume, organs, ..
+            } = &mut probes[pi]
+            {
+                *grid = gi;
+                *volume = v;
+                *organs = list;
+            }
+        }
+
         if !errs.is_empty() {
             return Err(errs);
         }
@@ -1261,6 +1788,7 @@ impl Problem {
             photon_cut: c.physics.photon_cut.max(1e-6),
             compton_sf: processes.compton_sf,
             volume_slots,
+            organ_slots,
             spectrum_slots,
             has_pulse_height,
             pulse_slots,

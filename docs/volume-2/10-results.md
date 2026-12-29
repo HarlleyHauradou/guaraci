@@ -6,9 +6,9 @@
 |---|---|
 | `report.txt` | complete report of the simulation |
 | `input/` | copy of every input file used |
-| `<probe>.mhd` + `.raw` | dose map (`dose_grid`) |
-| `<probe>_uncertainty.mhd` + `.raw` | relative uncertainty (1σ) of every voxel |
-| `<probe>.csv` | `volume_dose`, `spectrum` and `pulse_height` |
+| `<probe>.mhd` + `.raw` (or `.nii.gz`) | dose map (`dose_grid`) |
+| `<probe>_uncertainty.mhd` + `.raw` (or `.nii.gz`) | relative uncertainty (1σ) of every voxel |
+| `<probe>.csv` | `volume_dose`, `organ_dose`, `dvh`, `spectrum` and `pulse_height` |
 
 ## Units of the results
 
@@ -19,6 +19,7 @@ The unit depends on what the input says about the activity:
 | no `activity` | per decay | Gy per decay |
 | with `activity` | rate | Gy/s |
 | with `activity` and `duration` | total | Gy |
+| with `cumulated_activity` | total | Gy |
 
 With several sources, each simulated decay comes from a source chosen in
 proportion to its activity (or activity × duration). Either every source has

@@ -2,7 +2,7 @@
 
 use crate::{report, BUILTINS};
 use guaraci_data::library::{data_dir, installed, library_info, load_decay, Kind};
-use guaraci_input::config::{Composition, Emission, Placement, ProbeKind, Shape};
+use guaraci_input::config::{Composition, Emission, Placement, ProbeKind, Shape, VoxelKind};
 use guaraci_input::{load, Config};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -66,8 +66,31 @@ fn shape(s: &Shape) -> String {
             format!("cylinder, radius {}, height {}", fmt_len(*radius), fmt_len(*height))
         }
         Shape::Ellipsoid { semi_axes } => format!("ellipsoid, semi-axes {}", v3(*semi_axes)),
-        Shape::Voxels { image, materials, .. } => {
-            format!("voxels from \"{}\" ({} materials)", image.node, materials.len())
+        Shape::Voxels {
+            image,
+            materials,
+            kind: VoxelKind::Labels,
+            organs,
+            ..
+        } => {
+            let organs = if organs.is_empty() {
+                String::new()
+            } else {
+                format!(", {} organ labels", organs.len())
+            };
+            format!("voxels from \"{}\" ({} materials{organs})", image.node, materials.len())
+        }
+        Shape::Voxels { image, ct, .. } => {
+            let cal = if ct.density.is_none() && ct.materials.is_none() {
+                "Schneider et al. 2000 calibration".to_string()
+            } else {
+                "own calibration".to_string()
+            };
+            format!(
+                "CT voxels from \"{}\" ({cal}, density bins of {} g/cm3)",
+                image.node,
+                trim(ct.density_step)
+            )
         }
     }
 }
@@ -279,9 +302,15 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
     tree(c, None, 0, &mut o);
 
     let used: std::collections::BTreeSet<&str> = std::iter::once(c.world.material.node.as_str())
-        .chain(c.volumes.iter().flat_map(|v| match &v.shape {
-            Shape::Voxels { materials, .. } => materials.iter().map(|m| m.1.node.as_str()).collect(),
-            _ => vec![v.material.node.as_str()],
+        .chain(c.volumes.iter().flat_map(|v| {
+            match &v.shape {
+                Shape::Voxels { materials, ct, .. } => materials
+                    .iter()
+                    .map(|m| m.1.node.as_str())
+                    .chain(ct.materials.iter().flatten().map(|m| m.1.node.as_str()))
+                    .collect(),
+                _ => vec![v.material.node.as_str()],
+            }
         }))
         .collect();
     let _ = writeln!(o, "\nMaterials");
@@ -326,14 +355,18 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
         let place = match &s.placement {
             Placement::In(v) => format!("uniform in {}", v.node),
             Placement::Point(p) => format!("point at {}", v3(*p)),
+            Placement::Map { image, volume, .. } => {
+                format!("activity map \"{}\" registered to {}", image.node, volume.node)
+            }
         };
         let place = match s.direction {
             Some(d) => format!("{place}, beam along [{}, {}, {}]", trim(d[0]), trim(d[1]), trim(d[2])),
             None => format!("{place}, isotropic"),
         };
-        let act = match (s.activity, s.duration) {
-            (Some(a), Some(t)) => format!(", {} for {} s ({:.4e} decays)", activity(a), trim(t), a * t),
-            (Some(a), None) => format!(", {}", activity(a)),
+        let act = match (s.activity, s.duration, s.decays) {
+            (_, _, Some(d)) => format!(", cumulated activity {d:.4e} decays"),
+            (Some(a), Some(t), _) => format!(", {} for {} s ({:.4e} decays)", activity(a), trim(t), a * t),
+            (Some(a), None, _) => format!(", {}", activity(a)),
             _ => ", results per decay".into(),
         };
         match &s.emission {
@@ -424,7 +457,26 @@ pub fn describe(c: &Config, sources: &guaraci_input::SourceMap) -> String {
     let _ = writeln!(o, "\nProbes");
     for pr in &c.probes {
         let what = match &pr.kind {
-            ProbeKind::DoseGrid { region, voxel } => format!("dose grid over {}, voxels {}", region.node, v3(*voxel)),
+            ProbeKind::DoseGrid {
+                region,
+                voxel: Some(voxel),
+            } => format!("dose grid over {}, voxels {}", region.node, v3(*voxel)),
+            ProbeKind::DoseGrid { region, voxel: None } => format!("dose grid on the voxels of {}", region.node),
+            ProbeKind::OrganDose { region, organs, saf } => {
+                let which = match organs {
+                    Some(list) => list.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(", "),
+                    None => "all organs".into(),
+                };
+                let q = if *saf { "specific absorbed fractions" } else { "dose" };
+                format!("{q} in the organs of {} ({which})", region.node)
+            }
+            ProbeKind::Dvh { grid, organs, bins } => {
+                let which = match organs {
+                    Some(list) => list.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(", "),
+                    None => "all organs".into(),
+                };
+                format!("dose-volume histograms from {} ({which}), {bins} bins", grid.node)
+            }
             ProbeKind::VolumeDose { volumes } => format!(
                 "dose in {}",
                 volumes.iter().map(|v| v.node.as_str()).collect::<Vec<_>>().join(", ")

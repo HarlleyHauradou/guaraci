@@ -78,6 +78,9 @@ msgstr "Mersenne Twister de 32 bits"
 msgid "10000th output for seed 5489 (C++ standard)"
 msgstr "salida número 10000 de la semilla 5489 (estándar de C++)"
 
+msgid "Without `seed` in the input, the seed is 42, so that the same input always gives the same result. The period does not depend on the seed: 2¹²⁸ numbers per key for Philox, 2²⁵⁶ − 1 for Xoshiro256++, 2¹²⁸ for PCG64 and 2¹⁹⁹³⁷ − 1 for MT19937. The seed is the key of Philox; for the others it goes through SplitMix64 before it becomes the state, so a small seed such as 1 or 42 is as good as any. (Seeds that shorten the period are a problem of multiplicative congruential generators, which Guaraci does not use.)"
+msgstr "Sin `seed` en la entrada, la semilla es 42, para que la misma entrada dé siempre el mismo resultado. El período no depende de la semilla: 2¹²⁸ números por clave en Philox, 2²⁵⁶ − 1 en Xoshiro256++, 2¹²⁸ en PCG64 y 2¹⁹⁹³⁷ − 1 en MT19937. La semilla es la clave de Philox; en los demás pasa por SplitMix64 antes de convertirse en el estado, por eso una semilla pequeña como 1 o 42 es tan buena como cualquier otra. (Las semillas que acortan el período son un problema de los generadores congruenciales multiplicativos, que Guaraci no usa.)"
+
 msgid "Parallelism and reproducibility"
 msgstr "Paralelismo y reproducibilidad"
 
