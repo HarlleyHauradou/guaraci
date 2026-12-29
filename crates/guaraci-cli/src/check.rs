@@ -80,10 +80,15 @@ fn shape(s: &Shape) -> String {
             };
             format!("voxels from \"{}\" ({} materials{organs})", image.node, materials.len())
         }
-        Shape::Phantom { name } => {
+        Shape::Phantom { name, export } => {
             let spec = guaraci_data::phantom::phantom_spec(&name.node).expect("checked by the config");
+            let export = if *export {
+                "; written as images with the results"
+            } else {
+                ""
+            };
             format!(
-                "reference phantom {} ({} × {} × {} voxels of {} × {} × {} mm)",
+                "reference phantom {} ({} × {} × {} voxels of {} × {} × {} mm{export})",
                 spec.title,
                 spec.dims[0],
                 spec.dims[1],

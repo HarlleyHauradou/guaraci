@@ -55,7 +55,7 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
         ensure("endfb8", Kind::Relaxation, offline)?;
     }
     for v in &config.volumes {
-        if let guaraci_input::config::Shape::Phantom { name } = &v.shape {
+        if let guaraci_input::config::Shape::Phantom { name, .. } = &v.shape {
             let spec = guaraci_data::phantom::phantom_spec(&name.node).expect("checked by the config");
             ensure(spec.library, Kind::Phantoms, offline)?;
         }
@@ -150,6 +150,22 @@ pub fn run(args: RunArgs) -> Result<(), ()> {
                 eprintln!("error: writing probe `{}`: {e}", probe.name());
                 return Err(());
             }
+        }
+    }
+    // the anatomy of phantoms with `export = on`, in the frame of their dose maps
+    for v in &config.volumes {
+        let guaraci_input::config::Shape::Phantom { export: true, .. } = &v.shape else {
+            continue;
+        };
+        if let Some(ph) = images.get(&v.name.node).and_then(|im| im.phantom.as_ref()) {
+            let written = crate::data::export_phantom(ph, &v.name.node, &out).map_err(|e| {
+                eprintln!("error: writing phantom `{}`: {e}", v.name.node);
+            })?;
+            files.extend(
+                written
+                    .iter()
+                    .filter_map(|f| f.file_name().map(|n| n.to_string_lossy().to_string())),
+            );
         }
     }
     let input_copy = out.join("input");

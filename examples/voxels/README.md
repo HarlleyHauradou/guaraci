@@ -34,9 +34,10 @@ Notes:
   large and noisy; leave them out when you look at the maps.
 - The 8 mm SPECT voxels at the skin are half in air, as in a real SPECT: part
   of their activity is emitted in the air next to the body.
-- To see the dose of `icrp_am_lu177.gci` over the phantom's anatomy, write
-  the phantom as images with `guaraci data export icrp110_male` and follow
-  "Dose over an ICRP phantom in 3D Slicer" in chapter 10 of the user guide.
+- `icrp_am_lu177.gci` has `export = on`: the results folder also holds the
+  phantom's anatomy (`body_density.nii.gz`, `body_labels.nii.gz`,
+  `body_labels.ctbl`), to see the dose over it in 3D Slicer as in
+  "Dose over an ICRP phantom in 3D Slicer", chapter 10 of the user guide.
 - With a CT of your own, put its DICOM folder (or a `.nii.gz`) in
   `image = "..."` of `ct_beam.gci` and check it first with
   `guaraci image info`.

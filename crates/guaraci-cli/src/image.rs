@@ -96,7 +96,7 @@ pub fn load_voxels(c: &Config, input: &Path) -> Result<VoxelImages, Vec<Diagnost
     let mut out = VoxelImages::new();
     let mut errs = Vec::new();
     for v in &c.volumes {
-        if let Shape::Phantom { name } = &v.shape {
+        if let Shape::Phantom { name, .. } = &v.shape {
             match guaraci_data::library::load_phantom(&guaraci_data::library::data_dir(), &name.node) {
                 Ok((_, ph)) => {
                     let spacing = Vec3::new(ph.spacing_mm[0], ph.spacing_mm[1], ph.spacing_mm[2]) * 0.1;

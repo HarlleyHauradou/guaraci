@@ -1289,7 +1289,7 @@ impl Problem {
         // reference phantoms: one material per medium and organ density
         let mut phantom_grids: BTreeMap<String, PhantomGrid> = BTreeMap::new();
         for v in &c.volumes {
-            let Shape::Phantom { name } = &v.shape else {
+            let Shape::Phantom { name, .. } = &v.shape else {
                 continue;
             };
             let Some(ph) = images.get(&v.name.node).and_then(|im| im.phantom.clone()) else {

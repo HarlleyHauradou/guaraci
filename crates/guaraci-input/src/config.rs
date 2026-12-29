@@ -124,6 +124,9 @@ pub enum Shape {
     /// with its tissues and organs.
     Phantom {
         name: Spanned<String>,
+        /// Write the phantom as images (density, labels, colour table) with
+        /// the results.
+        export: bool,
     },
 }
 
@@ -830,11 +833,13 @@ fn read_shape(r: &mut Reader, n: &mut Notes) -> Option<Shape> {
                 );
                 return None;
             }
+            let export = r.bool_or("export", false, n);
             Some(Shape::Phantom {
                 name: Spanned {
                     node: name.node.to_ascii_lowercase(),
                     span: name.span,
                 },
+                export,
             })
         }
         _ => {
@@ -1008,7 +1013,7 @@ fn read_volume(s: &Section, n: &mut Notes) -> Option<Volume> {
             span: image.span,
         }),
         // a phantom brings its own tissues
-        Some(Shape::Phantom { name }) => Some(name.clone()),
+        Some(Shape::Phantom { name, .. }) => Some(name.clone()),
         _ => r.require_text("material", "Water", n),
     };
     let center = r.vec3("center", Kind::Length, n).map(cm3).unwrap_or([0.0; 3]);

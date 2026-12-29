@@ -484,10 +484,17 @@ fn reference_phantom_volume() {
          [probe g]\ntype = dose_grid\nin = body\n"
     ))
     .unwrap();
-    let Shape::Phantom { name } = &c.volumes[0].shape else {
+    let Shape::Phantom { name, export } = &c.volumes[0].shape else {
         panic!()
     };
     assert_eq!(name.node, "icrp110_male");
+    assert!(!export);
+    let c = config(&format!(
+        "{base}[volume body]\nshape = phantom\nphantom = icrp110_male\nexport = on\n\
+         [source]\nenergy = 1 MeV\nin = liver\n"
+    ))
+    .unwrap();
+    assert!(matches!(c.volumes[0].shape, Shape::Phantom { export: true, .. }));
     let e = first_error(&format!(
         "{base}[volume body]\nshape = phantom\nphantom = icrp110_mal\n[source]\nenergy = 1 MeV\nposition = [0, 0, 0]\n"
     ));

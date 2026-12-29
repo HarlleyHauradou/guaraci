@@ -110,7 +110,7 @@ pub fn run(cmd: DataCommand) -> Result<(), ()> {
                 }
             };
             let out = output.unwrap_or_else(|| PathBuf::from("."));
-            match export_phantom(&ph, &out) {
+            match export_phantom(&ph, &ph.name, &out) {
                 Ok(files) => {
                     for f in files {
                         println!("{}", f.display());
@@ -259,10 +259,10 @@ fn phantom_image(ph: &Phantom, data: guaraci_image::Data) -> guaraci_image::Imag
     }
 }
 
-/// Write `<name>_density.nii.gz` (g/cm³), `<name>_labels.nii.gz` (ICRP organ
-/// IDs) and `<name>_labels.ctbl` (3D Slicer colour table with the organ names
-/// used in Guaraci input) into `dir`.
-pub fn export_phantom(ph: &Phantom, dir: &Path) -> std::io::Result<Vec<PathBuf>> {
+/// Write `<prefix>_density.nii.gz` (g/cm³), `<prefix>_labels.nii.gz` (ICRP
+/// organ IDs) and `<prefix>_labels.ctbl` (3D Slicer colour table with the
+/// organ names used in Guaraci input) into `dir`.
+pub fn export_phantom(ph: &Phantom, prefix: &str, dir: &Path) -> std::io::Result<Vec<PathBuf>> {
     std::fs::create_dir_all(dir)?;
     let mut density = [0.001205f32; 256];
     for o in &ph.organs {
@@ -275,15 +275,15 @@ pub fn export_phantom(ph: &Phantom, dir: &Path) -> std::io::Result<Vec<PathBuf>>
     for &i in &ph.ids {
         used[i as usize] = true;
     }
-    let dens_path = dir.join(format!("{}_density.nii.gz", ph.name));
+    let dens_path = dir.join(format!("{prefix}_density.nii.gz"));
     let mut im = phantom_image(ph, guaraci_image::Data::F32(rho));
     im.units = Some("g/cm3".into());
     guaraci_image::nifti::write(&dens_path, &im).map_err(std::io::Error::other)?;
-    let label_path = dir.join(format!("{}_labels.nii.gz", ph.name));
+    let label_path = dir.join(format!("{prefix}_labels.nii.gz"));
     let im = phantom_image(ph, guaraci_image::Data::U8(ph.ids.clone()));
     guaraci_image::nifti::write(&label_path, &im).map_err(std::io::Error::other)?;
 
-    let table_path = dir.join(format!("{}_labels.ctbl", ph.name));
+    let table_path = dir.join(format!("{prefix}_labels.ctbl"));
     let mut t = String::new();
     t.push_str(&format!("# Color table file {}\n", table_path.display()));
     t.push_str(&format!("# {}: ICRP organ IDs and their Guaraci names\n", ph.title));
@@ -354,7 +354,8 @@ mod tests {
             }],
         };
         let dir = std::env::temp_dir().join(format!("guaraci_export_{}", std::process::id()));
-        let files = export_phantom(&ph, &dir).unwrap();
+        let files = export_phantom(&ph, "body", &dir).unwrap();
+        assert!(files[1].ends_with("body_labels.nii.gz"));
         let labels = guaraci_image::read(&files[1], None).unwrap();
         assert_eq!(labels.dims, [3, 2, 2]);
         assert_eq!(labels.spacing, [2.0, 2.0, 5.0]);

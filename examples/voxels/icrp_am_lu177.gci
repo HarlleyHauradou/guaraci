@@ -13,6 +13,9 @@ size = [80, 50, 200] cm
 [volume body]
 shape = phantom
 phantom = icrp110_male
+# also write the anatomy (body_density.nii.gz, body_labels.nii.gz and the
+# 3D Slicer colour table body_labels.ctbl) with the dose map
+export = on
 
 # time-integrated activities of the two source organs (illustrative)
 [source liver]

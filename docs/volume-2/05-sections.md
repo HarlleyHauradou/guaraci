@@ -123,6 +123,10 @@ The phantom brings its own tissues and organs:
 - **Placement:** the box of the phantom is centred at `center`, like other
   volumes. The dose maps on its voxels are written in the phantom's own
   frame, with the corner of the first voxel at the origin.
+- **Images:** `export = on` (default `off`) also writes the phantom with the
+  results, in the frame of its dose maps: `<volume>_density.nii.gz`,
+  `<volume>_labels.nii.gz` and the 3D Slicer colour table
+  `<volume>_labels.ctbl` (chapter 10).
 
 ### CT images
 

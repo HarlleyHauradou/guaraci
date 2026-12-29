@@ -45,6 +45,12 @@ msgstr ""
 msgid "`volume_dose`, `organ_dose`, `dvh`, `spectrum` and `pulse_height`"
 msgstr "`volume_dose`, `organ_dose`, `dvh`, `spectrum` e `pulse_height`"
 
+msgid "`<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, `<volume>_labels.ctbl`"
+msgstr ""
+
+msgid "the anatomy of a reference phantom with `export = on` (see below)"
+msgstr "a anatomia de um fantoma de referência com `export = on` (veja abaixo)"
+
 msgid "Units of the results"
 msgstr "Unidades dos resultados"
 
@@ -147,18 +153,21 @@ msgstr "As distâncias no `.mhd` estão em **mm**, como esses programas esperam,
 msgid "Dose over an ICRP phantom in 3D Slicer"
 msgstr "Dose sobre um fantoma da ICRP no 3D Slicer"
 
-msgid "A dose map over a reference phantom (`shape = phantom`) is written in the phantom's own frame. To see it over the anatomy, write the phantom as images in that same frame:"
-msgstr "Um mapa de dose sobre um fantoma de referência (`shape = phantom`) é gravado no sistema do próprio fantoma. Para vê-lo sobre a anatomia, grave o fantoma como imagens nesse mesmo sistema:"
+msgid "A dose map over a reference phantom (`shape = phantom`) is written in the phantom's own frame. To see it over the anatomy, add `export = on` to the phantom's section:"
+msgstr "Um mapa de dose sobre um fantoma de referência (`shape = phantom`) é gravado no sistema do próprio fantoma. Para vê-lo sobre a anatomia, acrescente `export = on` à seção do fantoma:"
+
+msgid "The run then writes, next to the dose map and in the same frame, `body_density.nii.gz` (density, g/cm³), `body_labels.nii.gz` (ICRP organ IDs) and `body_labels.ctbl` (3D Slicer colour table with the organ names). The same files can be written once, outside a run, with `guaraci data export icrp110_male` (named `icrp110_male_...`)."
+msgstr "A simulação então grava, ao lado do mapa de dose e no mesmo sistema, `body_density.nii.gz` (densidade, g/cm³), `body_labels.nii.gz` (IDs de órgão da ICRP) e `body_labels.ctbl` (tabela de cores do 3D Slicer com os nomes dos órgãos). Os mesmos arquivos podem ser gravados uma vez, fora de uma simulação, com `guaraci data export icrp110_male` (com nomes `icrp110_male_...`)."
 
 msgid "The files stay on your computer: the phantom data are © ICRP and must not be redistributed. Then, in 3D Slicer:"
 msgstr "Os arquivos ficam no seu computador: os dados do fantoma são © ICRP e não podem ser redistribuídos. Depois, no 3D Slicer:"
 
-msgid "*File → Add Data*: choose `icrp110_male_density.nii.gz` and the `dose.nii.gz` of the results. They overlap without moving anything."
-msgstr "*File → Add Data*: escolha `icrp110_male_density.nii.gz` e o `dose.nii.gz` dos resultados. Eles se sobrepõem sem mover nada."
+msgid "*File → Add Data*: choose `body_density.nii.gz` and `dose.nii.gz` from the results folder. They overlap without moving anything."
+msgstr "*File → Add Data*: escolha `body_density.nii.gz` e `dose.nii.gz` da pasta de resultados. Eles se sobrepõem sem mover nada."
 
 msgid "*Volumes* module, dose selected: pick a colour map (e.g. *Rainbow* or *Inferno*) and the window. In the slice views, set the density as *Background* and the dose as *Foreground*, and move the opacity slider."
 msgstr "Módulo *Volumes*, com a dose selecionada: escolha um mapa de cores (por exemplo *Rainbow* ou *Inferno*) e a janela. Nas vistas de corte, ponha a densidade como *Background* e a dose como *Foreground*, e ajuste o controle de opacidade."
 
-msgid "Organs: *File → Add Data* with `icrp110_male_labels.ctbl` first (it loads as a colour table), then `icrp110_male_labels.nii.gz` with *Show Options → LabelMap* ticked. In *Volumes → Display → Lookup Table*, choose `icrp110_male_labels`: hovering over a voxel shows the organ name used in Guaraci input. To see the organs in 3D, right-click the label map in the *Data* module, *Convert labelmap to segmentation node*, then *Show 3D* in *Segment Editor*."
-msgstr "Órgãos: *File → Add Data* com `icrp110_male_labels.ctbl` primeiro (ele carrega como tabela de cores), depois `icrp110_male_labels.nii.gz` com *Show Options → LabelMap* marcado. Em *Volumes → Display → Lookup Table*, escolha `icrp110_male_labels`: ao passar o mouse sobre um voxel aparece o nome do órgão usado na entrada do Guaraci. Para ver os órgãos em 3D, clique com o botão direito no mapa de rótulos no módulo *Data*, *Convert labelmap to segmentation node*, e depois *Show 3D* no *Segment Editor*."
+msgid "Organs: *File → Add Data* with `body_labels.ctbl` first (it loads as a colour table), then `body_labels.nii.gz` with *Show Options → LabelMap* ticked. In *Volumes → Display → Lookup Table*, choose `body_labels`: hovering over a voxel shows the organ name used in Guaraci input. To see the organs in 3D, right-click the label map in the *Data* module, *Convert labelmap to segmentation node*, then *Show 3D* in *Segment Editor*."
+msgstr "Órgãos: *File → Add Data* com `body_labels.ctbl` primeiro (ele carrega como tabela de cores), depois `body_labels.nii.gz` com *Show Options → LabelMap* marcado. Em *Volumes → Display → Lookup Table*, escolha `body_labels`: ao passar o mouse sobre um voxel aparece o nome do órgão usado na entrada do Guaraci. Para ver os órgãos em 3D, clique com o botão direito no mapa de rótulos no módulo *Data*, *Convert labelmap to segmentation node*, e depois *Show 3D* no *Segment Editor*."
 

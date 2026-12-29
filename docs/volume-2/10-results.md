@@ -9,6 +9,7 @@
 | `<probe>.mhd` + `.raw` (or `.nii.gz`) | dose map (`dose_grid`) |
 | `<probe>_uncertainty.mhd` + `.raw` (or `.nii.gz`) | relative uncertainty (1σ) of every voxel |
 | `<probe>.csv` | `volume_dose`, `organ_dose`, `dvh`, `spectrum` and `pulse_height` |
+| `<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, `<volume>_labels.ctbl` | the anatomy of a reference phantom with `export = on` (see below) |
 
 ## Units of the results
 
@@ -68,25 +69,34 @@ Distances in the `.mhd` are in **mm**, as these programs expect, and the
 ## Dose over an ICRP phantom in 3D Slicer
 
 A dose map over a reference phantom (`shape = phantom`) is written in the
-phantom's own frame. To see it over the anatomy, write the phantom as images
-in that same frame:
+phantom's own frame. To see it over the anatomy, add `export = on` to the
+phantom's section:
 
+```gci
+[volume body]
+shape = phantom
+phantom = icrp110_male
+export = on
 ```
-guaraci data export icrp110_male
-```
+
+The run then writes, next to the dose map and in the same frame,
+`body_density.nii.gz` (density, g/cm³), `body_labels.nii.gz` (ICRP organ
+IDs) and `body_labels.ctbl` (3D Slicer colour table with the organ names).
+The same files can be written once, outside a run, with
+`guaraci data export icrp110_male` (named `icrp110_male_...`).
 
 The files stay on your computer: the phantom data are © ICRP and must not be
 redistributed. Then, in 3D Slicer:
 
-1. *File → Add Data*: choose `icrp110_male_density.nii.gz` and the `dose.nii.gz`
-   of the results. They overlap without moving anything.
+1. *File → Add Data*: choose `body_density.nii.gz` and `dose.nii.gz` from the
+   results folder. They overlap without moving anything.
 2. *Volumes* module, dose selected: pick a colour map (e.g. *Rainbow* or
    *Inferno*) and the window. In the slice views, set the density as
    *Background* and the dose as *Foreground*, and move the opacity slider.
-3. Organs: *File → Add Data* with `icrp110_male_labels.ctbl` first (it loads
-   as a colour table), then `icrp110_male_labels.nii.gz` with *Show Options →
+3. Organs: *File → Add Data* with `body_labels.ctbl` first (it loads
+   as a colour table), then `body_labels.nii.gz` with *Show Options →
    LabelMap* ticked. In *Volumes → Display → Lookup Table*, choose
-   `icrp110_male_labels`: hovering over a voxel shows the organ name used in
+   `body_labels`: hovering over a voxel shows the organ name used in
    Guaraci input. To see the organs in 3D, right-click the label map in the
    *Data* module, *Convert labelmap to segmentation node*, then *Show 3D* in
    *Segment Editor*.
