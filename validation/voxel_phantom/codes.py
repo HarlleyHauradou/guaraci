@@ -65,6 +65,7 @@ sim.number_of_threads = THREADS
 sim.random_seed = int(os.environ.get("GATE_SEED", "2026"))
 sim.output_dir = OUTPUT
 sim.visu = False
+sim.progress_bar = True        # progress in run.log
 sim.volume_manager.add_material_database(os.path.join(PHANTOM, "gate_materials.db"))
 
 sim.world.size = [700 * mm, 400 * mm, 2000 * mm]
