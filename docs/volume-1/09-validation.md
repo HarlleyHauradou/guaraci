@@ -258,8 +258,8 @@ Livermore data, independent of the data of Guaraci.
 
 | Case | 10 µm | 100 µm | 1 mm | 1 cm |
 |---|---|---|---|---|
-| Ac-225 + chain | +1.2 % | +0.4 % | +0.1 % | −0.1 % |
-| Ra-223 + chain | +0.7 % | +0.2 % | 0.0 % | +0.5 % |
+| Ac-225 + chain | +1.2 % | +0.4 % | +0.1 % | +0.1 % |
+| Ra-223 + chain | +0.9 % | +0.2 % | 0.0 % | +0.6 % |
 | I-125, `atomic = cascade` | −1.2 % | −2.7 % | −2.9 % | −2.1 % |
 | I-125, `atomic = lines` | −5.4 % | −6.3 % | −6.0 % | −4.4 % |
 
@@ -513,9 +513,9 @@ GATE 10, EGSnrc (DOSRZnrc) and FLUKA, and times every run on the same machine
 The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1
 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with
 an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory,
-running Linux. The Y-90 rows of Guaraci come from the development version of
-0.3.0, with the random hinge and the mixed elastic scattering of
-chapter 7.
+running Linux. The Y-90 rows come from the development version of 0.4.0: the
+four codes were run again with the histogram of the corrected β spectrum
+(chapter 7), whose mean is 931.7 keV, 0.1 % below the ENDF value (933 keV).
 
 Energy deposited per emitted particle. Δ is the deviation from the mean of the
 other three codes; the statistical uncertainty is below 0.2 % in every code.
@@ -524,8 +524,8 @@ other three codes; the statistical uncertainty is below 0.2 % in every code.
 |---|---|---|---|---|
 | I-131, water (keV per photon) | 11.227 (−0.16 %) | 11.242 (+0.02 %) | 11.252 (+0.14 %) | 11.240 (0.00 %) |
 | I-131, glass | 3.818 (−0.22 %) | 3.835 (+0.38 %) | 3.813 (−0.38 %) | 3.830 (+0.22 %) |
-| Y-90, water (keV per electron) | 789.73 (+0.11 %) | 788.98 (−0.02 %) | 787.96 (−0.19 %) | 789.71 (+0.10 %) |
-| Y-90, glass | 113.09 (−0.34 %) | 113.22 (−0.19 %) | 114.12 (+0.87 %) | 113.10 (−0.33 %) |
+| Y-90, water (keV per electron) | 779.60 (+0.12 %) | 778.66 (−0.04 %) | 777.65 (−0.21 %) | 779.59 (+0.12 %) |
+| Y-90, glass | 110.39 (−0.45 %) | 110.71 (−0.07 %) | 111.40 (+0.76 %) | 110.57 (−0.23 %) |
 
 **Agreement:**
 - The four codes agree within 0.4 % for photons and 0.9 % for electrons.

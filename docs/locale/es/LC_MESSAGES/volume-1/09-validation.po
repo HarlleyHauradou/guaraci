@@ -741,14 +741,11 @@ msgstr "+0,4 %"
 msgid "+0.1 %"
 msgstr "+0,1 %"
 
-msgid "−0.1 %"
-msgstr "−0,1 %"
-
 msgid "Ra-223 + chain"
 msgstr "Ra-223 + cadena"
 
-msgid "+0.7 %"
-msgstr "+0,7 %"
+msgid "+0.9 %"
+msgstr "+0,9 %"
 
 msgid "+0.2 %"
 msgstr "+0,2 %"
@@ -756,8 +753,8 @@ msgstr "+0,2 %"
 msgid "0.0 %"
 msgstr "0,0 %"
 
-msgid "+0.5 %"
-msgstr "+0,5 %"
+msgid "+0.6 %"
+msgstr "+0,6 %"
 
 msgid "I-125, `atomic = cascade`"
 msgstr ""
@@ -864,9 +861,6 @@ msgstr "+3,0 %"
 msgid "+1.6 %"
 msgstr "+1,6 %"
 
-msgid "+0.6 %"
-msgstr "+0,6 %"
-
 msgid "+9.5 %"
 msgstr "+9,5 %"
 
@@ -909,14 +903,14 @@ msgstr "+3,9 %"
 msgid "+4.4 %"
 msgstr "+4,4 %"
 
-msgid "+0.9 %"
-msgstr "+0,9 %"
-
 msgid "+1.0 %"
 msgstr "+1,0 %"
 
 msgid "+2.3 %"
 msgstr "+2,3 %"
+
+msgid "+0.5 %"
+msgstr "+0,5 %"
 
 msgid "140 keV"
 msgstr ""
@@ -1046,6 +1040,9 @@ msgstr "0,1 g"
 
 msgid "0.1 MeV"
 msgstr "0,1 MeV"
+
+msgid "−0.1 %"
+msgstr "−0,1 %"
 
 msgid "0.2 MeV"
 msgstr "0,2 MeV"
@@ -1368,8 +1365,8 @@ msgstr "**beta:** el espectro β⁻ del Y-90 (o de cualquier emisor β⁻), con 
 msgid "Results"
 msgstr "Resultados"
 
-msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux. The Y-90 rows of Guaraci come from the development version of 0.3.0, with the random hinge and the mixed elastic scattering of chapter 7."
-msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) y FLUKA 4.5.2. La máquina fue un portátil con un Intel Core i5-13450HX (10 núcleos, 16 CPU lógicas) y 16 GB de memoria, con Linux. Las filas del Y-90 de Guaraci vienen de la versión en desarrollo de la 0.3.0, con la bisagra aleatoria y la dispersión elástica mixta del capítulo 7."
+msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux. The Y-90 rows come from the development version of 0.4.0: the four codes were run again with the histogram of the corrected β spectrum (chapter 7), whose mean is 931.7 keV, 0.1 % below the ENDF value (933 keV)."
+msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) y FLUKA 4.5.2. La máquina fue un portátil con un Intel Core i5-13450HX (10 núcleos, 16 CPU lógicas) y 16 GB de memoria, con Linux. Las filas del Y-90 vienen de la versión en desarrollo de la 0.4.0: los cuatro códigos se ejecutaron de nuevo con el histograma del espectro β corregido (capítulo 7), cuya media es 931,7 keV, un 0,1 % por debajo del valor del ENDF (933 keV)."
 
 msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
 msgstr "Energía depositada por partícula emitida. Δ es la desviación respecto de la media de los otros tres códigos; la incertidumbre estadística es inferior al 0,2 % en todos los códigos."
@@ -1407,32 +1404,32 @@ msgstr "3,830 (+0,22 %)"
 msgid "Y-90, water (keV per electron)"
 msgstr "Y-90, agua (keV por electrón)"
 
-msgid "789.73 (+0.11 %)"
-msgstr "789,73 (+0,11 %)"
+msgid "779.60 (+0.12 %)"
+msgstr "779,60 (+0,12 %)"
 
-msgid "788.98 (−0.02 %)"
-msgstr "788,98 (−0,02 %)"
+msgid "778.66 (−0.04 %)"
+msgstr "778,66 (−0,04 %)"
 
-msgid "787.96 (−0.19 %)"
-msgstr "787,96 (−0,19 %)"
+msgid "777.65 (−0.21 %)"
+msgstr "777,65 (−0,21 %)"
 
-msgid "789.71 (+0.10 %)"
-msgstr "789,71 (+0,10 %)"
+msgid "779.59 (+0.12 %)"
+msgstr "779,59 (+0,12 %)"
 
 msgid "Y-90, glass"
 msgstr "Y-90, vidrio"
 
-msgid "113.09 (−0.34 %)"
-msgstr "113,09 (−0,34 %)"
+msgid "110.39 (−0.45 %)"
+msgstr "110,39 (−0,45 %)"
 
-msgid "113.22 (−0.19 %)"
-msgstr "113,22 (−0,19 %)"
+msgid "110.71 (−0.07 %)"
+msgstr "110,71 (−0,07 %)"
 
-msgid "114.12 (+0.87 %)"
-msgstr "114,12 (+0,87 %)"
+msgid "111.40 (+0.76 %)"
+msgstr "111,40 (+0,76 %)"
 
-msgid "113.10 (−0.33 %)"
-msgstr "113,10 (−0,33 %)"
+msgid "110.57 (−0.23 %)"
+msgstr "110,57 (−0,23 %)"
 
 msgid "**Agreement:**"
 msgstr "**Concordancia:**"
