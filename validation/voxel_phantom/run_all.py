@@ -24,6 +24,7 @@ FLUKA 4 with FLUPRO set.
 import argparse
 import csv
 import glob
+import json
 import os
 import re
 import shutil
@@ -83,10 +84,13 @@ def egsnrc(a, n, procs, out):
     os.makedirs(out, exist_ok=True)
     text = open(os.path.join(a.inputs, "egsnrc_phantom.egsinp")).read()
     tag = f"{a.case}_{os.path.basename(os.path.abspath(out))}"
+    # ncase counts emitted particles: scale it so that EGSnrc simulates about
+    # as many decays as the other codes (emissions per decay of the library)
+    per_decay = json.load(open(os.path.join(a.inputs, "case.json"))).get("fluka_particles_per_decay", 1.0)
     jobs = []
     for k in range(procs):
         name = f"guaraci_phantom_{tag}_{k}"
-        t = re.sub(r"ncase = \S+", f"ncase = {max(100, n // procs)}", text)
+        t = re.sub(r"ncase = \S+", f"ncase = {max(100, round(n * per_decay / procs))}", text)
         t = re.sub(r"initial seeds = .*", f"initial seeds = {33 + k} {97 + 13 * k}", t)
         # egs_dose_scoring writes <object name>.3ddose in the egs_app folder:
         # one name per process, or they overwrite each other
@@ -105,7 +109,7 @@ def egsnrc(a, n, procs, out):
         m = re.search(r"fluence = (\S+)", open(os.path.join(out, f"run_{k}.log")).read())
         decays += float(m.group(1)) if m else 0
     if decays:
-        print(f"    {decays:.4g} decays (EGSnrc counts {n:.3g} emitted particles as histories)")
+        print(f"    {decays:.4g} decays (EGSnrc counts emitted particles as histories)")
         a.decays = decays
     return wall, ok
 
