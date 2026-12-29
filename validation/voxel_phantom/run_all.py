@@ -88,15 +88,25 @@ def egsnrc(a, n, procs, out):
         name = f"guaraci_phantom_{tag}_{k}"
         t = re.sub(r"ncase = \S+", f"ncase = {max(100, n // procs)}", text)
         t = re.sub(r"initial seeds = .*", f"initial seeds = {33 + k} {97 + 13 * k}", t)
+        # egs_dose_scoring writes <object name>.3ddose in the egs_app folder:
+        # one name per process, or they overwrite each other
+        t = re.sub(r"name = dose\n", f"name = {name}\n", t)
         with open(os.path.join(work, name + ".egsinp"), "w") as f:
             f.write(t)
         jobs.append(([exe, "-i", name], work, os.environ.copy(), os.path.join(out, f"run_{k}.log")))
     wall, ok = run_parallel(jobs)
+    decays = 0
     for k in range(procs):
         name = f"guaraci_phantom_{tag}_{k}"
         for src in glob.glob(os.path.join(work, name + "*")):
-            if src.endswith((".3ddose", ".egslog", ".egsinp", ".egsdat")):
+            if src.endswith((".3ddose", ".egslog", ".egsinp", ".egsdat", ".mederr")):
                 shutil.move(src, os.path.join(out, os.path.basename(src)))
+        # ncase counts emitted particles; the decays are the source "fluence"
+        m = re.search(r"fluence = (\S+)", open(os.path.join(out, f"run_{k}.log")).read())
+        decays += float(m.group(1)) if m else 0
+    if decays:
+        print(f"    {decays:.4g} decays (EGSnrc counts {n:.3g} emitted particles as histories)")
+        a.decays = decays
     return wall, ok
 
 
@@ -206,9 +216,11 @@ def main():
                     continue
                 if wall is None:
                     continue
+                decays = getattr(a, "decays", None) or n
+                a.decays = None
                 if ok:
-                    print(f"    {wall:.1f} s, {n / wall:.4g} decays/s")
-                w.writerow([code, t, n, f"{wall:.3f}", f"{n / wall:.6g}", out, ok])
+                    print(f"    {wall:.1f} s, {decays / wall:.4g} decays/s")
+                w.writerow([code, t, int(decays), f"{wall:.3f}", f"{decays / wall:.6g}", out, ok])
                 f.flush()
     print(f"\nTimes in {timing_path}. Compare: python3 compare.py --case {a.case}")
 

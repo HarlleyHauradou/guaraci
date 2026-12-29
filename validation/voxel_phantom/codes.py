@@ -108,6 +108,7 @@ dose.attached_to = "phantom"
 dose.size = {list(ph.dims)!r}
 dose.spacing = [{ph.spacing_mm[0]!r} * mm, {ph.spacing_mm[1]!r} * mm, {ph.spacing_mm[2]!r} * mm]
 dose.output_filename = "phantom.mhd"
+dose.edep_uncertainty.active = True
 
 sim.run()
 print(stats)

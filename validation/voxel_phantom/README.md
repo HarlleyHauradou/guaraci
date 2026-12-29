@@ -27,7 +27,7 @@ dose-volume histograms in the same way.
 |---|---|---|
 | Guaraci | ENDF/B-VIII.0 decay data, atomic cascade of the vacancies | electrons 10 keV, photons 1 keV |
 | GATE 10 | Geant4 radioactive decay (ENSDF), parent only; fluorescence and Auger electrons | production cut 0.1 mm, option4 |
-| EGSnrc (`egs_app`) | `egs_radionuclide_source` with the ENSDF files of EGSnrc, EADL relaxation | ECUT 10 keV (kinetic), PCUT 1 keV |
+| EGSnrc (`egs_app`) | `egs_radionuclide_source` with the ENSDF files of EGSnrc, EADL relaxation; `ncase` counts emitted particles, and the doses are per decay (the source "fluence") | ECUT 10 keV (kinetic), PCUT 1 keV |
 | FLUKA 4 | the photon lines, conversion and Auger electron lines and β⁻ spectrum of the Guaraci library (`guaraci info nuclide --csv`, `--electron-csv`, `--beta-csv`), sampled by `source.f` | electrons 10 keV, photons 1 keV |
 
 So FLUKA tests the transport with the same emission data, while GATE and
