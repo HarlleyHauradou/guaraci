@@ -408,8 +408,8 @@ msgstr "**Fuentes y probes:** `in = liver` coloca una fuente en un órgano o en 
 msgid "**Placement:** the box of the phantom is centred at `center`, like other volumes. The dose maps on its voxels are written in the phantom's own frame, with the corner of the first voxel at the origin."
 msgstr "**Posición:** la caja del maniquí queda centrada en `center`, como los demás volúmenes. Los mapas de dosis en sus vóxeles se escriben en el sistema del propio maniquí, con la esquina del primer vóxel en el origen."
 
-msgid "**Images:** `export = on` (default `off`) also writes the phantom with the results, in the frame of its dose maps: `<volume>_density.nii.gz`, `<volume>_labels.nii.gz` and the 3D Slicer colour table `<volume>_labels.ctbl` (chapter 10)."
-msgstr "**Imágenes:** `export = on` (por defecto `off`) también escribe el maniquí con los resultados, en el sistema de sus mapas de dosis: `<volume>_density.nii.gz`, `<volume>_labels.nii.gz` y la tabla de colores de 3D Slicer `<volume>_labels.ctbl` (capítulo 10)."
+msgid "**Images:** `export = on` (default `off`) also writes the phantom with the results, in the frame of its dose maps: `<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, the 3D Slicer colour table `<volume>_labels.ctbl` and the tables `<volume>_organs.csv` and `<volume>_media.csv` (chapter 10)."
+msgstr "**Imágenes:** `export = on` (por defecto `off`) también escribe el maniquí con los resultados, en el sistema de sus mapas de dosis: `<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, la tabla de colores de 3D Slicer `<volume>_labels.ctbl` y las tablas `<volume>_organs.csv` y `<volume>_media.csv` (capítulo 10)."
 
 msgid "CT images"
 msgstr "Imágenes de TC"

@@ -13,11 +13,11 @@
 | `guaraci data install phantoms` | both ICRP phantom libraries |
 | `guaraci data install <lib> --kind <photoatomic\|decay\|electron\|relaxation> --from <file>` | installs one part, from a file already downloaded |
 | `guaraci data path` | folder where the data is stored |
-| `guaraci data export <phantom> [-o folder]` | writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10) |
+| `guaraci data export <phantom> [-o folder]` | writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs), the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10) and the tables `<phantom>_organs.csv` (ID, name, medium, density, voxels) and `<phantom>_media.csv` (elemental mass fractions) |
 | `guaraci image info <file> [--format f]` | size, voxel spacing, extent, orientation and value range of a MetaImage, NIfTI or DICOM image |
 | `guaraci info units` | every unit |
 | `guaraci info materials [filter]` | materials of the database |
-| `guaraci info nuclide <name> [--csv \| --beta-csv]` | decay data of a nuclide; `--csv` prints the photon lines and `--beta-csv` the β⁻ spectrum as a histogram (`--bins`, default 200), e.g. for the source of another Monte Carlo code |
+| `guaraci info nuclide <name> [--csv \| --beta-csv \| --electron-csv]` | decay data of a nuclide; `--csv` prints the photon lines, `--beta-csv` the β⁻ spectrum as a histogram (`--bins`, default 200) and `--electron-csv` the conversion and Auger electron lines, e.g. for the source of another Monte Carlo code |
 
 ## Environment variables
 

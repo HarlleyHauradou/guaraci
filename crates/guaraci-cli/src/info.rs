@@ -25,6 +25,10 @@ pub enum InfoCommand {
         /// (E_low_MeV,E_high_MeV,probability), from Fermi theory as used in transport.
         #[arg(long, conflicts_with = "csv")]
         beta_csv: bool,
+        /// Print the conversion and Auger electron lines as CSV
+        /// (energy_keV,electrons_per_decay).
+        #[arg(long, conflicts_with_all = ["csv", "beta_csv"])]
+        electron_csv: bool,
         /// Number of bins of the β histogram.
         #[arg(long, default_value_t = 200, requires = "beta_csv")]
         bins: usize,
@@ -84,6 +88,7 @@ pub fn run(cmd: InfoCommand) -> Result<(), ()> {
             name,
             csv,
             beta_csv,
+            electron_csv,
             bins,
         } => {
             let Some(id) = NuclideId::parse(&name) else {
@@ -145,6 +150,17 @@ pub fn run(cmd: InfoCommand) -> Result<(), ()> {
                         .sum::<f64>()
                         / total;
                     println!("{lo:.6},{hi:.6},{p:.6e}");
+                }
+                return Ok(());
+            }
+            if electron_csv {
+                println!(
+                    "# {id} conversion and Auger electron lines, {} ({}, sha256 {})",
+                    prov.title, prov.source, prov.sha256
+                );
+                println!("energy_keV,electrons_per_decay");
+                for l in &n.electrons {
+                    println!("{:.4},{:.6e}", l.energy * 1e3, l.intensity);
                 }
                 return Ok(());
             }

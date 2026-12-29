@@ -81,8 +81,8 @@ msgstr "pasta onde os dados ficam"
 msgid "`guaraci data export <phantom> [-o folder]`"
 msgstr "`guaraci data export <fantoma> [-o pasta]`"
 
-msgid "writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs) and the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10)"
-msgstr "grava um fantoma da ICRP como imagens, no sistema dos seus mapas de dose: `<fantoma>_density.nii.gz` (g/cm³), `<fantoma>_labels.nii.gz` (IDs de órgão da ICRP) e a tabela de cores do 3D Slicer `<fantoma>_labels.ctbl` (veja o capítulo 10)"
+msgid "writes an ICRP phantom as images, in the frame of its dose maps: `<phantom>_density.nii.gz` (g/cm³), `<phantom>_labels.nii.gz` (ICRP organ IDs), the 3D Slicer colour table `<phantom>_labels.ctbl` (see chapter 10) and the tables `<phantom>_organs.csv` (ID, name, medium, density, voxels) and `<phantom>_media.csv` (elemental mass fractions)"
+msgstr "grava um fantoma da ICRP como imagens, no sistema dos seus mapas de dose: `<fantoma>_density.nii.gz` (g/cm³), `<fantoma>_labels.nii.gz` (IDs de órgão da ICRP), a tabela de cores do 3D Slicer `<fantoma>_labels.ctbl` (veja o capítulo 10) e as tabelas `<fantoma>_organs.csv` (ID, nome, meio, densidade, voxels) e `<fantoma>_media.csv` (frações em massa dos elementos)"
 
 msgid "`guaraci image info <file> [--format f]`"
 msgstr ""
@@ -102,11 +102,11 @@ msgstr ""
 msgid "materials of the database"
 msgstr "materiais do banco"
 
-msgid "`guaraci info nuclide <name> [--csv | --beta-csv]`"
-msgstr ""
+msgid "`guaraci info nuclide <name> [--csv | --beta-csv | --electron-csv]`"
+msgstr "`guaraci info nuclide <nome> [--csv | --beta-csv | --electron-csv]`"
 
-msgid "decay data of a nuclide; `--csv` prints the photon lines and `--beta-csv` the β⁻ spectrum as a histogram (`--bins`, default 200), e.g. for the source of another Monte Carlo code"
-msgstr "dados de decaimento de um nuclídeo; `--csv` imprime as linhas de fótons, e `--beta-csv`, o espectro β⁻ como histograma (`--bins`, padrão 200), por exemplo para a fonte de outro código de Monte Carlo"
+msgid "decay data of a nuclide; `--csv` prints the photon lines, `--beta-csv` the β⁻ spectrum as a histogram (`--bins`, default 200) and `--electron-csv` the conversion and Auger electron lines, e.g. for the source of another Monte Carlo code"
+msgstr "dados de decaimento de um nuclídeo; `--csv` imprime as linhas de fótons, `--beta-csv` o espectro β⁻ como histograma (`--bins`, padrão 200) e `--electron-csv` as linhas de elétrons de conversão e Auger, por exemplo para a fonte de outro código de Monte Carlo"
 
 msgid "Environment variables"
 msgstr "Variáveis de ambiente"
