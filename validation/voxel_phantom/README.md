@@ -55,8 +55,19 @@ About 300 MB per case (the EGSnrc phantom is text; the FLUKA voxel list of
 
 ## 2. Run the codes
 
-One command per case. GATE needs the Python of the opengate environment;
-EGSnrc needs `EGS_HOME` and `egs_app` compiled; FLUKA needs `FLUPRO`.
+GATE needs the Python of the opengate environment, EGSnrc needs `EGS_HOME`,
+and FLUKA needs `FLUPRO`. EGSnrc runs `egs_app`, the generic egs++
+application, which has to be compiled once in your `EGS_HOME`:
+
+```bash
+cp -r $HEN_HOUSE/user_codes/egs_app $EGS_HOME/
+```
+
+```bash
+cd $EGS_HOME/egs_app && make
+```
+
+Then one command per case:
 
 ```bash
 python3 run_all.py --case lu177_organs --gate-python ~/Gate/opengate_env/bin/python
@@ -71,7 +82,10 @@ python3 run_all.py --case lu177_map --gate-python ~/Gate/opengate_env/bin/python
 ```
 
 `--codes guaraci,gate` runs only some codes; `--threads 1,16` measures the
-speed with 1 and 16 threads (or processes for EGSnrc and FLUKA).
+speed with 1 and 16 threads (or processes for EGSnrc and FLUKA);
+`--skip-done` does not run again what already ran successfully (from
+`timing.csv`). A code whose program is missing (e.g. `egs_app` not compiled)
+is skipped with a message, and the others still run.
 
 ## 3. Compare
 

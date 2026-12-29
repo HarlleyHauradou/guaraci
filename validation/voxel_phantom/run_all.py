@@ -55,10 +55,28 @@ def gate(a, n, threads, out):
     return run_parallel([(cmd, None, env, os.path.join(out, "run.log"))])
 
 
+def find_egs_app():
+    """egs_app in the PATH, else in $EGS_HOME/bin/*/ or $HEN_HOUSE/bin/*/."""
+    hit = shutil.which("egs_app")
+    if hit:
+        return hit
+    for root in (os.environ.get("EGS_HOME"), os.environ.get("HEN_HOUSE")):
+        if root:
+            for p in sorted(glob.glob(os.path.join(root, "bin", "*", "egs_app"))):
+                if os.access(p, os.X_OK):
+                    return p
+    return None
+
+
 def egsnrc(a, n, procs, out):
     home = os.environ.get("EGS_HOME")
     if not home:
         print("    EGS_HOME is not set: skipping EGSnrc")
+        return None, False
+    exe = find_egs_app()
+    if not exe:
+        print("    egs_app is not compiled: skipping EGSnrc. Compile it once with")
+        print("      cp -r $HEN_HOUSE/user_codes/egs_app $EGS_HOME/ && cd $EGS_HOME/egs_app && make")
         return None, False
     work = os.path.join(home, "egs_app")
     os.makedirs(work, exist_ok=True)
@@ -72,7 +90,7 @@ def egsnrc(a, n, procs, out):
         t = re.sub(r"initial seeds = .*", f"initial seeds = {33 + k} {97 + 13 * k}", t)
         with open(os.path.join(work, name + ".egsinp"), "w") as f:
             f.write(t)
-        jobs.append((["egs_app", "-i", name], work, os.environ.copy(), os.path.join(out, f"run_{k}.log")))
+        jobs.append(([exe, "-i", name], work, os.environ.copy(), os.path.join(out, f"run_{k}.log")))
     wall, ok = run_parallel(jobs)
     for k in range(procs):
         name = f"guaraci_phantom_{tag}_{k}"
@@ -140,6 +158,8 @@ def main():
     ap.add_argument("--guaraci", default=os.environ.get("GUARACI", "guaraci"))
     ap.add_argument("--gate-python", default=sys.executable, help="Python of the opengate environment")
     ap.add_argument("--fluka-exe", help="an already linked FLUKA executable with source.f")
+    ap.add_argument("--skip-done", action="store_true",
+                    help="do not run again a code and thread count that already ran successfully")
     a = ap.parse_args()
     a.inputs = os.path.abspath(os.path.join(a.inputs, a.case))
     a.results = os.path.abspath(os.path.join(a.results, a.case))
@@ -156,6 +176,9 @@ def main():
 
     timing_path = os.path.join(a.results, "timing.csv")
     new = not os.path.exists(timing_path)
+    done = set()
+    if not new:
+        done = {(r["code"], int(r["threads"])) for r in csv.DictReader(open(timing_path)) if r.get("ok") == "True"}
     exe = fluka_build(a) if "fluka" in codes else None
     with open(timing_path, "a", newline="") as f:
         w = csv.writer(f)
@@ -164,14 +187,22 @@ def main():
         for code in codes:
             for t in counts:
                 out = os.path.join(a.results, f"{code}_t{t}")
+                if a.skip_done and (code, t) in done:
+                    print(f"{code}: already done with {t} thread(s)/process(es), skipped (--skip-done)")
+                    continue
                 print(f"{code}: {n:.3g} decays, {t} thread(s)/process(es) -> {out}")
                 runner = {"guaraci": guaraci, "gate": gate, "egsnrc": egsnrc}.get(code)
-                if code == "fluka":
-                    wall, ok = fluka(a, n, t, out, exe)
-                elif runner:
-                    wall, ok = runner(a, n, t, out)
-                else:
-                    print(f"    unknown code `{code}` (guaraci, gate, egsnrc, fluka)")
+                try:
+                    if code == "fluka":
+                        wall, ok = fluka(a, n, t, out, exe)
+                    elif runner:
+                        wall, ok = runner(a, n, t, out)
+                    else:
+                        print(f"    unknown code `{code}` (guaraci, gate, egsnrc, fluka)")
+                        continue
+                except FileNotFoundError as e:
+                    # a program of this code is missing: go on with the others
+                    print(f"    {code}: {e.strerror}: {e.filename}; skipped")
                     continue
                 if wall is None:
                     continue
