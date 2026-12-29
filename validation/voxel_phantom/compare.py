@@ -110,6 +110,9 @@ def egsnrc(path, ph, mass):
         nx, ny, nz = (int(t) for t in tok[:3])
         start = 3 + (nx + 1) + (ny + 1) + (nz + 1)
         n = nx * ny * nz
+        if len(tok) < start + n:
+            print(f"EGSnrc: {f} holds fewer values than the grid; skipped")
+            continue
         runs.append(np.array(tok[start:start + n], np.float64))
     if not runs:
         return {}
@@ -127,9 +130,13 @@ def fluka(path, ph, mass, per_decay):
             continue
         text = open(f[0]).read()
         m = re.search(r"Data follow in a [^\n]*\n", text)
-        vals = np.array(text[m.end():].split()[:n] if m else [], np.float64)
+        # only the numbers: text lines follow the marker too
+        # (e.g. "accurate deposition along the tracks requested")
+        body = text[m.end():] if m else ""
+        vals = np.array(re.findall(r"-?\d\.\d+E[-+]\d+", body, re.I)[:n], np.float64)
         if len(vals) != n:
-            print(f"FLUKA: could not read the grid of {f[0]}")
+            head = "\n".join(body.splitlines()[:5])
+            print(f"FLUKA: read {len(vals)} values from {f[0]}, the grid has {n}; skipped. After the marker:\n{head}")
             continue
         edep = vals * vol * 1e3 * per_decay                        # MeV per decay
         runs.append(np.where(mass > 0, edep * MEV_J / np.maximum(mass, 1e-30), 0.0))
