@@ -785,3 +785,49 @@ fn stabin_electron_spheres_full() {
         devs.len()
     );
 }
+
+/// The β spectra of the transport against the library itself: for each
+/// emitter, the mean energies of its branches (from the Fermi function) plus
+/// its conversion and Auger lines must give the mean electron energy per
+/// decay of the ENDF file (which counts β⁻, β⁺ and the discrete electrons),
+/// within 1.5 %. Two known exceptions, within 4 %: Cu-67, whose branches
+/// are ~3 % below the means of ENSDF (which uses a measured shape, not the
+/// allowed one), and Cs-137, where the sum is close to ENSDF (188 keV) and
+/// the ENDF value itself (179 keV) is the low one.
+#[test]
+fn beta_spectra_match_the_library_mean_energy() {
+    use guaraci_core::electron::BetaSpectrum;
+    use guaraci_data::decay::BetaKind;
+    let Some((_, decay)) = data() else { return };
+    for name in [
+        "Lu-177", "I-131", "Y-90", "Sr-90", "P-32", "Cu-67", "Sm-153", "Re-188", "Ho-166", "Ga-68", "F-18", "Bi-213",
+        "Pb-211", "Bi-211", "Tl-209", "Pb-209", "Tl-207", "Cs-137",
+    ] {
+        let tolerance = if matches!(name, "Cu-67" | "Cs-137") {
+            0.04
+        } else {
+            0.015
+        };
+        let id = guaraci_data::NuclideId::parse(name).unwrap();
+        let n = decay.get(&id).unwrap_or_else(|| panic!("{name}"));
+        let betas: f64 = n
+            .betas
+            .iter()
+            .map(|b| {
+                let positron = b.kind == BetaKind::Plus;
+                let zd = if positron { id.z - 1 } else { id.z + 1 };
+                b.intensity * BetaSpectrum::new(b.endpoint, zd, id.a, positron, b.forbiddenness).mean
+            })
+            .sum();
+        let lines: f64 = n.electrons.iter().map(|l| l.energy * l.intensity).sum();
+        let dev = (betas + lines) / n.mean_electron_energy - 1.0;
+        eprintln!(
+            "{name:>7}: β {:.2} keV + lines {:.2} keV vs ENDF {:.2} keV ({:+.2} %)",
+            betas * 1e3,
+            lines * 1e3,
+            n.mean_electron_energy * 1e3,
+            dev * 100.0
+        );
+        assert!(dev.abs() < tolerance, "{name}: {:+.2} %", dev * 100.0);
+    }
+}

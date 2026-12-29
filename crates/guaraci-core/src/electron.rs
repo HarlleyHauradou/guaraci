@@ -1328,15 +1328,81 @@ pub struct BetaSpectrum {
     pub mean: f64,
 }
 
+/// ln Γ(z) for complex z (Lanczos, g = 7, 9 terms; |error| < 1e-13).
+fn ln_gamma_complex(re: f64, im: f64) -> (f64, f64) {
+    const G: f64 = 7.0;
+    const C: [f64; 9] = [
+        0.999_999_999_999_809_9,
+        676.520_368_121_885_1,
+        -1_259.139_216_722_402_8,
+        771.323_428_777_653_1,
+        -176.615_029_162_140_6,
+        12.507_343_278_686_905,
+        -0.138_571_095_265_720_12,
+        9.984_369_578_019_572e-6,
+        1.505_632_735_149_311_6e-7,
+    ];
+    // complex helpers on (re, im)
+    let ln = |a: f64, b: f64| ((a * a + b * b).sqrt().ln(), b.atan2(a));
+    let div = |a: f64, b: f64, c: f64, d: f64| {
+        let n = c * c + d * d;
+        ((a * c + b * d) / n, (b * c - a * d) / n)
+    };
+    if re < 0.5 {
+        // reflection: ln Γ(z) = ln π − ln sin(πz) − ln Γ(1 − z)
+        let (sr, si) = (
+            (std::f64::consts::PI * re).sin() * (std::f64::consts::PI * im).cosh(),
+            (std::f64::consts::PI * re).cos() * (std::f64::consts::PI * im).sinh(),
+        );
+        let (lr, li) = ln(sr, si);
+        let (gr, gi) = ln_gamma_complex(1.0 - re, -im);
+        return (std::f64::consts::PI.ln() - lr - gr, -li - gi);
+    }
+    let (zr, zi) = (re - 1.0, im);
+    let (mut xr, mut xi) = (C[0], 0.0);
+    for (k, &c) in C.iter().enumerate().skip(1) {
+        let (qr, qi) = div(c, 0.0, zr + k as f64, zi);
+        xr += qr;
+        xi += qi;
+    }
+    let (tr, ti) = (zr + G + 0.5, zi);
+    let (ltr, lti) = ln(tr, ti);
+    let (lxr, lxi) = ln(xr, xi);
+    // 0.5 ln 2π + (z + 0.5) ln t − t + ln x
+    let (ar, ai) = (zr + 0.5, zi);
+    (
+        0.5 * (2.0 * std::f64::consts::PI).ln() + ar * ltr - ai * lti - tr + lxr,
+        ar * lti + ai * ltr - ti + lxi,
+    )
+}
+
+/// Generalised Fermi function of a point nucleus of radius `r` (units of
+/// ħ/mₑc), for the electron partial wave k (Behrens and Bühring), without
+/// the factors that do not depend on the energy:
+/// F_(k−1) ∝ (2pR)^(2(γ_k−k)) e^(πη) |Γ(γ_k + iη)|² / Γ(2γ_k + 1)²,
+/// γ_k = √(k² − (αZ)²), η = ±αZW/p. F₀ (k = 1) is the usual Fermi function.
+fn fermi_k(k: u32, z: f64, w: f64, p: f64, r: f64, positron: bool) -> f64 {
+    let k = k as f64;
+    let gamma = (k * k - (ALPHA * z).powi(2)).max(0.0).sqrt();
+    let eta = if positron { -1.0 } else { 1.0 } * ALPHA * z * w / p;
+    let (lg, _) = ln_gamma_complex(gamma, eta);
+    let (lg2, _) = ln_gamma_complex(2.0 * gamma + 1.0, 0.0);
+    (2.0 * (gamma - k) * (2.0 * p * r).ln() + std::f64::consts::PI * eta + 2.0 * lg - 2.0 * lg2).exp()
+}
+
 impl BetaSpectrum {
-    /// Allowed (or first-forbidden unique, `forbiddenness == 2`) shape with the
-    /// Fermi function in the usual relativistic approximation
-    /// F ∝ 2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), γ₀ = √(1 − (αZ)²).
-    /// `z_daughter` is the charge of the daughter nucleus; `positron` selects β⁺.
-    pub fn new(endpoint: f64, z_daughter: u32, positron: bool, forbiddenness: u8) -> BetaSpectrum {
+    /// β spectrum of one branch, with the relativistic Fermi function F₀ of
+    /// a point nucleus (`fermi_k`). Allowed transitions have no shape factor;
+    /// first-forbidden unique ones (`forbiddenness == 2`) have q² + λ₂p², with
+    /// λ₂ = F₁/F₀ normalised to 1 for Z → 0, and the nuclear radius
+    /// R = 1.2 A^(1/3) fm. `z_daughter` is the charge of the daughter nucleus,
+    /// `mass_number` its A; `positron` selects β⁺.
+    pub fn new(endpoint: f64, z_daughter: u32, mass_number: u32, positron: bool, forbiddenness: u8) -> BetaSpectrum {
         let n = 400;
         let w0 = endpoint / ELECTRON_MASS + 1.0;
-        let gamma0 = (1.0 - (ALPHA * z_daughter as f64).powi(2)).max(0.0).sqrt();
+        let z = z_daughter as f64;
+        // nuclear radius in units of the reduced Compton wavelength (386.159 fm)
+        let r = 1.2 * (mass_number.max(1) as f64).cbrt() / 386.159_267_96;
         let density = |t: f64| -> f64 {
             let w = t / ELECTRON_MASS + 1.0;
             let p = (w * w - 1.0).max(0.0).sqrt();
@@ -1344,10 +1410,22 @@ impl BetaSpectrum {
                 return 0.0;
             }
             let q = (w0 - w).max(0.0);
-            let eta = if positron { -1.0 } else { 1.0 } * ALPHA * z_daughter as f64 * w / p;
-            let x = 2.0 * std::f64::consts::PI * eta;
-            let fermi = if x.abs() < 1e-8 { 1.0 } else { x / (1.0 - (-x).exp()) } * p.powf(2.0 * (gamma0 - 1.0));
-            let shape = if forbiddenness == 2 { p * p + q * q } else { 1.0 };
+            let fermi = if z_daughter == 0 {
+                1.0
+            } else {
+                fermi_k(1, z, w, p, r, positron)
+            };
+            let shape = if forbiddenness == 2 {
+                // λ₂ = F₁/F₀; at Z = 0 the ratio is Γ(2)²Γ(3)²/(Γ(1)²Γ(5)²) = 1/144
+                let lambda2 = if z_daughter == 0 {
+                    1.0
+                } else {
+                    144.0 * fermi_k(2, z, w, p, r, positron) / fermi
+                };
+                q * q + lambda2 * p * p
+            } else {
+                1.0
+            };
             fermi * p * w * q * q * shape
         };
         let energies: Vec<f64> = (0..=n).map(|i| endpoint * i as f64 / n as f64).collect();
@@ -1665,11 +1743,45 @@ mod tests {
     }
 
     #[test]
-    fn beta_spectrum_i131_main_branch() {
-        // I-131 main branch: endpoint 606.3 keV, daughter Xe (Z = 54);
-        // mean energy of this branch ≈ 191.6 keV (ENSDF/NNDC)
-        let s = BetaSpectrum::new(0.6063, 54, false, 1);
-        assert!((s.mean - 0.1916).abs() < 0.006, "{}", s.mean);
+    fn beta_spectrum_mean_energies() {
+        // mean energy of the branch (ENSDF/NNDC): I-131 main branch (606.3 keV,
+        // daughter Xe, Z = 54) and the three Lu-177 branches (daughter Hf, Z = 72),
+        // where the approximate Fermi function was 6-10 % low
+        for (endpoint, z, a, mean) in [
+            (0.6063, 54, 131, 0.19158),
+            (0.4983, 72, 177, 0.14935),
+            (0.3848, 72, 177, 0.11169),
+            (0.1764, 72, 177, 0.04766),
+        ] {
+            let s = BetaSpectrum::new(endpoint, z, a, false, 1);
+            assert!(
+                (s.mean / mean - 1.0).abs() < 0.005,
+                "{endpoint} MeV: {} vs {mean}",
+                s.mean
+            );
+        }
+        // first-forbidden unique: Y-90 (2280.1 keV, daughter Zr) and Sr-90
+        // (545.9 keV, daughter Y), mean 932.4 and 195.8 keV
+        for (endpoint, z, a, mean) in [(2.2801, 40, 90, 0.9324), (0.5459, 39, 90, 0.1958)] {
+            let s = BetaSpectrum::new(endpoint, z, a, false, 2);
+            assert!(
+                (s.mean / mean - 1.0).abs() < 0.006,
+                "{endpoint} MeV: {} vs {mean}",
+                s.mean
+            );
+        }
+    }
+
+    #[test]
+    fn complex_ln_gamma() {
+        // real axis: ln Γ(5) = ln 24, ln Γ(0.5) = ln √π
+        assert!((ln_gamma_complex(5.0, 0.0).0 - 24f64.ln()).abs() < 1e-12);
+        assert!((ln_gamma_complex(0.5, 0.0).0 - 0.5 * std::f64::consts::PI.ln()).abs() < 1e-12);
+        // |Γ(1 + iy)|² = πy / sinh(πy)
+        for y in [0.3, 2.0, 8.0] {
+            let exact = (std::f64::consts::PI * y / (std::f64::consts::PI * y).sinh()).ln();
+            assert!((2.0 * ln_gamma_complex(1.0, y).0 - exact).abs() < 1e-11, "{y}");
+        }
     }
 
     #[test]

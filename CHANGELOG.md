@@ -2,6 +2,22 @@
 
 All notable changes to Guaraci. The release notes on GitHub have the full text of each version.
 
+## [Unreleased]
+
+### Fixed
+
+- **β spectra:** the relativistic Fermi function of a point nucleus,
+  e^(πη)|Γ(γ₀ + iη)|², replaces the approximation 2πη/(1 − e^(−2πη)), which
+  counted the low-energy Coulomb enhancement twice for heavy daughters.
+  First-forbidden unique branches get the shape factor q² + λ₂p².
+  - Mean β energies were 6–10 % low for Lu-177 and 1–3 % low for I-131, and
+    1.6 % high for Y-90. They now agree with ENSDF within 0.6 %.
+  - The mean electron energy per decay agrees with ENDF/B-VIII.0 within 1 %
+    for 16 of 18 emitters (Cu-67 −3.2 %, Cs-137 +3.7 %).
+  - Every result with β emitters changes. The absorbed dose to the liver of
+    the ICRP adult male from Lu-177 in the liver goes up 6 %, to within
+    0.7 % of GATE.
+
 ## [0.3.0] — 2026-12-23
 
 Version 0.3.0 completes the physics of photons, electrons and positrons, adds alpha particles, and follows radioactive decay chains. Every stage was cross-validated against GATE 10, EGSnrc and FLUKA, or against the subset that simulates the physics in question.

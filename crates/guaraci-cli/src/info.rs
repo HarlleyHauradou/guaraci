@@ -118,7 +118,7 @@ pub fn run(cmd: InfoCommand) -> Result<(), ()> {
                     (
                         b.intensity,
                         positron,
-                        BetaSpectrum::new(b.endpoint, zd, positron, b.forbiddenness),
+                        BetaSpectrum::new(b.endpoint, zd, id.a, positron, b.forbiddenness),
                     )
                 })
                 .collect();

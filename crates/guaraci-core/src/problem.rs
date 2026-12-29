@@ -1066,7 +1066,7 @@ impl Problem {
                                     let positron = b.kind == BetaKind::Plus;
                                     let zd = if positron { m.id.z.saturating_sub(1) } else { m.id.z + 1 };
                                     BetaEmitter {
-                                        spectrum: BetaSpectrum::new(b.endpoint, zd, positron, b.forbiddenness),
+                                        spectrum: BetaSpectrum::new(b.endpoint, zd, m.id.a, positron, b.forbiddenness),
                                         intensity: w * b.intensity,
                                         positron,
                                     }
