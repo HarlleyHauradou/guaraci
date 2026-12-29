@@ -63,6 +63,30 @@ msgstr ""
 msgid "`epdl97`"
 msgstr ""
 
+msgid "`icrp110`"
+msgstr ""
+
+msgid "adult reference phantoms (ICRP Publication 110)"
+msgstr "fantomas de referência adultos (Publicação 110 da ICRP)"
+
+msgid "ICRP"
+msgstr ""
+
+msgid "automatic (2 MB)"
+msgstr "automático (2 MB)"
+
+msgid "`icrp143`"
+msgstr ""
+
+msgid "paediatric reference phantoms (ICRP Publication 143)"
+msgstr "fantomas de referência pediátricos (Publicação 143 da ICRP)"
+
+msgid "automatic (51 MB; 530 MB once converted)"
+msgstr "automático (51 MB; 530 MB depois de convertido)"
+
+msgid "`guaraci data install phantoms` installs both phantom libraries. The first simulation with `shape = phantom` downloads the one it needs. The phantoms are © ICRP and are not redistributed: Guaraci downloads them on your machine."
+msgstr "`guaraci data install phantoms` instala as duas bibliotecas de fantomas. A primeira simulação com `shape = phantom` baixa a que precisar. Os fantomas são © ICRP e não são redistribuídos: o Guaraci os baixa na sua máquina."
+
 msgid "The IAEA website blocks automatic downloads. For EPICS2017 and EPDL97, download the file with a web browser and install it with:"
 msgstr "O site da IAEA bloqueia downloads automáticos. Para EPICS2017 e EPDL97, baixe o arquivo pelo navegador e instale com:"
 

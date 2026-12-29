@@ -31,6 +31,12 @@ guaraci data install endfb8
 | `endfb8` (default) | photon interactions, radioactive decay, electron interactions and atomic relaxation | NNDC/BNL, ENDF/B-VIII.0 | automatic (36 MB + 14 MB + 9 MB + 3 MB) |
 | `epics2017` | photon interactions | IAEA | manual |
 | `epdl97` | photon interactions | IAEA | manual |
+| `icrp110` | adult reference phantoms (ICRP Publication 110) | ICRP | automatic (2 MB) |
+| `icrp143` | paediatric reference phantoms (ICRP Publication 143) | ICRP | automatic (51 MB; 530 MB once converted) |
+
+`guaraci data install phantoms` installs both phantom libraries. The first
+simulation with `shape = phantom` downloads the one it needs. The phantoms
+are © ICRP and are not redistributed: Guaraci downloads them on your machine.
 
 The IAEA website blocks automatic downloads. For EPICS2017 and EPDL97,
 download the file with a web browser and install it with:

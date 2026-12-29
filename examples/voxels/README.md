@@ -16,6 +16,7 @@ guaraci image info spect.mha
 | `ct_beam.gci` | CT in HU → tissues and densities (Schneider et al. 2000); a 200 keV point source | `ct_beam_results/dose.nii.gz` opened over `ct.mha` (3D Slicer, ITK-SNAP): it lies on the CT without moving; less dose beyond the spine, more reach through the lungs |
 | `organs_lu177.gci` | label map with organs; Lu-177 in the liver; `cumulated_activity` | `organs.csv`: the liver gets by far the largest dose (about 210 Gy, since the whole 7.4 GBq is placed in the liver and never leaves it); `dvh.csv`: every column starts at 1 and falls |
 | `spect_lu177.gci` | activity map on 8 mm voxels over the 4 mm CT | no warning about activity outside the patient; in `dose.nii.gz` the kidneys (activity 30) are about 3 times hotter than the liver (activity 10) |
+| `icrp_am_lu177.gci` | the ICRP adult male reference phantom (downloaded from www.icrp.org on first use); Lu-177 in the liver and the kidneys | `organs.csv`: kidneys and liver far above the other organs; the masses equal the ICRP reference masses (liver 1.80 kg, kidneys 0.31 kg); a warning reminds that spongiosa is not red marrow |
 | `saf.gci` | specific absorbed fractions, 100 keV photons in the liver | `saf.csv`: liver ← liver is the largest SAF |
 
 ```bash

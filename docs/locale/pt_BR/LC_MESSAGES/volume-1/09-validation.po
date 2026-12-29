@@ -573,6 +573,18 @@ msgstr "fatias de tecido mole, pulmão e osso a partir de unidades Hounsfield d�
 msgid "the electron tables of a density bin derived from another bin of the same tissue equal those built from scratch to 10⁻⁹."
 msgstr "as tabelas de elétrons de uma faixa de densidade derivada de outra faixa do mesmo tecido são iguais às montadas do zero, até 10⁻⁹."
 
+msgid "**ICRP reference phantoms:**"
+msgstr "**Fantomas de referência da ICRP:**"
+
+msgid "**Adult male and female:** the masses of liver, brain, kidneys, spleen, thyroid, lungs and pancreas equal the reference masses within 1 %."
+msgstr "**Homem e mulher adultos:** as massas de fígado, cérebro, rins, baço, tireoide, pulmões e pâncreas são iguais às massas de referência dentro de 1 %."
+
+msgid "**Newborn male:** they equal the segmented masses of Publication 143, Table 4.2. The lungs have the 97.1 cm³ of the table; at the density of the revised files (0.591 g/cm³ for the tissue) that is 58.1 g, where the table says 60.0 g."
+msgstr "**Recém-nascido masculino:** elas são iguais às massas segmentadas da Publicação 143, Tabela 4.2. Os pulmões têm os 97,1 cm³ da tabela; na densidade dos arquivos revisados (0,591 g/cm³ para o tecido) isso dá 58,1 g, onde a tabela diz 60,0 g."
+
+msgid "**A group** (`kidneys`) gets exactly the sum of its members."
+msgstr "**Um grupo** (`kidneys`) recebe exatamente a soma dos seus membros."
+
 msgid "**Organs and sources in voxels:**"
 msgstr "**Órgãos e fontes em voxels:**"
 

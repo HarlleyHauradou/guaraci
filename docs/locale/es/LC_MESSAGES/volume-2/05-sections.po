@@ -321,6 +321,12 @@ msgstr ""
 msgid "`image`, `materials`, `format` (see below)"
 msgstr "`image`, `materials`, `format` (véase abajo)"
 
+msgid "`phantom`"
+msgstr ""
+
+msgid "`phantom` (see below)"
+msgstr "`phantom` (véase abajo)"
+
 msgid "Voxelised volumes"
 msgstr "Volúmenes voxelizados"
 
@@ -374,6 +380,33 @@ msgstr "centro de la caja de la imagen (por defecto `[0, 0, 0]`)"
 
 msgid "An organ map, with sources and doses by organ:"
 msgstr "Un mapa de órganos, con fuentes y dosis por órgano:"
+
+msgid "ICRP reference phantoms"
+msgstr "Maniquíes de referencia de la ICRP"
+
+msgid "The phantoms are:"
+msgstr "Los maniquíes son:"
+
+msgid "`icrp110_male` and `icrp110_female`: adults, ICRP Publication 110;"
+msgstr "`icrp110_male` e `icrp110_female`: adultos, Publicación 110 de la ICRP;"
+
+msgid "`icrp143_newborn_male`, `icrp143_1y_female`, ..., `icrp143_15y_female`: children, ICRP Publication 143. The ages are `newborn`, `1y`, `5y`, `10y` and `15y`, each `male` or `female`."
+msgstr "`icrp143_newborn_male`, `icrp143_1y_female`, ..., `icrp143_15y_female`: niños, Publicación 143 de la ICRP. Las edades son `newborn`, `1y`, `5y`, `10y` y `15y`, cada una `male` o `female`."
+
+msgid "The phantom brings its own tissues and organs:"
+msgstr "El maniquí trae sus propios tejidos y órganos:"
+
+msgid "**Organs:** each organ of the ICRP list is named in lower case with `_`, for example `liver`, `kidney_left_cortex` and `lung_right_tissue`."
+msgstr "**Órganos:** cada órgano de la lista de la ICRP recibe el nombre en minúsculas con `_`, por ejemplo `liver`, `kidney_left_cortex` y `lung_right_tissue`."
+
+msgid "**Groups:** groups such as `kidneys`, `lungs`, `colon_wall` and `skeleton` can be used wherever an organ can (Volume I, chapter 10)."
+msgstr "**Grupos:** grupos como `kidneys`, `lungs`, `colon_wall` y `skeleton` pueden usarse dondequiera que pueda usarse un órgano (Volumen I, capítulo 10)."
+
+msgid "**Sources and probes:** `in = liver` places a source in an organ or a group. `organ_dose` and `dvh` take the same names."
+msgstr "**Fuentes y probes:** `in = liver` coloca una fuente en un órgano o en un grupo. `organ_dose` y `dvh` aceptan los mismos nombres."
+
+msgid "**Placement:** the box of the phantom is centred at `center`, like other volumes. The dose maps on its voxels are written in the phantom's own frame, with the corner of the first voxel at the origin."
+msgstr "**Posición:** la caja del maniquí queda centrada en `center`, como los demás volúmenes. Los mapas de dosis en sus vóxeles se escriben en el sistema del propio maniquí, con la esquina del primer vóxel en el origen."
 
 msgid "CT images"
 msgstr "Imágenes de TC"

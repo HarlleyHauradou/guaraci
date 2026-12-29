@@ -175,8 +175,69 @@ outside the volume, a warning gives the fraction.
   from such a dose grid. For each dose D it gives the fraction of the
   organ's voxels with a dose of at least D.
 
+## ICRP reference phantoms
+
+Module `phantom.rs` of `guaraci-data`. Twelve reference computational
+phantoms:
+
+| Name | Phantom | Voxels | Voxel size (mm) |
+|---|---|---|---|
+| `icrp110_male`, `icrp110_female` | adult male and female (Publication 110) | 254 × 127 × 222, 299 × 137 × 348 | 2.137 × 2.137 × 8.0, 1.775 × 1.775 × 4.84 |
+| `icrp143_newborn_male`, `_female` | newborn (Publication 143) | 345 × 211 × 716 | 0.663 × 0.663 × 0.663 |
+| `icrp143_1y_male`, `_female` | 1 year | 393 × 248 × 546 | 0.663 × 0.663 × 1.400 |
+| `icrp143_5y_male`, `_female` | 5 years | 419 × 230 × 572 | 0.850 × 0.850 × 1.928 |
+| `icrp143_10y_male`, `_female` | 10 years | 419 × 226 × 576 | 0.990 × 0.990 × 2.425 |
+| `icrp143_15y_male` | 15 years, male | 407 × 225 × 586 | 1.250 × 1.250 × 2.832 |
+| `icrp143_15y_female` | 15 years, female | 401 × 236 × 571 | 1.200 × 1.200 × 2.828 |
+
+The sizes come from Publication 110 (Table 3) and Publication 143
+(Table 4.1): the archives do not carry them.
+
+**Files.** Each phantom has:
+
+- an array of organ identification numbers (text in Publication 110, one
+  byte per voxel in 143);
+- the list of organs, with the medium and density of each;
+- the list of media, with their elemental mass fractions.
+
+The array runs column by column (right to left of the body), then row by
+row (front to back), then slice by slice (toes to vertex). This is the
+patient frame LPS already, so no reordering is needed.
+
+**Materials.** Each organ has a medium and a density of its own. The
+materials of a phantom are the distinct (medium, density) pairs, about 50
+for an adult. The air outside the body is the phantom's air medium at
+0.001205 g/cm³. Since many pairs share a medium, the electron tables are
+mostly derived from one another (see *Materials at several densities*).
+
+**Organs and groups.** Each organ is named after the ICRP list, in lower
+case with words joined by `_`: `liver`, `kidney_left_cortex`,
+`lung_right_tissue`. Groups gather several organs, and their dose is the
+mean over the mass of their members:
+
+- `kidneys`, `lungs`, `adrenals`, `breasts`, `eyes`, `eye_lenses`,
+  `salivary_glands`, `testes`, `ovaries`, `ureters`;
+- `skin`, `muscle`, `lymphatic_nodes`, `blood_vessels`, `cartilage`,
+  `residual_tissue`, `colon_wall`;
+- `cortical_bone`, `spongiosa`, `medullary_cavities` and `skeleton`
+  (the three together).
+
+**End slices of Publication 110.** The arrays carry skin with an ID of
+its own (141) on the first and last slices, "to be used or neglected". It is
+kept as the organ `skin_top_and_bottom_slices`, with the medium and density
+of the skin, and it is part of the group `skin`.
+
+**Check.** The organ masses of the adult phantoms equal the reference
+masses (liver 1800 g and 1400 g, brain 1450 g and 1300 g, kidneys 310 g and
+275 g...). Those of the children equal the masses of the segmented phantoms
+in Table 4.2 of Publication 143.
+
 ## Limitations
 
 - Voxelised volumes cannot hold other volumes.
+- **Skeleton of the phantoms:** the dose to spongiosa and medullary cavities
+  is not the dose to the red bone marrow or to the endosteum. The skeletal
+  dose response functions of ICRP Publication 116 are not applied, and
+  `organ_dose` warns when it scores those regions.
 - The voxels of an organ count with equal volume in a DVH, which is a
   volume histogram, not a mass histogram.

@@ -30,6 +30,13 @@ format is converted again on first use.
 | ENDF/B-VIII.0 decay | `ENDF-B-VIII.0_decay.zip` (14 173 710 B) | `9087395f…f8d03d5e`[^sha] |
 | ENDF/B-VIII.0 electrons | `ENDF-B-VIII.0_electrons.zip` (9 060 819 B) | `98f5ce1e…e694c5d4`[^sha] |
 | ENDF/B-VIII.0 atomic relaxation | `ENDF-B-VIII.0_atomic_relax.zip` (2 851 827 B) | `e8a30b41…388b86fc6`[^sha] |
+| ICRP Publication 110 phantoms | `V1.2.zip` (2 089 019 B) | `91956c95…f77808eb`[^sha] |
+| ICRP Publication 143 phantoms | `sj-zip-1-ani-49-1.zip` (51 224 836 B) | `a0a88dad…dd549ccc1`[^sha] |
+
+The reference phantoms of the ICRP (© ICRP) are downloaded from
+www.icrp.org like the ENDF libraries. Each phantom is written to a file of
+its own, `<GUARACI_DATA>/icrp110/icrp110_male.bin` for example (format
+version 1); see [chapter 10](10-voxels.md).
 
 [^sha]: The full values are in `crates/guaraci-data/src/library.rs`.
 

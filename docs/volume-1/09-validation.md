@@ -185,6 +185,16 @@ and that the safety never exceeds the distance to another material.
 - the electron tables of a density bin derived from another bin of the
   same tissue equal those built from scratch to 10⁻⁹.
 
+**ICRP reference phantoms:**
+
+- **Adult male and female:** the masses of liver, brain, kidneys, spleen,
+  thyroid, lungs and pancreas equal the reference masses within 1 %.
+- **Newborn male:** they equal the segmented masses of Publication 143,
+  Table 4.2. The lungs have the 97.1 cm³ of the table; at the density of the
+  revised files (0.591 g/cm³ for the tissue) that is 58.1 g, where the table
+  says 60.0 g.
+- **A group** (`kidneys`) gets exactly the sum of its members.
+
 **Organs and sources in voxels:**
 
 - a source in an organ emits only from its voxels, uniformly;

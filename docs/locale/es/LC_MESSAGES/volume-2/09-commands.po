@@ -57,8 +57,14 @@ msgstr "bibliotecas disponibles e instaladas"
 msgid "`guaraci data install <library>`"
 msgstr ""
 
-msgid "downloads, checks and converts a library"
-msgstr "descarga, verifica y convierte una biblioteca"
+msgid "downloads, checks and converts a library (`endfb8`, `icrp110`, `icrp143`)"
+msgstr "descarga, comprueba y convierte una biblioteca (`endfb8`, `icrp110`, `icrp143`)"
+
+msgid "`guaraci data install phantoms`"
+msgstr ""
+
+msgid "both ICRP phantom libraries"
+msgstr "las dos bibliotecas de maniquíes de la ICRP"
 
 msgid "`guaraci data install <lib> --kind <photoatomic|decay|electron|relaxation> --from <file>`"
 msgstr ""

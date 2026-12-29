@@ -64,6 +64,7 @@ Dimensions of each shape:
 | `cylinder` | `radius`, `height` (axis along z) |
 | `ellipsoid` | `semi_axes` (semi-axes along x, y, z) |
 | `voxels` | `image`, `materials`, `format` (see below) |
+| `phantom` | `phantom` (see below) |
 
 ### Voxelised volumes
 
@@ -95,6 +96,33 @@ image = "phantom.nii.gz"
 materials = { 0 = Air, 1 = Tissue_Soft_ICRP, 2 = Tissue_Soft_ICRP, 3 = Bone_Cortical }
 organs = { 1 = liver, 2 = kidneys, 3 = skeleton }
 ```
+
+### ICRP reference phantoms
+
+```gci
+[volume body]
+shape = phantom
+phantom = icrp110_male
+```
+
+The phantoms are:
+
+- `icrp110_male` and `icrp110_female`: adults, ICRP Publication 110;
+- `icrp143_newborn_male`, `icrp143_1y_female`, ..., `icrp143_15y_female`:
+  children, ICRP Publication 143. The ages are `newborn`, `1y`, `5y`, `10y`
+  and `15y`, each `male` or `female`.
+
+The phantom brings its own tissues and organs:
+
+- **Organs:** each organ of the ICRP list is named in lower case with `_`,
+  for example `liver`, `kidney_left_cortex` and `lung_right_tissue`.
+- **Groups:** groups such as `kidneys`, `lungs`, `colon_wall` and
+  `skeleton` can be used wherever an organ can (Volume I, chapter 10).
+- **Sources and probes:** `in = liver` places a source in an organ or a
+  group. `organ_dose` and `dvh` take the same names.
+- **Placement:** the box of the phantom is centred at `center`, like other
+  volumes. The dose maps on its voxels are written in the phantom's own
+  frame, with the corner of the first voxel at the origin.
 
 ### CT images
 

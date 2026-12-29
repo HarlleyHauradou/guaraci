@@ -1,0 +1,41 @@
+# Lu-177 in the liver and the kidneys of the ICRP adult male reference
+# phantom (ICRP Publication 110), with organ doses and dose-volume
+# histograms. The phantom is downloaded from www.icrp.org on first use
+# (or with `guaraci data install icrp110`).
+
+[run]
+histories = 1e6
+
+[world]
+material = Air
+size = [80, 50, 200] cm
+
+[volume body]
+shape = phantom
+phantom = icrp110_male
+
+# time-integrated activities of the two source organs (illustrative)
+[source liver]
+nuclide = Lu-177
+in = liver
+cumulated_activity = 3.0e4 MBq*h
+
+[source kidneys]
+nuclide = Lu-177
+in = kidneys
+cumulated_activity = 1.5e4 MBq*h
+
+[probe organs]
+type = organ_dose
+in = body
+organs = [liver, kidneys, spleen, lungs, pancreas, spongiosa]
+
+[probe dose]
+type = dose_grid
+in = body
+output = dose.nii.gz
+
+[probe dvh]
+type = dvh
+grid = dose
+organs = [liver, kidneys, spleen]
