@@ -1092,6 +1092,114 @@ msgstr "Os raios δ e os fótons de bremsstrahlung como eventos discretos: só c
 msgid "The `stabin_electron_spheres_selected` test, run with every `cargo test`, uses five cases with a tolerance of 3 % + the EGS4–MCNP difference + 3σ."
 msgstr "O teste `stabin_electron_spheres_selected`, rodado em todo `cargo test`, usa cinco casos com tolerância de 3 % + a diferença EGS4–MCNP + 3σ."
 
+msgid "Voxelised spheres (Stabin and Konijnenberg, 2000)"
+msgstr "Esferas voxelizadas (Stabin e Konijnenberg, 2000)"
+
+msgid "The same spheres, built as an organ of a label image with voxels of 4, 2, 1 and 0.5 mm (a voxel belongs to the sphere when its centre does), with the source `in = ball`. Physics and materials are those of the solid sphere, so the only difference left is the staircase surface of the voxels. Photons: 10, 100 and 1000 g at 30, 100 and 662 keV; electrons: 1 and 10 g at 1 and 4 MeV; 10⁶ histories per case (`validation/voxel_spheres/`)."
+msgstr "As mesmas esferas, montadas como um órgão de um mapa de rótulos com voxels de 4, 2, 1 e 0,5 mm (um voxel pertence à esfera quando o seu centro pertence), com a fonte `in = ball`. A física e os materiais são os da esfera sólida, então a única diferença que resta é a superfície em degraus dos voxels. Fótons: 10, 100 e 1000 g a 30, 100 e 662 keV; elétrons: 1 e 10 g a 1 e 4 MeV; 10⁶ histórias por caso (`validation/voxel_spheres/`)."
+
+msgid "Absorbed fraction of the voxelised sphere against the solid one:"
+msgstr "Fração absorvida da esfera voxelizada em relação à sólida:"
+
+msgid "4 mm"
+msgstr ""
+
+msgid "2 mm"
+msgstr ""
+
+msgid "photons, 10 g"
+msgstr "fótons, 10 g"
+
+msgid "+0.4 to +1.4 %"
+msgstr "+0,4 a +1,4 %"
+
+msgid "−1.8 to −2.3 %"
+msgstr "−1,8 a −2,3 %"
+
+msgid "−0.8 to +0.4 %"
+msgstr "−0,8 a +0,4 %"
+
+msgid "−0.3 to +0.7 %"
+msgstr "−0,3 a +0,7 %"
+
+msgid "photons, 100 g"
+msgstr "fótons, 100 g"
+
+msgid "−1.1 to −1.3 %"
+msgstr "−1,1 a −1,3 %"
+
+msgid "−0.3 to +0.1 %"
+msgstr "−0,3 a +0,1 %"
+
+msgid "−0.3 to +0.2 %"
+msgstr "−0,3 a +0,2 %"
+
+msgid "−0.1 to +0.6 %"
+msgstr "−0,1 a +0,6 %"
+
+msgid "photons, 1000 g"
+msgstr "fótons, 1000 g"
+
+msgid "−0.4 to −0.6 %"
+msgstr "−0,4 a −0,6 %"
+
+msgid "−0.1 to −0.2 %"
+msgstr "−0,1 a −0,2 %"
+
+msgid "0.0 to +0.1 %"
+msgstr "0,0 a +0,1 %"
+
+msgid "−0.1 to +0.1 %"
+msgstr "−0,1 a +0,1 %"
+
+msgid "electrons, 1 g, 1 MeV"
+msgstr "elétrons, 1 g, 1 MeV"
+
+msgid "−12.1 %"
+msgstr "−12,1 %"
+
+msgid "−4.6 %"
+msgstr "−4,6 %"
+
+msgid "electrons, 1 g, 4 MeV"
+msgstr "elétrons, 1 g, 4 MeV"
+
+msgid "−24.3 %"
+msgstr "−24,3 %"
+
+msgid "−3.6 %"
+msgstr "−3,6 %"
+
+msgid "electrons, 10 g, 1 MeV"
+msgstr "elétrons, 10 g, 1 MeV"
+
+msgid "−3.0 %"
+msgstr "−3,0 %"
+
+msgid "−1.5 %"
+msgstr "−1,5 %"
+
+msgid "−0.6 %"
+msgstr "−0,6 %"
+
+msgid "electrons, 10 g, 4 MeV"
+msgstr "elétrons, 10 g, 4 MeV"
+
+msgid "**Photons:** the deviation follows the volume of the voxelised sphere (×1.093 with 4 mm voxels and ×0.965 with 2 mm for the 10 g sphere), and is within 0.7 % with 0.5 mm voxels."
+msgstr "**Fótons:** o desvio acompanha o volume da esfera voxelizada (×1,093 com voxels de 4 mm e ×0,965 com 2 mm para a esfera de 10 g), e fica dentro de 0,7 % com voxels de 0,5 mm."
+
+msgid "**Electrons:** the staircase surface lets more electrons escape than the volume error alone suggests; the 1 g sphere (radius 6.2 mm) holds only a few voxels of 4 mm. The difference fades as the voxels shrink, to within 0.4 % at 0.5 mm."
+msgstr "**Elétrons:** a superfície em degraus deixa escapar mais elétrons do que o erro de volume sozinho sugere; a esfera de 1 g (raio de 6,2 mm) contém só alguns voxels de 4 mm. A diferença some à medida que os voxels diminuem, até ficar dentro de 0,4 % com 0,5 mm."
+
+msgid "The `voxelised_stabin_spheres_converge` test, run with every `cargo test`, checks one photon and one electron case: with 0.5 mm voxels within 1 % + 4σ of the solid sphere, and closer than with 2 mm voxels."
+msgstr "O teste `voxelised_stabin_spheres_converge`, rodado em todo `cargo test`, confere um caso de fótons e um de elétrons: com voxels de 0,5 mm, dentro de 1 % + 4σ da esfera sólida, e mais perto do que com voxels de 2 mm."
+
+msgid "![Voxelised spheres against solid spheres](../_static/validation/voxel_spheres.png)"
+msgstr "![Esferas voxelizadas em relação às esferas sólidas](../_static/validation/voxel_spheres.png)"
+
+msgid "Voxelised spheres against solid spheres"
+msgstr "Esferas voxelizadas em relação às esferas sólidas"
+
 msgid "Comparison with other codes"
 msgstr "Comparação com outros códigos"
 

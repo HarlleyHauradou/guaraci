@@ -405,6 +405,45 @@ Two corrections of this version came from this benchmark:
 The `stabin_electron_spheres_selected` test, run with every `cargo test`, uses
 five cases with a tolerance of 3 % + the EGS4–MCNP difference + 3σ.
 
+## Voxelised spheres (Stabin and Konijnenberg, 2000)
+
+The same spheres, built as an organ of a label image with voxels of 4, 2, 1
+and 0.5 mm (a voxel belongs to the sphere when its centre does), with the
+source `in = ball`. Physics and materials are those of the solid sphere, so
+the only difference left is the staircase surface of the voxels. Photons:
+10, 100 and 1000 g at 30, 100 and 662 keV; electrons: 1 and 10 g at 1 and
+4 MeV; 10⁶ histories per case (`validation/voxel_spheres/`).
+
+```bash
+GUARACI_TEST_DATA=~/.local/share/guaraci cargo test --release -p guaraci-cpu --test voxels voxel_spheres_full -- --ignored --nocapture
+```
+
+Absorbed fraction of the voxelised sphere against the solid one:
+
+| Case | 4 mm | 2 mm | 1 mm | 0.5 mm |
+|---|---|---|---|---|
+| photons, 10 g | +0.4 to +1.4 % | −1.8 to −2.3 % | −0.8 to +0.4 % | −0.3 to +0.7 % |
+| photons, 100 g | −1.1 to −1.3 % | −0.3 to +0.1 % | −0.3 to +0.2 % | −0.1 to +0.6 % |
+| photons, 1000 g | −0.4 to −0.6 % | −0.1 to −0.2 % | 0.0 to +0.1 % | −0.1 to +0.1 % |
+| electrons, 1 g, 1 MeV | −12.1 % | −4.6 % | −1.2 % | −0.3 % |
+| electrons, 1 g, 4 MeV | −24.3 % | −3.6 % | −0.1 % | −0.2 % |
+| electrons, 10 g, 1 MeV | −3.0 % | −1.5 % | −0.6 % | −0.2 % |
+| electrons, 10 g, 4 MeV | −0.4 % | +0.6 % | −0.2 % | +0.1 % |
+
+- **Photons:** the deviation follows the volume of the voxelised sphere
+  (×1.093 with 4 mm voxels and ×0.965 with 2 mm for the 10 g sphere), and is
+  within 0.7 % with 0.5 mm voxels.
+- **Electrons:** the staircase surface lets more electrons escape than the
+  volume error alone suggests; the 1 g sphere (radius 6.2 mm) holds only a
+  few voxels of 4 mm. The difference fades as the voxels shrink, to within
+  0.4 % at 0.5 mm.
+
+The `voxelised_stabin_spheres_converge` test, run with every `cargo test`,
+checks one photon and one electron case: with 0.5 mm voxels within 1 % + 4σ
+of the solid sphere, and closer than with 2 mm voxels.
+
+![Voxelised spheres against solid spheres](../_static/validation/voxel_spheres.png)
+
 ## Comparison with other codes
 
 The [vial benchmark](../examples.md) provides equivalent inputs for Guaraci,
