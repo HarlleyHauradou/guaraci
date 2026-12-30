@@ -123,7 +123,11 @@ pub fn read_photoatomic(file: &str, text: &str) -> Result<ElementPhoton, EndfErr
         x: t.x.iter().map(|e| e * 1e-6).collect(),
         y: t.y,
     };
-    let plain = |t: Tab1| Table { x: t.x, y: t.y };
+    // MF27 gives x = sin(θ/2)/λ in 1/Å; Guaraci uses 1/cm (x = E/hc · sin(θ/2))
+    let per_angstrom = |t: Tab1| Table {
+        x: t.x.iter().map(|x| x * 1e8).collect(),
+        y: t.y,
+    };
     // subshell photoelectric cross sections: MT = 533 + designator
     let mut photo_subshells = Vec::new();
     for mt in 534..=599 {
@@ -144,8 +148,8 @@ pub fn read_photoatomic(file: &str, text: &str) -> Result<ElementPhoton, EndfErr
         incoherent: ev_to_mev(tab(&secs, 23, 504, file)?),
         pair: ev_to_mev(tab(&secs, 23, 516, file)?),
         photoelectric: ev_to_mev(tab(&secs, 23, 522, file)?),
-        form_factor: plain(tab(&secs, 27, 502, file)?),
-        scattering_function: plain(tab(&secs, 27, 504, file)?),
+        form_factor: per_angstrom(tab(&secs, 27, 502, file)?),
+        scattering_function: per_angstrom(tab(&secs, 27, 504, file)?),
         photo_subshells,
     })
 }

@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 /// structs of that kind change (the data is then converted again).
 pub fn format_version(kind: Kind) -> u32 {
     match kind {
-        Kind::Photoatomic => 2,
+        Kind::Photoatomic => 3,
         Kind::Decay => 5,
         Kind::Electron => 6,
         Kind::Relaxation => 1,
