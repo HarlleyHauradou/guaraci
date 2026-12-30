@@ -61,6 +61,8 @@ version 1); see [chapter 10](10-voxels.md).
 | MF27 MT504 | incoherent scattering function S(x, Z) | same |
 
 - Energies are converted from eV to MeV.
+- The momentum transfer x of MF27 is given in Å⁻¹ and is converted to cm⁻¹
+  (× 10⁸), the unit of x = (E/hc) sin(θ/2) in the samplers.
 - The atomic mass comes from the AWR of the file: m = AWR × mₙ, with
   mₙ = 1.00866491595 u (CODATA 2018). No table of atomic masses is embedded.
 - Every table of ENDF/B-VIII.0 uses linear-linear interpolation (INT = 2). The

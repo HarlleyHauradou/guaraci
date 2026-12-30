@@ -879,8 +879,8 @@ msgstr "5×10⁵ histórias por caso; a incerteza estatística é tipicamente me
 msgid "The case-by-case results are in `validation/stabin2000_comparison.csv`. To reproduce:"
 msgstr "Os resultados caso a caso estão em `validation/stabin2000_comparison.csv`. Para reproduzir:"
 
-msgid "Deviation from the recommended value (selected masses; over the 231 cases, the mean deviation is +1.8 %, and 182 values lie between EGS4 and MCNP within the rounding of the table):"
-msgstr "Desvio em relação ao valor recomendado (massas selecionadas; nos 231 casos, o desvio médio é de +1,8 %, e 182 valores ficam entre o EGS4 e o MCNP, dentro do arredondamento da tabela):"
+msgid "Deviation from the recommended value (selected masses; over the 231 cases, the mean deviation is +3.0 %, and 102 values lie between EGS4 and MCNP within the rounding of the table):"
+msgstr "Desvio em relação ao valor recomendado (massas selecionadas; nos 231 casos, o desvio médio é de +3,0 %, e 102 valores ficam entre o EGS4 e o MCNP, dentro do arredondamento da tabela):"
 
 msgid "1 g"
 msgstr ""
@@ -1014,14 +1014,14 @@ msgstr "−3,2 %"
 msgid "Reading the results"
 msgstr "Leitura dos resultados"
 
-msgid "**From 80 keV to 2.75 MeV:** agreement within 0–5 %. The two reference codes differ from each other by up to about 6 % (as the paper points out, Table 3). The one exception, +11.9 % at 1 g and 2.75 MeV, is a value the paper gives with a single significant figure (0.004; EGS4 gives 0.005)."
-msgstr "**De 80 keV a 2,75 MeV:** concordância de 0 a 5 %. Os dois códigos de referência diferem entre si em até cerca de 6 % (como o próprio artigo aponta, Tabela 3). A única exceção, +11,9 % em 1 g e 2,75 MeV, é um valor que o artigo dá com um só algarismo significativo (0,004; o EGS4 dá 0,005)."
+msgid "**From 140 keV to 2.75 MeV:** agreement within 0–5 %. The two reference codes differ from each other by up to about 6 % (as the paper points out, Table 3). The one exception, +12.8 % at 1 g and 2.75 MeV, is a value the paper gives with a single significant figure (0.004; EGS4 gives 0.005)."
+msgstr "**De 140 keV a 2,75 MeV:** concordância de 0 a 5 %. Os dois códigos de referência diferem entre si em até cerca de 6 % (como o próprio artigo aponta, Tabela 3). A única exceção, +12,8 % em 1 g e 2,75 MeV, é um valor que o artigo dá com um só algarismo significativo (0,004; o EGS4 dá 0,005)."
 
-msgid "**Above 1 MeV, in small spheres: the effect of electron transport.** With the previous version, in which Compton electrons (up to ~2.5 MeV, with a range of ~1 cm in tissue) were deposited on the spot, Guaraci overestimated by +49 % at 1 g and 1460 keV and by +171 % at 1 g and 2.75 MeV. With the electrons transported, they escape from small spheres as in the reference codes, and the deviations fall to −0.8 % and +11.9 %. At 662 keV and 1 g, the deviation goes from +8.2 % to −3.7 %. With `list = photon_local`, the previous behaviour returns."
-msgstr "**Acima de 1 MeV, em esferas pequenas: o efeito do transporte de elétrons.** Na versão anterior, em que os elétrons Compton (até ~2,5 MeV, com alcance de ~1 cm no tecido) eram depositados no local, o Guaraci superestimava em +49 % em 1 g e 1460 keV e em +171 % em 1 g e 2,75 MeV. Com os elétrons transportados, eles escapam das esferas pequenas como nos códigos de referência, e os desvios caem para −0,8 % e +11,9 %. Em 662 keV e 1 g, o desvio vai de +8,2 % para −3,7 %. Com `list = photon_local`, o comportamento anterior volta."
+msgid "**Above 1 MeV, in small spheres: the effect of electron transport.** With the previous version, in which Compton electrons (up to ~2.5 MeV, with a range of ~1 cm in tissue) were deposited on the spot, Guaraci overestimated by +49 % at 1 g and 1460 keV and by +171 % at 1 g and 2.75 MeV. With the electrons transported, they escape from small spheres as in the reference codes, and the deviations fall to +1.6 % and +12.8 %. At 662 keV and 1 g, the deviation goes from +8.2 % to −0.3 %. With `list = photon_local`, the previous behaviour returns."
+msgstr "**Acima de 1 MeV, em esferas pequenas: o efeito do transporte de elétrons.** Na versão anterior, em que os elétrons Compton (até ~2,5 MeV, com alcance de ~1 cm no tecido) eram depositados no local, o Guaraci superestimava em +49 % em 1 g e 1460 keV e em +171 % em 1 g e 2,75 MeV. Com os elétrons transportados, eles escapam das esferas pequenas como nos códigos de referência, e os desvios caem para +1,6 % e +12,8 %. Em 662 keV e 1 g, o desvio vai de +8,2 % para −0,3 %. Com `list = photon_local`, o comportamento anterior volta."
 
-msgid "**From 20 to 60 keV:** a systematic deviation of +3 to +8 % in small spheres. In this range the photoelectric effect dominates, and it is very sensitive to the composition. The paper uses the tissue of MIRD Pamphlets 3 and 8, whose composition is not given in the text. For a 10 g sphere at 30 keV:"
-msgstr "**De 20 a 60 keV:** um desvio sistemático de +3 a +8 % em esferas pequenas. Nessa faixa domina o efeito fotoelétrico, muito sensível à composição. O artigo usa o tecido dos MIRD Pamphlets 3 e 8, cuja composição não aparece no texto. Para uma esfera de 10 g a 30 keV:"
+msgid "**From 20 to 100 keV:** a systematic deviation of +2 to +9 % in spheres up to 100 g. Two causes add up. Guaraci includes the binding of the electron in Compton scattering, which the EGS4 of the paper does not: it raises these absorbed fractions by 1–2.5 %, and Guaraci is 0–5 % above EGS4 here (with `compton = klein_nishina`, the 100 g sphere at 60 keV gives 0.0890, EGS4 0.089). And the photoelectric effect, which dominates below 40 keV, is very sensitive to the composition: the paper uses the tissue of MIRD Pamphlets 3 and 8, whose composition is not given in the text. For a 10 g sphere at 30 keV:"
+msgstr "**De 20 a 100 keV:** um desvio sistemático de +2 a +9 % em esferas de até 100 g. Duas causas se somam. O Guaraci inclui a ligação do elétron no espalhamento Compton, que o EGS4 do artigo não inclui: ela aumenta essas frações absorvidas em 1–2,5 %, e o Guaraci fica 0–5 % acima do EGS4 nessa faixa (com `compton = klein_nishina`, a esfera de 100 g a 60 keV dá 0,0890, o EGS4 0,089). E o efeito fotoelétrico, que domina abaixo de 40 keV, é muito sensível à composição: o artigo usa o tecido dos MIRD Pamphlets 3 e 8, cuja composição não aparece no texto. Para uma esfera de 10 g a 30 keV:"
 
 msgid "Absorbed fraction"
 msgstr "Fração absorvida"
@@ -1062,11 +1062,11 @@ msgstr "0,137"
 msgid "−4.2 %"
 msgstr "−4,2 %"
 
-msgid "Changing the material moves the result more than the observed deviation,    and Guaraci lies between the two reference codes, closer to EGS4. (These    values were computed with `photon_local`; at 30 keV, electron transport    changes them by less than 0.5 %.)"
-msgstr "Trocar o material desloca o resultado mais do que o desvio observado, e o    Guaraci fica entre os dois códigos de referência, mais perto do EGS4. (Estes    valores foram calculados com `photon_local`; a 30 keV, o transporte de    elétrons os altera em menos de 0,5 %.)"
+msgid "Changing the material moves the result as much as the observed deviation.    (These values were computed with `photon_local`; at 30 keV, electron    transport changes them by less than 0.5 %.)"
+msgstr "Trocar o material desloca o resultado tanto quanto o desvio observado. (Estes valores foram calculados com `photon_local`; a 30 keV, o transporte de elétrons os altera em menos de 0,5 %.)"
 
-msgid "The `stabin_spheres_selected` test, run with every `cargo test`, uses five cases of region 1 with a tolerance of 6 % + 3σ."
-msgstr "O teste `stabin_spheres_selected`, rodado em todo `cargo test`, usa cinco casos da região 1 com tolerância de 6 % + 3σ."
+msgid "The `stabin_spheres_selected` test, run with every `cargo test`, uses five cases of region 1: Guaraci must lie within 3 % + 3σ of the range spanned by EGS4 and MCNP."
+msgstr "O teste `stabin_spheres_selected`, rodado em todo `cargo test`, usa cinco casos da região 1: o Guaraci deve ficar a menos de 3 % + 3σ do intervalo entre o EGS4 e o MCNP."
 
 msgid "Electron absorbed fractions in spheres (Stabin and Konijnenberg, 2000)"
 msgstr "Frações absorvidas de elétrons em esferas (Stabin e Konijnenberg, 2000)"
@@ -1470,6 +1470,9 @@ msgstr "−2,7 a +3,8 %"
 msgid "The cross-fire pairs are kidneys ← liver, liver ← kidneys, spleen ← kidneys, pancreas ← liver and heart wall ← liver. The criterion is 5 % for self-irradiation and 10 % or 2σ for cross-fire. 171 of the 194 points meet it; the 23 that do not are the photon self-irradiation pairs at 50 and 80 keV."
 msgstr "Os pares cruzados são rins ← fígado, fígado ← rins, baço ← rins, pâncreas ← fígado e parede do coração ← fígado. O critério é 5 % na autoirradiação e 10 % ou 2σ na irradiação cruzada. 171 dos 194 pontos o cumprem; os 23 que não cumprem são os pares de autoirradiação de fótons em 50 e 80 keV."
 
+msgid "These numbers predate the fix of the scattering functions (below). Run again before and after the fix with the same seed, the photon self-irradiation absorbed fractions go up by +0.2 to +2.0 % at 30 keV, +1.5 to +2.9 % at 50 keV, +1.0 to +2.3 % at 80 keV and +0.5 to +1.9 % at 100 keV. From 300 keV, for electrons and for the cross-fire SAFs, the changes are within the statistics. The table and the figure are still to be updated with the annex."
+msgstr "Esses números são anteriores à correção das funções de espalhamento (abaixo). Rodadas de novo antes e depois da correção, com a mesma semente, as frações absorvidas de autoirradiação de fótons sobem +0,2 a +2,0 % em 30 keV, +1,5 a +2,9 % em 50 keV, +1,0 a +2,3 % em 80 keV e +0,5 a +1,9 % em 100 keV. A partir de 300 keV, para elétrons e para as SAFs cruzadas, as mudanças ficam dentro da estatística. A tabela e a figura ainda devem ser atualizadas com o anexo."
+
 msgid "The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code), shows where this difference lies. Absorbed fraction liver ← liver:"
 msgstr "O mesmo fantoma no GATE 10, no EGSnrc e no FLUKA, com fótons uniformes no fígado do homem (`validation/voxel_phantom/`, 2 × 10⁶ fótons por código), mostra onde está essa diferença. Fração absorvida fígado ← fígado:"
 
@@ -1491,8 +1494,8 @@ msgstr "−4,1 %"
 msgid "−3.4 %"
 msgstr "−3,4 %"
 
-msgid "−1.4 to −2.3 %"
-msgstr "−1,4 a −2,3 %"
+msgid "0.0 to +0.9 %"
+msgstr "0,0 a +0,9 %"
 
 msgid "−5.9 %"
 msgstr "−5,9 %"
@@ -1500,8 +1503,8 @@ msgstr "−5,9 %"
 msgid "−5.3 %"
 msgstr "−5,3 %"
 
-msgid "−1.2 to −1.9 %"
-msgstr "−1,2 a −1,9 %"
+msgid "+0.2 to +0.9 %"
+msgstr "+0,2 a +0,9 %"
 
 msgid "+1.8 %"
 msgstr "+1,8 %"
@@ -1509,17 +1512,14 @@ msgstr "+1,8 %"
 msgid "−0.3 to +0.3 %"
 msgstr "−0,3 a +0,3 %"
 
+msgid "The last column is the deviation measured before the fix of the scattering functions, corrected by the change that the fix makes in the same input: +2.31 % at 50 keV, +2.12 % at 80 keV and −0.04 % at 1 MeV in the liver (2 × 10⁶ photons, same seed)."
+msgstr "A última coluna é o desvio medido antes da correção das funções de espalhamento, corrigido pela mudança que a correção produz na mesma entrada: +2,31 % em 50 keV, +2,12 % em 80 keV e −0,04 % em 1 MeV no fígado (2 × 10⁶ fótons, mesma semente)."
+
 msgid "**Most of the difference is in the reference values.** At 50–80 keV the three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they are 2 % above it."
 msgstr "**A maior parte da diferença está nos valores de referência.** Em 50–80 keV os três códigos independentes também ficam 3–6 % abaixo da ICRP 133, e em 1 MeV ficam 2 % acima dela."
 
-msgid "**Guaraci is 1.2–2.3 % below the other codes at 50–80 keV**, in the liver and in its neighbours, with a statistical uncertainty of 0.1 %. The cause is still open:"
-msgstr "**O Guaraci fica 1,2–2,3 % abaixo dos outros códigos em 50–80 keV**, no fígado e nos órgãos vizinhos, com incerteza estatística de 0,1 %. A causa ainda está em aberto:"
-
-msgid "Rayleigh scattering and the incoherent scattering function change the result by less than 0.2 %;"
-msgstr "o espalhamento Rayleigh e a função de espalhamento incoerente mudam o resultado em menos de 0,2 %;"
-
-msgid "the attenuation of water and of cortical bone agrees with XCOM within 0.3 % (first section)."
-msgstr "a atenuação da água e do osso cortical concorda com o XCOM dentro de 0,3 % (primeira seção)."
+msgid "**Guaraci agrees with the other codes within 0.9 % at 50–80 keV.** Before the fix it was 1.2–2.3 % below them, in the liver and in its neighbours. The momentum transfer x of the scattering functions S(x, Z) and F(x, Z) was read in Å⁻¹, the unit of the ENDF files, as if it were cm⁻¹: S was always Z and F always 0, so Compton scattering had no binding correction and Rayleigh scattering did not deflect the photon. The binding correction removes small-angle scatterings that give the electron little energy. It raises the energy absorbed per unit path in water by 1.0–1.2 % at 50–100 keV, to within 0.2 % of the NIST μ_en/ρ (test `energy_transfer_matches_nist`)."
+msgstr "**O Guaraci concorda com os outros códigos dentro de 0,9 % em 50–80 keV.** Antes da correção ficava 1,2–2,3 % abaixo deles, no fígado e nos órgãos vizinhos. A transferência de momento x das funções de espalhamento S(x, Z) e F(x, Z) era lida em Å⁻¹, a unidade dos arquivos ENDF, como se fosse cm⁻¹: S valia sempre Z e F sempre 0, de modo que o espalhamento Compton não tinha a correção de ligação e o espalhamento Rayleigh não desviava o fóton. A correção de ligação remove espalhamentos em ângulos pequenos que dão pouca energia ao elétron. Ela aumenta em 1,0–1,2 % a energia absorvida por unidade de percurso na água em 50–100 keV, que fica a menos de 0,2 % do μ_en/ρ do NIST (teste `energy_transfer_matches_nist`)."
 
 msgid "**Electrons** agree within 2.6 %. The largest deviation is the thyroid at 1 MeV, a small organ that some of the electrons leave."
 msgstr "**Os elétrons** concordam dentro de 2,6 %. O maior desvio é a tireoide em 1 MeV, um órgão pequeno do qual parte dos elétrons escapa."
@@ -2022,3 +2022,87 @@ msgstr "Logo acima da borda Compton, a 140,5 keV, o GATE e o FLUKA têm mais con
 msgid "![Pulse-height spectra in a NaI crystal](../_static/validation/nai_pulse_height.png)"
 msgstr "![Espectros de altura de pulso num cristal de NaI](../_static/validation/nai_pulse_height.png)"
 
+
+msgid "+8.1 %"
+msgstr "+8,1 %"
+
+msgid "+6.4 %"
+msgstr "+6,4 %"
+
+msgid "+4.1 %"
+msgstr "+4,1 %"
+
+msgid "+8.9 %"
+msgstr "+8,9 %"
+
+msgid "+7.9 %"
+msgstr "+7,9 %"
+
+msgid "+4.5 %"
+msgstr "+4,5 %"
+
+msgid "+8.7 %"
+msgstr "+8,7 %"
+
+msgid "+9.0 %"
+msgstr "+9,0 %"
+
+msgid "+9.1 %"
+msgstr "+9,1 %"
+
+msgid "+5.7 %"
+msgstr "+5,7 %"
+
+msgid "+8.2 %"
+msgstr "+8,2 %"
+
+msgid "+2.4 %"
+msgstr "+2,4 %"
+
+msgid "+6.2 %"
+msgstr "+6,2 %"
+
+msgid "+2.9 %"
+msgstr "+2,9 %"
+
+msgid "+5.5 %"
+msgstr "+5,5 %"
+
+msgid "+1.7 %"
+msgstr "+1,7 %"
+
+msgid "+4.8 %"
+msgstr "+4,8 %"
+
+msgid "+1.4 %"
+msgstr "+1,4 %"
+
+msgid "+0.7 %"
+msgstr "+0,7 %"
+
+msgid "+1.3 %"
+msgstr "+1,3 %"
+
+msgid "+12.8 %"
+msgstr "+12,8 %"
+
+msgid "−3.1 %"
+msgstr "−3,1 %"
+
+msgid "0.1552"
+msgstr "0,1552"
+
+msgid "+8.5 %"
+msgstr "+8,5 %"
+
+msgid "0.1535"
+msgstr "0,1535"
+
+msgid "+7.3 %"
+msgstr "+7,3 %"
+
+msgid "0.1638"
+msgstr "0,1638"
+
+msgid "+14.5 %"
+msgstr "+14,5 %"

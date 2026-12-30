@@ -308,58 +308,63 @@ GUARACI_TEST_DATA=~/.local/share/guaraci cargo test --release -p guaraci-cpu sta
 ```
 
 Deviation from the recommended value (selected masses; over the 231 cases, the
-mean deviation is +1.8 %, and 182 values lie between EGS4 and MCNP within the
+mean deviation is +3.0 %, and 102 values lie between EGS4 and MCNP within the
 rounding of the table):
 
 | Energy | 1 g | 10 g | 100 g | 1000 g | 6000 g |
 |---|---|---|---|---|---|
-| 20 keV | +7.2 % | +5.0 % | +3.0 % | +1.6 % | +0.6 % |
-| 30 keV | +9.5 % | +7.0 % | +5.4 % | +2.8 % | +1.2 % |
-| 40 keV | +6.3 % | +6.5 % | +7.1 % | +2.6 % | +1.2 % |
-| 60 keV | +3.3 % | +3.8 % | +5.8 % | +1.9 % | +0.3 % |
-| 80 keV | +3.9 % | +2.1 % | +4.4 % | +0.9 % | +0.3 % |
-| 100 keV | +1.0 % | +2.3 % | +3.7 % | +0.8 % | +0.5 % |
-| 140 keV | −2.0 % | +2.2 % | +3.0 % | — | — |
-| 160 keV | — | — | — | +0.4 % | −0.2 % |
-| 364 keV | −1.8 % | +1.9 % | +2.0 % | +0.4 % | −0.5 % |
-| 662 keV | −3.7 % | +0.4 % | +0.5 % | −0.3 % | −0.5 % |
-| 1460 keV | −0.8 % | −0.7 % | +1.0 % | +1.1 % | +0.3 % |
-| 2750 keV | +11.9 % | −3.2 % | +1.0 % | −0.5 % | −0.2 % |
+| 20 keV | +8.1 % | +6.4 % | +4.1 % | +2.3 % | +1.0 % |
+| 30 keV | +8.9 % | +7.9 % | +7.2 % | +4.5 % | +2.1 % |
+| 40 keV | +8.7 % | +9.0 % | +9.1 % | +5.0 % | +3.0 % |
+| 60 keV | +4.7 % | +5.7 % | +8.2 % | +4.3 % | +2.4 % |
+| 80 keV | +6.4 % | +4.3 % | +6.2 % | +2.9 % | +1.9 % |
+| 100 keV | +2.6 % | +3.9 % | +5.5 % | +2.2 % | +1.7 % |
+| 140 keV | −2.0 % | +1.7 % | +4.8 % | — | — |
+| 160 keV | — | — | — | +1.4 % | +0.8 % |
+| 364 keV | −1.6 % | +0.7 % | +2.4 % | +1.1 % | −0.1 % |
+| 662 keV | −0.3 % | +1.0 % | +2.0 % | +0.4 % | 0.0 % |
+| 1460 keV | +1.6 % | +0.6 % | +2.1 % | +1.3 % | +0.7 % |
+| 2750 keV | +12.8 % | −3.1 % | +1.2 % | −0.5 % | +0.2 % |
 
 ### Reading the results
 
-1. **From 80 keV to 2.75 MeV:** agreement within 0–5 %. The two reference codes
-   differ from each other by up to about 6 % (as the paper points out, Table 3).
-   The one exception, +11.9 % at 1 g and 2.75 MeV, is a value the paper gives
-   with a single significant figure (0.004; EGS4 gives 0.005).
+1. **From 140 keV to 2.75 MeV:** agreement within 0–5 %. The two reference
+   codes differ from each other by up to about 6 % (as the paper points out,
+   Table 3). The one exception, +12.8 % at 1 g and 2.75 MeV, is a value the
+   paper gives with a single significant figure (0.004; EGS4 gives 0.005).
 2. **Above 1 MeV, in small spheres: the effect of electron transport.** With
    the previous version, in which Compton electrons (up to ~2.5 MeV, with a
    range of ~1 cm in tissue) were deposited on the spot, Guaraci overestimated
    by +49 % at 1 g and 1460 keV and by +171 % at 1 g and 2.75 MeV. With the
    electrons transported, they escape from small spheres as in the reference
-   codes, and the deviations fall to −0.8 % and +11.9 %. At 662 keV and 1 g,
-   the deviation goes from +8.2 % to −3.7 %. With `list = photon_local`, the
+   codes, and the deviations fall to +1.6 % and +12.8 %. At 662 keV and 1 g, the
+   deviation goes from +8.2 % to −0.3 %. With `list = photon_local`, the
    previous behaviour returns.
-3. **From 20 to 60 keV:** a systematic deviation of +3 to +8 % in small spheres.
-   In this range the photoelectric effect dominates, and it is very sensitive to
-   the composition. The paper uses the tissue of MIRD Pamphlets 3 and 8, whose
-   composition is not given in the text. For a 10 g sphere at 30 keV:
+3. **From 20 to 100 keV:** a systematic deviation of +2 to +9 % in spheres up
+   to 100 g. Two causes add up. Guaraci includes the binding of the electron in
+   Compton scattering, which the EGS4 of the paper does not: it raises these
+   absorbed fractions by 1–2.5 %, and Guaraci is 0–5 % above EGS4 here (with
+   `compton = klein_nishina`, the 100 g sphere at 60 keV gives 0.0890, EGS4
+   0.089). And the photoelectric effect, which dominates below 40 keV, is very
+   sensitive to the composition: the paper uses the tissue of MIRD Pamphlets 3
+   and 8, whose composition is not given in the text. For a 10 g sphere at
+   30 keV:
 
 | Material | Absorbed fraction | Deviation |
 |---|---|---|
-| Tissue_Soft_ICRP | 0.1523 | +6.5 % |
-| Tissue_Soft_ICRUFourComponent | 0.1507 | +5.4 % |
-| Water | 0.1612 | +12.7 % |
+| Tissue_Soft_ICRP | 0.1552 | +8.5 % |
+| Tissue_Soft_ICRUFourComponent | 0.1535 | +7.3 % |
+| Water | 0.1638 | +14.5 % |
 | EGS4 (paper) | 0.149 | +4.2 % |
 | MCNP (paper) | 0.137 | −4.2 % |
 
-   Changing the material moves the result more than the observed deviation,
-   and Guaraci lies between the two reference codes, closer to EGS4. (These
-   values were computed with `photon_local`; at 30 keV, electron transport
-   changes them by less than 0.5 %.)
+   Changing the material moves the result as much as the observed deviation.
+   (These values were computed with `photon_local`; at 30 keV, electron
+   transport changes them by less than 0.5 %.)
 
 The `stabin_spheres_selected` test, run with every `cargo test`, uses five cases
-of region 1 with a tolerance of 6 % + 3σ.
+of region 1: Guaraci must lie within 3 % + 3σ of the range spanned by EGS4 and
+MCNP.
 
 ## Electron absorbed fractions in spheres (Stabin and Konijnenberg, 2000)
 
@@ -537,26 +542,41 @@ self-irradiation and 10 % or 2σ for cross-fire. 171 of the 194 points meet
 it; the 23 that do not are the photon self-irradiation pairs at 50 and
 80 keV.
 
+These numbers predate the fix of the scattering functions (below). Run again
+before and after the fix with the same seed, the photon self-irradiation
+absorbed fractions go up by +0.2 to +2.0 % at 30 keV, +1.5 to +2.9 % at
+50 keV, +1.0 to +2.3 % at 80 keV and +0.5 to +1.9 % at 100 keV. From 300 keV,
+for electrons and for the cross-fire SAFs, the changes are within the
+statistics.
+The table and the figure are still to be updated with the annex.
+
 The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the
 liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code),
 shows where this difference lies. Absorbed fraction liver ← liver:
 
 | Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
 |---|---|---|---|---|
-| 50 keV | −4.1 % | −3.2 % | −3.4 % | −1.4 to −2.3 % |
-| 80 keV | −5.9 % | −5.3 % | −5.3 % | −1.2 to −1.9 % |
+| 50 keV | −4.1 % | −3.2 % | −3.4 % | 0.0 to +0.9 % |
+| 80 keV | −5.9 % | −5.3 % | −5.3 % | +0.2 to +0.9 % |
 | 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.3 % |
+
+The last column is the deviation measured before the fix of the scattering
+functions, corrected by the change that the fix makes in the same input:
++2.31 % at 50 keV, +2.12 % at 80 keV and −0.04 % at 1 MeV in the liver
+(2 × 10⁶ photons, same seed).
 
 - **Most of the difference is in the reference values.** At 50–80 keV the
   three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they
   are 2 % above it.
-- **Guaraci is 1.2–2.3 % below the other codes at 50–80 keV**, in the liver
-  and in its neighbours, with a statistical uncertainty of 0.1 %. The cause
-  is still open:
-  - Rayleigh scattering and the incoherent scattering function change the
-    result by less than 0.2 %;
-  - the attenuation of water and of cortical bone agrees with XCOM within
-    0.3 % (first section).
+- **Guaraci agrees with the other codes within 0.9 % at 50–80 keV.** Before
+  the fix it was 1.2–2.3 % below them, in the liver and in its neighbours. The
+  momentum transfer x of the scattering functions S(x, Z) and F(x, Z) was read
+  in Å⁻¹, the unit of the ENDF files, as if it were cm⁻¹: S was always Z and F
+  always 0, so Compton scattering had no binding correction and Rayleigh
+  scattering did not deflect the photon. The binding correction removes
+  small-angle scatterings that give the electron little energy. It raises the
+  energy absorbed per unit path in water by 1.0–1.2 % at 50–100 keV, to within
+  0.2 % of the NIST μ_en/ρ (test `energy_transfer_matches_nist`).
 - **Electrons** agree within 2.6 %. The largest deviation is the thyroid at
   1 MeV, a small organ that some of the electrons leave.
 

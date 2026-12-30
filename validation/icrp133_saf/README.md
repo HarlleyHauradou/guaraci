@@ -97,6 +97,14 @@ The electrons of 4 MeV in the liver give +1.8 % (male) and +3.2 % (female)
 for kidneys ← liver. 171 of the 194 points of the criterion pass. The 23 that
 do not are the photon self-irradiation pairs at 50 and 80 keV.
 
+**These numbers predate the fix of the scattering functions** (below). Run
+again before and after the fix, with the same seed, the photon
+self-irradiation absorbed fractions go up by +0.2 to +2.0 % at 30 keV, +1.5 to
++2.9 % at 50 keV, +1.0 to +2.3 % at 80 keV and +0.5 to +1.9 % at 100 keV; from
+300 keV, and for electrons, they change within the statistics, and so do the
+cross-fire SAFs. Run `compare.py` with the annex again to update this table and
+the figure.
+
 **The other codes in the same phantom.** To see where the difference at 50–80
 keV lies, the cases `photon50_liver`, `photon80_liver` and `photon1000_liver`
 of [`validation/voxel_phantom`](../voxel_phantom/) put photons uniform in the
@@ -105,21 +113,29 @@ code). The absorbed fraction liver ← liver:
 
 | Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
 |---|---|---|---|---|
-| 50 keV | −4.1 % | −3.2 % | −3.4 % | −1.4 to −2.3 % |
-| 80 keV | −5.9 % | −5.3 % | −5.3 % | −1.2 to −1.9 % |
+| 50 keV | −4.1 % | −3.2 % | −3.4 % | 0.0 to +0.9 % |
+| 80 keV | −5.9 % | −5.3 % | −5.3 % | +0.2 to +0.9 % |
 | 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.3 % |
+
+The last column is the deviation measured before the fix of the scattering
+functions, corrected by the change that the fix makes in the same input
+(liver dose +2.31 % at 50 keV, +2.12 % at 80 keV, −0.04 % at 1 MeV; 2 × 10⁶
+photons, same seed).
 
 - **At 50–80 keV, the three independent codes are also 3–6 % below ICRP 133.**
   At 1 MeV they are 2 % above it. Most of the difference therefore lies in
   the reference values, or in how they were derived, and not in Guaraci.
-- **Guaraci is 1.2–2.3 % below the other three codes at 50–80 keV,** in the
-  liver and in the neighbouring organs, with a statistical uncertainty of
-  0.1 %. At 1 MeV there is no such difference. This residual is still open:
-  - Rayleigh scattering and the incoherent scattering function S(x, Z) change
-    the absorbed fraction by less than 0.2 %;
-  - μ/ρ of water and of cortical bone agrees with XCOM within 0.3 % (test
-    `attenuation_matches_xcom`);
-  - the media of the phantom are those of the ICRP files.
+- **Guaraci agrees with the other three codes within 0.9 % at 50–80 keV.**
+  Before the fix it was 1.2–2.3 % below them, in the liver and in the
+  neighbouring organs. The cause was the unit of the momentum transfer x of
+  the scattering functions S(x, Z) and F(x, Z): the ENDF files give it in Å⁻¹
+  and the samplers compute it in cm⁻¹. S was therefore always Z and F always
+  0: Compton scattering had no binding correction, and Rayleigh scattering
+  left the photon in its direction (which is why turning either off changed
+  nothing). The binding correction removes the small-angle scatterings that
+  give the electron little energy, and raises the energy absorbed per unit
+  path in water by 1.0–1.2 % at 50–100 keV, to within 0.2 % of the μ_en/ρ of
+  NIST (test `energy_transfer_matches_nist`).
 - **Electrons:** self-irradiation agrees within 2.6 %. The largest deviation
   is the thyroid at 1 MeV, a small organ where some of the electrons escape.
 
