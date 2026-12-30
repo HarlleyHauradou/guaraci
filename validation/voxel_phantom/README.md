@@ -177,39 +177,30 @@ a source.
 
 These cases check the self-irradiation SAFs of ICRP Publication 133 (see
 [`validation/icrp133_saf`](../icrp133_saf/)). Deviation of Guaraci from each
-code, **before the fix of the scattering functions** (see below):
+code:
 
 | Case | Organ | GATE | EGSnrc | FLUKA |
 |---|---|---|---|---|
-| `photon50_liver` | liver | −1.4 % | −2.3 % | −2.2 % |
-| | kidneys, lungs, pancreas, stomach wall, heart wall | −1.5 to 0.0 % | −1.2 to −0.7 % | −2.8 to +0.1 % |
-| `photon80_liver` | liver | −1.2 % | −1.9 % | −1.9 % |
-| | kidneys, lungs, pancreas, stomach wall, heart wall | −3.2 to −0.9 % | −3.2 to −0.6 % | −3.1 to −1.4 % |
-| `photon1000_liver` | liver | +0.3 % | +0.1 % | −0.3 % |
-| | kidneys, lungs, pancreas, stomach wall, heart wall | −0.3 to +1.2 % | −1.3 to +1.1 % | −0.7 to +1.8 % |
+| `photon50_liver` | liver | +0.8 % | −0.1 % | 0.0 % |
+| | kidneys, lungs, pancreas, stomach wall, heart wall | −0.7 to +2.2 % | −1.2 to +1.1 % | −1.6 to +0.5 % |
+| `photon80_liver` | liver | +0.9 % | +0.1 % | +0.2 % |
+| | kidneys, lungs, pancreas, stomach wall, heart wall | −0.7 to +1.4 % | −0.9 to +1.3 % | −1.0 to +0.5 % |
+| `photon1000_liver` | liver | +0.2 % | +0.1 % | −0.3 % |
+| | kidneys, lungs, pancreas, stomach wall, heart wall | −0.7 to +1.0 % | −1.5 to +1.0 % | −0.4 to +1.0 % |
 
-The statistical uncertainty is 0.1 % in the liver and 0.3–0.9 % in the
-other organs.
+The statistical uncertainty is 0.07–0.14 % in the liver and 0.3–1.0 % in
+the other organs.
 
-- **At 1 MeV the four codes agree within 0.3 % in the liver.**
-- **These cases found a second error in Guaraci:** at 50–80 keV Guaraci was 1–3 %
-  below the other three codes, which agree with each other within 1 %. The
-  momentum transfer x of the scattering functions S(x, Z) and F(x, Z) was
-  read in the wrong unit (the Å⁻¹ of the ENDF files taken as cm⁻¹), so
-  Compton scattering had no binding correction and Rayleigh scattering did
-  not change the direction of the photon (CHANGELOG, Volume I chapter 4).
-  Run again with the same inputs and seed, the fix changes the doses by:
-
-  | Case | liver | kidneys, lungs, pancreas, stomach wall, heart wall |
-  |---|---|---|
-  | `photon50_liver` | +2.31 % | 0.0 to +2.3 % |
-  | `photon80_liver` | +2.12 % | +1.3 to +2.7 % |
-  | `photon1000_liver` | −0.04 % | −0.8 to +0.6 % |
-
-  with the statistical uncertainties of the table above. In the liver,
-  Guaraci is then 0.0 to +0.9 % from the other codes at 50 keV and +0.2 to
-  +0.9 % at 80 keV. Run `run_all.py --codes guaraci` and `compare.py` again
-  to update the table.
+- **The four codes agree within 0.9 % in the liver** at every energy, and
+  within 2.2 % (at most 2.5σ) in the neighbouring organs.
+- **These cases found a second error in Guaraci:** before the fix, Guaraci
+  was 1.2–2.3 % below the other three codes in the liver at 50–80 keV, and
+  up to 3 % in the neighbouring organs. The momentum transfer x of the
+  scattering functions S(x, Z) and F(x, Z) was read in the wrong unit (the
+  Å⁻¹ of the ENDF files taken as cm⁻¹), so Compton scattering had no binding
+  correction and Rayleigh scattering did not change the direction of the
+  photon (CHANGELOG, Volume I chapter 4). The fix raised the liver dose by
+  2.3 % at 50 keV and 2.1 % at 80 keV, and left it unchanged at 1 MeV.
 - **ICRP 133:** the three other codes are themselves 3–6 % below the
   self-irradiation SAFs of ICRP 133 at 50–80 keV.
 

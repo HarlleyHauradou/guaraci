@@ -21,8 +21,10 @@ All notable changes to Guaraci. The release notes on GitHub have the full text o
   - Absorbed fractions of 50–80 keV photons in the ICRP adult male go up
     about 2 % (liver ← liver: +2.3 % at 50 keV, +2.2 % at 80 keV; −0.1 % at
     1 MeV). This was the 1.2–2.3 % that Guaraci was below GATE 10, EGSnrc and
-    FLUKA in the same phantom (`validation/voxel_phantom`,
-    `validation/icrp133_saf`).
+    FLUKA in the same phantom: Guaraci now agrees with them within 0.9 % in
+    the liver at 50 keV–1 MeV (`validation/voxel_phantom`). Against ICRP 133,
+    180 of the 194 points of the criterion pass, against 171 before
+    (`validation/icrp133_saf`).
   - The absorbed fractions of the Stabin and Konijnenberg spheres go up
     1–2.5 % at 20–100 keV, 0–5 % above the EGS4 of the paper, which has no
     binding effects. `stabin_spheres_selected` now compares with the range

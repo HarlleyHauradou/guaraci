@@ -84,26 +84,19 @@ and female.
 
 | Energy | Photons, self | Photons, cross-fire | Electrons, self |
 |---|---|---|---|
-| 10 keV | −0.1 to +0.1 % | | |
-| 30 keV | −3.2 to −0.1 % | −1.0 to +2.2 % | |
-| 50 keV | **−8.1 to −4.7 %** | −4.4 to +0.8 % | |
-| 80 keV | **−8.3 to −6.1 %** | −8.1 to −2.7 % | |
-| 100 keV | −4.5 to −3.1 % | −3.0 to −0.3 % | 0.0 to +0.2 % |
-| 300 keV | −0.2 to +0.9 % | −1.7 to +2.7 % | |
-| 1 MeV | +1.7 to +4.4 % | −1.4 to +3.7 % | +0.4 to +2.6 % |
-| 4 MeV | −2.5 to +0.2 % | −2.7 to +3.8 % | 0.0 to +0.1 % (liver) |
+| 10 keV | 0.0 to +0.1 % | | |
+| 30 keV | −1.3 to +1.9 % | −0.8 to +2.2 % | |
+| 50 keV | **−6.2 to −2.8 %** | −1.5 to +2.1 % | |
+| 80 keV | **−6.7 to −4.2 %** | −5.7 to −1.4 % | |
+| 100 keV | −3.2 to −1.5 % | −1.9 to +2.5 % | 0.0 to +0.2 % |
+| 300 keV | +0.1 to +1.2 % | −2.1 to +0.4 % | |
+| 1 MeV | +1.9 to +3.7 % | −1.8 to +5.5 % | +0.4 to +2.6 % |
+| 4 MeV | −1.6 to +1.4 % | −2.3 to +4.3 % | +0.1 % (liver) |
 
-The electrons of 4 MeV in the liver give +1.8 % (male) and +3.2 % (female)
-for kidneys ← liver. 171 of the 194 points of the criterion pass. The 23 that
-do not are the photon self-irradiation pairs at 50 and 80 keV.
-
-**These numbers predate the fix of the scattering functions** (below). Run
-again before and after the fix, with the same seed, the photon
-self-irradiation absorbed fractions go up by +0.2 to +2.0 % at 30 keV, +1.5 to
-+2.9 % at 50 keV, +1.0 to +2.3 % at 80 keV and +0.5 to +1.9 % at 100 keV; from
-300 keV, and for electrons, they change within the statistics, and so do the
-cross-fire SAFs. Run `compare.py` with the annex again to update this table and
-the figure.
+The electrons of 4 MeV in the liver give +1.4 % (male) and +2.1 % (female)
+for kidneys ← liver. 180 of the 194 points of the criterion pass. The 14 that
+do not are photon self-irradiation pairs, 4 at 50 keV and 10 at 80 keV, from
+−5.1 to −6.7 %.
 
 **The other codes in the same phantom.** To see where the difference at 50–80
 keV lies, the cases `photon50_liver`, `photon80_liver` and `photon1000_liver`
@@ -113,14 +106,9 @@ code). The absorbed fraction liver ← liver:
 
 | Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
 |---|---|---|---|---|
-| 50 keV | −4.1 % | −3.2 % | −3.4 % | 0.0 to +0.9 % |
-| 80 keV | −5.9 % | −5.3 % | −5.3 % | +0.2 to +0.9 % |
-| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.3 % |
-
-The last column is the deviation measured before the fix of the scattering
-functions, corrected by the change that the fix makes in the same input
-(liver dose +2.31 % at 50 keV, +2.12 % at 80 keV, −0.04 % at 1 MeV; 2 × 10⁶
-photons, same seed).
+| 50 keV | −4.0 % | −3.1 % | −3.2 % | −0.1 to +0.8 % |
+| 80 keV | −6.0 % | −5.3 % | −5.4 % | +0.1 to +0.9 % |
+| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.2 % |
 
 - **At 50–80 keV, the three independent codes are also 3–6 % below ICRP 133.**
   At 1 MeV they are 2 % above it. Most of the difference therefore lies in

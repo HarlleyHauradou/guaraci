@@ -527,28 +527,20 @@ Deviation of Guaraci from ICRP 133, both phantoms:
 
 | Energy | Photons, self | Photons, cross-fire | Electrons, self |
 |---|---|---|---|
-| 10 keV | −0.1 to +0.1 % | | |
-| 30 keV | −3.2 to −0.1 % | −1.0 to +2.2 % | |
-| 50 keV | −8.1 to −4.7 % | −4.4 to +0.8 % | |
-| 80 keV | −8.3 to −6.1 % | −8.1 to −2.7 % | |
-| 100 keV | −4.5 to −3.1 % | −3.0 to −0.3 % | 0.0 to +0.2 % |
-| 300 keV | −0.2 to +0.9 % | −1.7 to +2.7 % | |
-| 1 MeV | +1.7 to +4.4 % | −1.4 to +3.7 % | +0.4 to +2.6 % |
-| 4 MeV | −2.5 to +0.2 % | −2.7 to +3.8 % | 0.0 to +0.1 % |
+| 10 keV | 0.0 to +0.1 % | | |
+| 30 keV | −1.3 to +1.9 % | −0.8 to +2.2 % | |
+| 50 keV | −6.2 to −2.8 % | −1.5 to +2.1 % | |
+| 80 keV | −6.7 to −4.2 % | −5.7 to −1.4 % | |
+| 100 keV | −3.2 to −1.5 % | −1.9 to +2.5 % | 0.0 to +0.2 % |
+| 300 keV | +0.1 to +1.2 % | −2.1 to +0.4 % | |
+| 1 MeV | +1.9 to +3.7 % | −1.8 to +5.5 % | +0.4 to +2.6 % |
+| 4 MeV | −1.6 to +1.4 % | −2.3 to +4.3 % | +0.1 % |
 
 The cross-fire pairs are kidneys ← liver, liver ← kidneys, spleen ← kidneys,
 pancreas ← liver and heart wall ← liver. The criterion is 5 % for
-self-irradiation and 10 % or 2σ for cross-fire. 171 of the 194 points meet
-it; the 23 that do not are the photon self-irradiation pairs at 50 and
-80 keV.
-
-These numbers predate the fix of the scattering functions (below). Run again
-before and after the fix with the same seed, the photon self-irradiation
-absorbed fractions go up by +0.2 to +2.0 % at 30 keV, +1.5 to +2.9 % at
-50 keV, +1.0 to +2.3 % at 80 keV and +0.5 to +1.9 % at 100 keV. From 300 keV,
-for electrons and for the cross-fire SAFs, the changes are within the
-statistics.
-The table and the figure are still to be updated with the annex.
+self-irradiation and 10 % or 2σ for cross-fire. 180 of the 194 points meet
+it; the 14 that do not are photon self-irradiation pairs, 4 at 50 keV and 10
+at 80 keV, from −5.1 to −6.7 %.
 
 The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the
 liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code),
@@ -556,14 +548,9 @@ shows where this difference lies. Absorbed fraction liver ← liver:
 
 | Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
 |---|---|---|---|---|
-| 50 keV | −4.1 % | −3.2 % | −3.4 % | 0.0 to +0.9 % |
-| 80 keV | −5.9 % | −5.3 % | −5.3 % | +0.2 to +0.9 % |
-| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.3 % |
-
-The last column is the deviation measured before the fix of the scattering
-functions, corrected by the change that the fix makes in the same input:
-+2.31 % at 50 keV, +2.12 % at 80 keV and −0.04 % at 1 MeV in the liver
-(2 × 10⁶ photons, same seed).
+| 50 keV | −4.0 % | −3.1 % | −3.2 % | −0.1 to +0.8 % |
+| 80 keV | −6.0 % | −5.3 % | −5.4 % | +0.1 to +0.9 % |
+| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.2 % |
 
 - **Most of the difference is in the reference values.** At 50–80 keV the
   three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they
