@@ -6,6 +6,7 @@ activity image; each writes the energy deposited in every voxel.
 """
 
 import os
+import re
 
 import numpy as np
 
@@ -37,7 +38,37 @@ def gate_materials_db(ph):
     return "\n".join(out) + "\n"
 
 
+def mono_kev(nuclide):
+    """Energy (keV) of a monoenergetic photon source written as
+    `photon <E> keV`, or None for a radionuclide."""
+    m = re.fullmatch(r"photon (\S+) keV", nuclide)
+    return float(m.group(1)) if m else None
+
+
 def gate_input(ph, pdir, d, nuclide, z, a, histories):
+    kev = mono_kev(nuclide)
+    if kev is None:
+        physics = "sim.physics_manager.enable_decay = True"
+        limits = f'''# the parent only (as the other codes)
+sim.g4_commands_after_init.append("/process/had/rdm/nucleusLimits {a} {a} {z} {z}")
+'''
+        particle = f'''# the nucleus at rest, sampled from the activity image (same grid as the phantom)
+src = sim.add_source("VoxelSource", "activity")
+src.attached_to = "phantom"
+src.image = os.path.join(HERE, "activity.mha")
+src.position.translation = [0, 0, 0]
+src.particle = "ion {z} {a}"
+src.energy.mono = 0'''
+    else:
+        physics = "sim.physics_manager.enable_decay = False"
+        limits = ""
+        particle = f'''# monoenergetic photons, sampled from the activity image (same grid as the phantom)
+src = sim.add_source("VoxelSource", "activity")
+src.attached_to = "phantom"
+src.image = os.path.join(HERE, "activity.mha")
+src.position.translation = [0, 0, 0]
+src.particle = "gamma"
+src.energy.mono = {kev!r} * keV'''
     with open(os.path.join(pdir, "gate_materials.db"), "w") as f:
         f.write(gate_materials_db(ph))
     ranges = [[i, i + 1, ph.materials[m][0]] for i, m in sorted(ph.material_of.items())]
@@ -79,7 +110,7 @@ phantom.voxel_materials = {ranges!r}
 
 # option4, radioactive decay; fluorescence and Auger electrons; cuts 0.1 mm
 sim.physics_manager.physics_list_name = "G4EmStandardPhysics_option4"
-sim.physics_manager.enable_decay = True
+{physics}
 em = sim.physics_manager.em_parameters
 em.fluo = True
 em.auger = True
@@ -87,16 +118,8 @@ em.auger_cascade = True
 em.pixe = False
 em.deexcitation_ignore_cut = True
 sim.physics_manager.global_production_cuts.all = 0.1 * mm
-# the parent only (as the other codes)
-sim.g4_commands_after_init.append("/process/had/rdm/nucleusLimits {a} {a} {z} {z}")
-
-# the nucleus at rest, sampled from the activity image (same grid as the phantom)
-src = sim.add_source("VoxelSource", "activity")
-src.attached_to = "phantom"
-src.image = os.path.join(HERE, "activity.mha")
-src.position.translation = [0, 0, 0]
-src.particle = "ion {z} {a}"
-src.energy.mono = 0
+{limits}
+{particle}
 src.direction.type = "iso"
 src.n = PRIMARIES_PER_THREAD
 
@@ -167,6 +190,22 @@ def write_egs_voxel_source(path, ph, act):
 
 
 def egsnrc_input(ph, pdir, d, nuclide, histories):
+    kev = mono_kev(nuclide)
+    if kev is None:
+        decay = f"""    :start source:
+        name = decay
+        library = egs_radionuclide_source
+        base source = voxels
+        :start spectrum:
+            type = radionuclide
+            nuclide = {nuclide}
+            atomic relaxations = eadl
+        :stop spectrum:
+    :stop source:
+    simulation source = decay
+"""
+    else:
+        decay = "    simulation source = voxels\n"
     media = []
     for name, rho, fr in ph.materials:
         media.append(
@@ -216,21 +255,10 @@ def egsnrc_input(ph, pdir, d, nuclide, histories):
         :stop shape:
         :start spectrum:
             type = monoenergetic
-            energy = 1
+            energy = {1 if kev is None else kev / 1e3!r}
         :stop spectrum:
     :stop source:
-    :start source:
-        name = decay
-        library = egs_radionuclide_source
-        base source = voxels
-        :start spectrum:
-            type = radionuclide
-            nuclide = {nuclide}
-            atomic relaxations = eadl
-        :stop spectrum:
-    :stop source:
-    simulation source = decay
-:stop source definition:
+{decay}:stop source definition:
 
 # ECUT 1 keV (kinetic). Note: the beta spectra of egs_radionuclide_source are
 # zero below the screening potential V0 = 1.13 alpha^2 Z^(4/3) mc^2 (9.2 keV

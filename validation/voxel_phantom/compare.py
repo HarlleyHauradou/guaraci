@@ -250,6 +250,20 @@ def main():
             d = doses[c].get(organ, (float("nan"),))[0]
             line += f"{(g / d - 1) * 100:>+11.2f}%" if d > 0 else f"{'':>12}"
         print(line)
+    if info.get("photon_keV"):
+        # monoenergetic photons: absorbed fraction in each organ, phi = D m / E
+        e_j = info["photon_keV"] * 1e-3 * MEV_J
+        print(f"\nAbsorbed fraction (photons of {info['photon_keV']:g} keV in the liver)")
+        print(f"{'organ':<14}" + "".join(f"{c:>14}" for c in res) + "".join(f"{'G/' + c:>12}" for c in others))
+        for organ, m in masks.items():
+            if organ not in doses["guaraci"]:
+                continue
+            mo = mass[m].sum()
+            phi = {c: doses[c].get(organ, (float("nan"),))[0] * mo / e_j for c in res}
+            line = f"{organ:<14}" + "".join(f"{phi[c]:>14.5e}" for c in res)
+            line += "".join(f"{(phi['guaraci'] / phi[c] - 1) * 100:>+11.2f}%" if phi[c] > 0 else f"{'':>12}"
+                            for c in others)
+            print(line)
     with open(os.path.join(results, "comparison.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

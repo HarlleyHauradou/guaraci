@@ -11,6 +11,7 @@ dose-volume histograms in the same way.
 | `lu177_organs` | Lu-177 uniform in the liver and the kidneys | organ sources, self- and cross-irradiation, DVH |
 | `i131_thyroid` | I-131 uniform in the thyroid | a small organ; photons reaching distant organs |
 | `lu177_map` | Lu-177 from a synthetic SPECT-like map: kidneys 1.5, spleen 0.8, liver 0.5 with a 3 cm "tumour" of 10, body 0.05 | `activity_map` |
+| `photon50_liver`, `photon80_liver`, `photon1000_liver` | photons of 50 keV, 80 keV and 1 MeV uniform in the liver | photon transport in the whole phantom at low energy; a cross-check of the [ICRP 133 SAFs](../icrp133_saf/) |
 
 **What is the same in every code:**
 - the phantom: the organ IDs of the ICRP files, one material per ICRP medium
@@ -110,6 +111,9 @@ It writes `results/<case>/comparison.csv` and `comparison.png`:
 - the organ doses relative to Guaraci;
 - the dose profiles along x and z through the source organ;
 - the dose-volume histograms of the liver and the kidneys.
+
+For the photon cases it also prints the absorbed fraction of each organ,
+φ = D · m / E.
 
 ## Results (10⁷ decays per case)
 

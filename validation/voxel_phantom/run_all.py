@@ -106,8 +106,9 @@ def egsnrc(a, n, procs, out):
             if src.endswith((".3ddose", ".egslog", ".egsinp", ".egsdat", ".mederr")):
                 shutil.move(src, os.path.join(out, os.path.basename(src)))
         # ncase counts emitted particles; the decays are the source "fluence"
+        # (a monoenergetic source has no such line: one particle per history)
         m = re.search(r"fluence = (\S+)", open(os.path.join(out, f"run_{k}.log")).read())
-        decays += float(m.group(1)) if m else 0
+        decays += float(m.group(1)) if m else max(100, round(n * per_decay / procs))
     if decays:
         print(f"    {decays:.4g} decays (EGSnrc counts emitted particles as histories)")
         a.decays = decays
@@ -166,7 +167,7 @@ def fluka(a, n, procs, out, exe):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--case", required=True, help="lu177_organs, i131_thyroid or lu177_map")
+    ap.add_argument("--case", required=True, help="a case of make_inputs.py, e.g. lu177_organs")
     ap.add_argument("--inputs", default="inputs")
     ap.add_argument("--results", default="results")
     ap.add_argument("--codes", default="guaraci,gate,egsnrc,fluka")

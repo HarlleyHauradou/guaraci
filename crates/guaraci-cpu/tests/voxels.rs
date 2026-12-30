@@ -733,6 +733,78 @@ fn icrp_phantom_run() {
     assert!(phi > 0.1 && phi < 0.6, "absorbed fraction in the liver {phi}");
 }
 
+// ---- stage 7b: the specific absorbed fractions of ICRP Publication 133 ----
+
+/// A few SAFs of ICRP Publication 133 (Ann. ICRP 45(2), electronic annex,
+/// adult male), with short runs in the ICRP 110 male phantom. The target
+/// masses of the annex include the blood of the region (liver 2.360 kg,
+/// kidneys 0.422 kg): its self-irradiation SAFs are the absorbed fraction
+/// divided by that mass, its cross-fire SAFs the absorbed fraction divided
+/// by the mass of the organ of the phantom. The full comparison is
+/// `validation/icrp133_saf/`.
+#[test]
+fn icrp133_specific_absorbed_fractions() {
+    /// (target, ICRP 133 SAF kg^-1, self-irradiation, relative tolerance)
+    type Target = (&'static str, f64, bool, f64);
+    // (particle, MeV, source, histories, targets)
+    let cases: [(&str, f64, &str, u64, &[Target]); 4] = [
+        (
+            "photon",
+            1.0,
+            "liver",
+            200_000,
+            &[
+                ("liver", 0.06267, true, 0.05),
+                ("kidneys", 0.01875, false, 0.10),
+                ("pancreas", 0.03206, false, 0.10),
+            ],
+        ),
+        ("photon", 0.1, "liver", 100_000, &[("liver", 0.07825, true, 0.05)]),
+        ("photon", 1.0, "kidneys", 100_000, &[("kidneys", 0.1600, true, 0.05)]),
+        ("electron", 1.0, "kidneys", 20_000, &[("kidneys", 2.174, true, 0.05)]),
+    ];
+    let mass_133 = |organ: &str| match organ {
+        "liver" => 2.360,
+        "kidneys" => 0.4220,
+        _ => unreachable!(),
+    };
+    for (particle, energy, source, histories, targets) in cases {
+        let organs: Vec<&str> = targets.iter().map(|t| t.0).collect();
+        let extra = format!(
+            "[source]\nparticle = {particle}\nenergy = {energy} MeV\nin = {source}\n\
+             [probe saf]\ntype = organ_dose\nin = body\nquantity = saf\norgans = [{}]\n",
+            organs.join(", ")
+        );
+        let Some(p) = phantom_problem("icrp110_male", &extra) else {
+            eprintln!("icrp110_male is not installed: skipped");
+            return;
+        };
+        let Probe::OrganDose { mass_kg, .. } = &p.probes[0] else {
+            panic!()
+        };
+        let r = simulate(&p, histories);
+        for (k, &(target, reference, self_pair, tol)) in targets.iter().enumerate() {
+            let (e, s) = r.mean_and_error(0, k);
+            let phi = e / energy;
+            let saf = if self_pair {
+                phi / mass_133(target)
+            } else {
+                phi / mass_kg[k]
+            };
+            let dev = saf / reference - 1.0;
+            eprintln!(
+                "{particle} {energy} MeV {target} <- {source}: SAF {saf:.4e} vs {reference:.4e} ({:+.2} %, σ {:.2} %)",
+                100.0 * dev,
+                100.0 * s / e
+            );
+            assert!(
+                dev.abs() < tol,
+                "{particle} {energy} MeV {target} <- {source}: {saf} vs {reference}"
+            );
+        }
+    }
+}
+
 // ---- stage 7a: the spheres of Stabin & Konijnenberg (2000), voxelised ----
 
 /// (mass g, radius cm, energy MeV, recommended absorbed fraction) of
