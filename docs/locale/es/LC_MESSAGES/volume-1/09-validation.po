@@ -183,8 +183,59 @@ msgstr "0,07102"
 msgid "−0.36 %"
 msgstr "−0,36 %"
 
-msgid "Test tolerances: 2 % (water) and 3 % (lead)."
-msgstr "Tolerancias de la prueba: 2 % (agua) y 3 % (plomo)."
+msgid "Cortical bone (ICRU-44)"
+msgstr "Hueso cortical (ICRU-44)"
+
+msgid "1.3341"
+msgstr "1,3341"
+
+msgid "1.331"
+msgstr "1,331"
+
+msgid "+0.23 %"
+msgstr "+0,23 %"
+
+msgid "50 keV"
+msgstr ""
+
+msgid "0.42529"
+msgstr "0,42529"
+
+msgid "0.4242"
+msgstr "0,4242"
+
+msgid "+0.26 %"
+msgstr "+0,26 %"
+
+msgid "80 keV"
+msgstr ""
+
+msgid "0.22319"
+msgstr "0,22319"
+
+msgid "0.2229"
+msgstr "0,2229"
+
+msgid "0.18569"
+msgstr "0,18569"
+
+msgid "0.1855"
+msgstr "0,1855"
+
+msgid "+0.10 %"
+msgstr "+0,10 %"
+
+msgid "0.06559"
+msgstr "0,06559"
+
+msgid "0.06566"
+msgstr "0,06566"
+
+msgid "−0.10 %"
+msgstr "−0,10 %"
+
+msgid "Test tolerances: 2 % (water and bone) and 3 % (lead)."
+msgstr "Tolerancias de la prueba: 2 % (agua y hueso) y 3 % (plomo)."
 
 msgid "Uncollided fluence"
 msgstr "Fluencia no colisionada"
@@ -248,9 +299,6 @@ msgstr "4,1171"
 
 msgid "4.121"
 msgstr "4,121"
-
-msgid "−0.10 %"
-msgstr "−0,10 %"
 
 msgid "1.4322×10⁻²"
 msgstr "1,4322×10⁻²"
@@ -894,9 +942,6 @@ msgstr "+5,8 %"
 msgid "+1.9 %"
 msgstr "+1,9 %"
 
-msgid "80 keV"
-msgstr ""
-
 msgid "+3.9 %"
 msgstr "+3,9 %"
 
@@ -1349,6 +1394,141 @@ msgstr "![Lu-177 en el hígado y los riñones del hombre adulto de la ICRP: dosi
 
 msgid "Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms"
 msgstr "Lu-177 en el hígado y los riñones del hombre adulto de la ICRP: dosis de órgano respecto de Guaraci, perfiles de dosis e histogramas dosis-volumen"
+
+msgid "Specific absorbed fractions of ICRP Publication 133"
+msgstr "Fracciones absorbidas específicas de la Publicación 133 de la ICRP"
+
+msgid "Benchmark `validation/icrp133_saf/`. Monoenergetic photons (10 keV to 4 MeV) and electrons (100 keV to 4 MeV) are emitted uniformly in six organs (liver, kidneys, spleen, pancreas, thyroid, brain) of the ICRP 110 adult male and female, with 5 × 10⁵ histories per run. The results are compared with the reference SAFs of ICRP Publication 133, read from the electronic annex of the publication, which is not redistributed."
+msgstr "Benchmark `validation/icrp133_saf/`. Fotones (de 10 keV a 4 MeV) y electrones (de 100 keV a 4 MeV) monoenergéticos se emiten uniformemente en seis órganos (hígado, riñones, bazo, páncreas, tiroides, cerebro) del hombre y la mujer adultos de la ICRP 110, con 5 × 10⁵ historias por ejecución. Los resultados se comparan con las SAF de referencia de la Publicación 133 de la ICRP, leídas del anexo electrónico de la publicación, que no se redistribuye."
+
+msgid "The target masses of ICRP 133 include the blood of the region: 2.360 kg for the liver of the male, against 1.800 kg for the organ of the phantom. Its self-irradiation SAFs are the absorbed fraction divided by that mass (for low-energy electrons, 1/m_T). Its cross-fire SAFs are the absorbed dose in the organ per emitted energy. The self pairs are therefore compared through the absorbed fraction, and the cross-fire pairs through the SAF."
+msgstr "Las masas blanco de la ICRP 133 incluyen la sangre de la región: 2,360 kg para el hígado del hombre, frente a 1,800 kg del órgano del maniquí. Sus SAF de autoirradiación son la fracción absorbida dividida por esa masa (para electrones de baja energía, 1/m_T). Sus SAF de irradiación cruzada son la dosis absorbida en el órgano por energía emitida. Por eso los pares de autoirradiación se comparan por la fracción absorbida, y los pares cruzados por la SAF."
+
+msgid "Deviation of Guaraci from ICRP 133, both phantoms:"
+msgstr "Desviación de Guaraci respecto de la ICRP 133, en los dos maniquíes:"
+
+msgid "Photons, self"
+msgstr "Fotones, autoirradiación"
+
+msgid "Photons, cross-fire"
+msgstr "Fotones, irradiación cruzada"
+
+msgid "Electrons, self"
+msgstr "Electrones, autoirradiación"
+
+msgid "−3.2 to −0.1 %"
+msgstr "−3,2 a −0,1 %"
+
+msgid "−1.0 to +2.2 %"
+msgstr "−1,0 a +2,2 %"
+
+msgid "−8.1 to −4.7 %"
+msgstr "−8,1 a −4,7 %"
+
+msgid "−4.4 to +0.8 %"
+msgstr "−4,4 a +0,8 %"
+
+msgid "−8.3 to −6.1 %"
+msgstr "−8,3 a −6,1 %"
+
+msgid "−8.1 to −2.7 %"
+msgstr "−8,1 a −2,7 %"
+
+msgid "−4.5 to −3.1 %"
+msgstr "−4,5 a −3,1 %"
+
+msgid "−3.0 to −0.3 %"
+msgstr "−3,0 a −0,3 %"
+
+msgid "0.0 to +0.2 %"
+msgstr "0,0 a +0,2 %"
+
+msgid "300 keV"
+msgstr ""
+
+msgid "−0.2 to +0.9 %"
+msgstr "−0,2 a +0,9 %"
+
+msgid "−1.7 to +2.7 %"
+msgstr "−1,7 a +2,7 %"
+
+msgid "+1.7 to +4.4 %"
+msgstr "+1,7 a +4,4 %"
+
+msgid "−1.4 to +3.7 %"
+msgstr "−1,4 a +3,7 %"
+
+msgid "+0.4 to +2.6 %"
+msgstr "+0,4 a +2,6 %"
+
+msgid "−2.5 to +0.2 %"
+msgstr "−2,5 a +0,2 %"
+
+msgid "−2.7 to +3.8 %"
+msgstr "−2,7 a +3,8 %"
+
+msgid "The cross-fire pairs are kidneys ← liver, liver ← kidneys, spleen ← kidneys, pancreas ← liver and heart wall ← liver. The criterion is 5 % for self-irradiation and 10 % or 2σ for cross-fire. 171 of the 194 points meet it; the 23 that do not are the photon self-irradiation pairs at 50 and 80 keV."
+msgstr "Los pares cruzados son riñones ← hígado, hígado ← riñones, bazo ← riñones, páncreas ← hígado y pared del corazón ← hígado. El criterio es 5 % en la autoirradiación y 10 % o 2σ en la irradiación cruzada. 171 de los 194 puntos lo cumplen; los 23 que no lo cumplen son los pares de autoirradiación de fotones en 50 y 80 keV."
+
+msgid "The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code), shows where this difference lies. Absorbed fraction liver ← liver:"
+msgstr "El mismo maniquí en GATE 10, EGSnrc y FLUKA, con fotones uniformes en el hígado del hombre (`validation/voxel_phantom/`, 2 × 10⁶ fotones por código), muestra dónde está esta diferencia. Fracción absorbida hígado ← hígado:"
+
+msgid "GATE / ICRP 133"
+msgstr ""
+
+msgid "EGSnrc / ICRP 133"
+msgstr ""
+
+msgid "FLUKA / ICRP 133"
+msgstr ""
+
+msgid "Guaraci / the other codes"
+msgstr "Guaraci / los otros códigos"
+
+msgid "−4.1 %"
+msgstr "−4,1 %"
+
+msgid "−3.4 %"
+msgstr "−3,4 %"
+
+msgid "−1.4 to −2.3 %"
+msgstr "−1,4 a −2,3 %"
+
+msgid "−5.9 %"
+msgstr "−5,9 %"
+
+msgid "−5.3 %"
+msgstr "−5,3 %"
+
+msgid "−1.2 to −1.9 %"
+msgstr "−1,2 a −1,9 %"
+
+msgid "+1.8 %"
+msgstr "+1,8 %"
+
+msgid "−0.3 to +0.3 %"
+msgstr "−0,3 a +0,3 %"
+
+msgid "**Most of the difference is in the reference values.** At 50–80 keV the three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they are 2 % above it."
+msgstr "**La mayor parte de la diferencia está en los valores de referencia.** En 50–80 keV los tres códigos independientes también quedan un 3–6 % por debajo de la ICRP 133, y en 1 MeV quedan un 2 % por encima."
+
+msgid "**Guaraci is 1.2–2.3 % below the other codes at 50–80 keV**, in the liver and in its neighbours, with a statistical uncertainty of 0.1 %. The cause is still open:"
+msgstr "**Guaraci queda un 1,2–2,3 % por debajo de los otros códigos en 50–80 keV**, en el hígado y en sus vecinos, con una incertidumbre estadística del 0,1 %. La causa sigue abierta:"
+
+msgid "Rayleigh scattering and the incoherent scattering function change the result by less than 0.2 %;"
+msgstr "la dispersión Rayleigh y la función de dispersión incoherente cambian el resultado en menos del 0,2 %;"
+
+msgid "the attenuation of water and of cortical bone agrees with XCOM within 0.3 % (first section)."
+msgstr "la atenuación del agua y del hueso cortical concuerda con XCOM dentro del 0,3 % (primera sección)."
+
+msgid "**Electrons** agree within 2.6 %. The largest deviation is the thyroid at 1 MeV, a small organ that some of the electrons leave."
+msgstr "**Los electrones** concuerdan dentro del 2,6 %. La mayor desviación es la tiroides en 1 MeV, un órgano pequeño del que escapa parte de los electrones."
+
+msgid "![Specific absorbed fractions against ICRP Publication 133: photon self-irradiation, photon cross-fire and electrons, with GATE, EGSnrc and FLUKA in the liver](../_static/validation/icrp133_saf.png)"
+msgstr "![Fracciones absorbidas específicas frente a la Publicación 133 de la ICRP: autoirradiación de fotones, irradiación cruzada de fotones y electrones, con GATE, EGSnrc y FLUKA en el hígado](../_static/validation/icrp133_saf.png)"
+
+msgid "Specific absorbed fractions against ICRP Publication 133: photon self-irradiation, photon cross-fire and electrons, with GATE, EGSnrc and FLUKA in the liver"
+msgstr "Fracciones absorbidas específicas frente a la Publicación 133 de la ICRP: autoirradiación de fotones, irradiación cruzada de fotones y electrones, con GATE, EGSnrc y FLUKA en el hígado"
 
 msgid "Comparison with other codes"
 msgstr "Comparación con otros códigos"

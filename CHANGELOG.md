@@ -4,6 +4,14 @@ All notable changes to Guaraci. The release notes on GitHub have the full text o
 
 ## [Unreleased]
 
+### Known limitations
+
+- **Photons of 50–80 keV in the ICRP voxel phantoms:** absorbed fractions are
+  1.2–2.3 % below GATE 10, EGSnrc and FLUKA in the same phantom (liver and
+  neighbouring organs), with a statistical uncertainty of 0.1 %. At 1 MeV the
+  four codes agree within 0.3 %. The cause is under investigation
+  (`validation/icrp133_saf`, `validation/voxel_phantom`).
+
 ### Fixed
 
 - **β spectra:** the relativistic Fermi function of a point nucleus,

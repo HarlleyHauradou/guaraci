@@ -173,6 +173,32 @@ a source.
 
 ![Lu-177 in the liver and the kidneys](../../docs/_static/validation/voxel_phantom.png)
 
+### Photons in the liver (2 × 10⁶ photons per case)
+
+These cases check the self-irradiation SAFs of ICRP Publication 133 (see
+[`validation/icrp133_saf`](../icrp133_saf/)). Deviation of Guaraci from each
+code:
+
+| Case | Organ | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| `photon50_liver` | liver | −1.4 % | −2.3 % | −2.2 % |
+| | kidneys, lungs, pancreas, stomach wall, heart wall | −1.5 to 0.0 % | −1.2 to −0.7 % | −2.8 to +0.1 % |
+| `photon80_liver` | liver | −1.2 % | −1.9 % | −1.9 % |
+| | kidneys, lungs, pancreas, stomach wall, heart wall | −3.2 to −0.9 % | −3.2 to −0.6 % | −3.1 to −1.4 % |
+| `photon1000_liver` | liver | +0.3 % | +0.1 % | −0.3 % |
+| | kidneys, lungs, pancreas, stomach wall, heart wall | −0.3 to +1.2 % | −1.3 to +1.1 % | −0.7 to +1.8 % |
+
+The statistical uncertainty is 0.1 % in the liver and 0.3–0.9 % in the
+other organs.
+
+- **At 1 MeV the four codes agree within 0.3 % in the liver.**
+- **At 50–80 keV Guaraci is 1–3 % below the other three codes**, which agree
+  with each other within 1 %. The cause is still open. Rayleigh scattering
+  and the incoherent scattering function change the result by less than
+  0.2 %, and the attenuation of water and bone agrees with XCOM within 0.3 %.
+- **ICRP 133:** the three other codes are themselves 3–6 % below the
+  self-irradiation SAFs of ICRP 133 at 50–80 keV.
+
 ## If something does not run
 
 The inputs of the external codes were written from their manuals, before

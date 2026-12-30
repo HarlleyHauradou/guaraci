@@ -445,7 +445,11 @@ fn material<'a>(p: &'a Problem, name: &str) -> &'a Material {
 /// μ/ρ (cm²/g) with coherent scattering, NIST XCOM.
 #[test]
 fn attenuation_matches_xcom() {
-    let text = "[world]\nmaterial = Water\nsize = 10\n[volume pb]\nshape = sphere\nradius = 1\nmaterial = Lead\n\
+    // Bone, Cortical (ICRU-44) as in the XCOM table
+    let text = "[material BoneICRU44]\ndensity = 1.92 g/cm3\n\
+                composition = { H = 0.034, C = 0.155, N = 0.042, O = 0.435, Na = 0.001, Mg = 0.002, P = 0.103, S = 0.003, Ca = 0.225 }\n\
+                [world]\nmaterial = Water\nsize = 10\n[volume pb]\nshape = sphere\nradius = 1\nmaterial = Lead\n\
+                [volume bone]\nshape = sphere\nradius = 0.5\ncenter = [0, 0, -3]\nmaterial = BoneICRU44\n\
                 [source]\nenergy = 10 MeV\nposition = [0, 0, 4]\n";
     let Some(p) = problem(text) else { return };
     let water = [
@@ -482,6 +486,17 @@ fn attenuation_matches_xcom() {
     };
     check(material(&p, "Water"), &p.grid, &water, 0.02);
     check(material(&p, "Lead"), &p.grid, &lead, 0.03);
+    // the photoelectric range of bone, where self-absorbed fractions in the
+    // body are most sensitive to it
+    let bone = [
+        (0.030, 1.331),
+        (0.050, 0.4242),
+        (0.060, 0.3148),
+        (0.080, 0.2229),
+        (0.100, 0.1855),
+        (1.0, 0.06566),
+    ];
+    check(material(&p, "BoneICRU44"), &p.grid, &bone, 0.02);
 }
 
 /// Point source at the centre of a water sphere: the uncollided fluence in a

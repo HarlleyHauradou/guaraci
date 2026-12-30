@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="icrp133_saf.csv")
     ap.add_argument("--figure", default="icrp133_saf.png")
+    ap.add_argument("--voxel-phantom", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "voxel_phantom", "results"),
+                    help="results of validation/voxel_phantom with the photon*_liver cases (optional)")
     a = ap.parse_args()
     annex = Annex(a.zip)
     rows = read_runs(a.results)
@@ -106,10 +108,38 @@ def main():
         n = len(sel)
         k = sum(o["within"] == "yes" for o in sel)
         print(f"    within the criterion: {k} of {n}")
-    plot(out, a.figure)
+    others = arbitration(out, a.voxel_phantom)
+    if others:
+        print("\nThe other codes in the same phantom (photons in the liver, adult male), liver <- liver vs ICRP 133:")
+        for code, pts in sorted(others.items()):
+            print(f"  {code:<8}" + "".join(f"  {e * 1e3:g} keV {d:+.2f} %" for e, d in pts))
+    plot(out, a.figure, others)
 
 
-def plot(out, path):
+def arbitration(out, folder):
+    """The photon cases of validation/voxel_phantom (photons uniform in the
+    liver of the adult male): the other codes against ICRP 133, from the
+    ratio Guaraci / code of their comparison.csv and Guaraci / ICRP 133 of
+    the runs here. {code: [(MeV, deviation %)]}."""
+    res = {}
+    for path in sorted(glob.glob(os.path.join(folder, "photon*_liver", "comparison.csv"))):
+        kev = float(os.path.basename(os.path.dirname(path))[len("photon"):-len("_liver")])
+        mine = [o for o in out if o["phantom"] == "icrp110_male" and o["particle"] == "photon"
+                and o["source"] == "liver" and o["target"] == "liver" and abs(o["energy_MeV"] * 1e3 - kev) < 1e-6]
+        if not mine:
+            continue
+        g = 1 + mine[0]["deviation_percent"] / 100              # Guaraci / ICRP 133
+        with open(path) as f:
+            for r in csv.DictReader(f):
+                if r["organ"] == "liver" and r["code"] != "guaraci":
+                    code_to_icrp = g / float(r["ratio_guaraci_to_code"])
+                    res.setdefault(r["code"], []).append((kev / 1e3, 100 * (code_to_icrp - 1)))
+    for c in res:
+        res[c].sort()
+    return res
+
+
+def plot(out, path, others=None):
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -117,26 +147,44 @@ def plot(out, path):
     except ImportError:
         print("matplotlib is not installed: no figure")
         return
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
-    for ax, ph in zip(axes, PHANTOM):
-        sel = [o for o in out if o["phantom"] == ph and o["criterion_percent"] != ""]
-        labels = sorted({(o["particle"], o["target"], o["source"]) for o in sel})
-        for k, lab in enumerate(labels):
-            pts = sorted((o["energy_MeV"], o["deviation_percent"], o["uncertainty_percent"])
-                         for o in sel if (o["particle"], o["target"], o["source"]) == lab)
-            marker = "o" if lab[0] == "photon" else "s"
-            ax.errorbar([p[0] for p in pts], [p[1] for p in pts], yerr=[p[2] for p in pts],
-                        marker=marker, ms=4, lw=1, capsize=2,
-                        label=f"{lab[0][0]}: {lab[1]} ← {lab[2]}")
-        ax.axhspan(-5, 5, color="0.9", zorder=0)
+    panels = [
+        ("photons, self-irradiation", lambda o: o["particle"] == "photon" and o["source"] == o["target"]),
+        ("photons, cross-fire", lambda o: o["particle"] == "photon" and o["source"] != o["target"]),
+        ("electrons", lambda o: o["particle"] == "electron"),
+    ]
+    sel = [o for o in out if o["criterion_percent"] != ""]
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5), sharey=True)
+    colours = plt.rcParams["axes.prop_cycle"].by_key()["color"]
+    for ax, (title, keep) in zip(axes, panels):
+        rows = [o for o in sel if keep(o)]
+        pairs = sorted({(o["target"], o["source"]) for o in rows})
+        for k, pair in enumerate(pairs):
+            for ph, marker, fill in (("icrp110_male", "o", True), ("icrp110_female", "s", False)):
+                pts = sorted((o["energy_MeV"], o["deviation_percent"], o["uncertainty_percent"])
+                             for o in rows if (o["target"], o["source"]) == pair and o["phantom"] == ph)
+                if not pts:
+                    continue
+                c = colours[k % len(colours)]
+                ax.errorbar([p[0] for p in pts], [p[1] for p in pts], yerr=[p[2] for p in pts],
+                            color=c, marker=marker, ms=4, lw=0.8, capsize=2,
+                            mfc=c if fill else "white",
+                            label=(pair[0] if pair[0] == pair[1] else f"{pair[0]} ← {pair[1]}") if fill else None)
+        if others and title.endswith("self-irradiation"):
+            for code, m in zip(sorted(others), ("*", "P", "X")):
+                pts = others[code]
+                ax.plot([p[0] for p in pts], [p[1] for p in pts], m, color="black", ms=8, ls="none",
+                        label=f"{code.replace('gate', 'GATE 10').replace('egsnrc', 'EGSnrc').replace('fluka', 'FLUKA')}, liver ← liver (AM)")
+        ax.axhspan(-5, 5, color="0.92", zorder=0)
         ax.axhline(0, color="0.4", lw=0.8)
         ax.set_xscale("log")
         ax.set_xlabel("energy (MeV)")
-        ax.set_ylabel("Guaraci / ICRP 133 − 1 (%)")
-        ax.set_title({"am": "adult male", "af": "adult female"}[PHANTOM[ph]])
-        ax.set_ylim(-15, 15)
-    axes[1].legend(fontsize=7, ncol=2, loc="lower left")
-    fig.tight_layout()
+        ax.set_title(title)
+        ax.set_ylim(-12, 8)
+        ax.legend(fontsize=7, loc="lower right", ncol=2 if len(pairs) > 4 else 1)
+    axes[0].set_ylabel("code / ICRP 133 − 1 (%)")
+    fig.text(0.5, 0.005, "circles: adult male; squares: adult female; grey band: ±5 %; "
+             "black: the other codes in the same phantom (validation/voxel_phantom)", ha="center", fontsize=8)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(path, dpi=150)
     print(f"Written {path}")
 

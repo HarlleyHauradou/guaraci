@@ -70,9 +70,57 @@ python3 compare.py --zip /path/to/safs_and_masses_for_icrp_133.zip
 
 `run.py` writes `results/<phantom>/<particle>_<source>_<keV>keV/` and skips
 the runs already done. `compare.py` writes `icrp133_saf.csv`, prints the pairs
-of the criterion and draws `icrp133_saf.png`.
+of the criterion and draws `icrp133_saf.png`. With the results of the photon
+cases of `validation/voxel_phantom` (option `--voxel-phantom`, by default
+`../voxel_phantom/results`), it also shows the other codes against ICRP 133.
 
 ## Results
 
-In progress: the photon points at 50 and 80 keV are being cross-checked with
-GATE, EGSnrc and FLUKA (`validation/voxel_phantom`, cases `photon*_liver`).
+Guaraci 0.4.0 (development version), 5 × 10⁵ histories per run, both
+phantoms. Deviation of Guaraci from ICRP 133: absorbed fraction for the
+self-irradiation pairs, SAF for the cross-fire pairs. The range covers the
+six organs (self) or the five pairs of the criterion (cross-fire), adult male
+and female.
+
+| Energy | Photons, self | Photons, cross-fire | Electrons, self |
+|---|---|---|---|
+| 10 keV | −0.1 to +0.1 % | | |
+| 30 keV | −3.2 to −0.1 % | −1.0 to +2.2 % | |
+| 50 keV | **−8.1 to −4.7 %** | −4.4 to +0.8 % | |
+| 80 keV | **−8.3 to −6.1 %** | −8.1 to −2.7 % | |
+| 100 keV | −4.5 to −3.1 % | −3.0 to −0.3 % | 0.0 to +0.2 % |
+| 300 keV | −0.2 to +0.9 % | −1.7 to +2.7 % | |
+| 1 MeV | +1.7 to +4.4 % | −1.4 to +3.7 % | +0.4 to +2.6 % |
+| 4 MeV | −2.5 to +0.2 % | −2.7 to +3.8 % | 0.0 to +0.1 % (liver) |
+
+The electrons of 4 MeV in the liver give +1.8 % (male) and +3.2 % (female)
+for kidneys ← liver. 171 of the 194 points of the criterion pass. The 23 that
+do not are the photon self-irradiation pairs at 50 and 80 keV.
+
+**The other codes in the same phantom.** To see where the difference at 50–80
+keV lies, the cases `photon50_liver`, `photon80_liver` and `photon1000_liver`
+of [`validation/voxel_phantom`](../voxel_phantom/) put photons uniform in the
+liver of the adult male, in GATE 10, EGSnrc and FLUKA as well (2 × 10⁶ per
+code). The absorbed fraction liver ← liver:
+
+| Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
+|---|---|---|---|---|
+| 50 keV | −4.1 % | −3.2 % | −3.4 % | −1.4 to −2.3 % |
+| 80 keV | −5.9 % | −5.3 % | −5.3 % | −1.2 to −1.9 % |
+| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.3 % |
+
+- **At 50–80 keV, the three independent codes are also 3–6 % below ICRP 133.**
+  At 1 MeV they are 2 % above it. Most of the difference therefore lies in
+  the reference values, or in how they were derived, and not in Guaraci.
+- **Guaraci is 1.2–2.3 % below the other three codes at 50–80 keV,** in the
+  liver and in the neighbouring organs, with a statistical uncertainty of
+  0.1 %. At 1 MeV there is no such difference. This residual is still open:
+  - Rayleigh scattering and the incoherent scattering function S(x, Z) change
+    the absorbed fraction by less than 0.2 %;
+  - μ/ρ of water and of cortical bone agrees with XCOM within 0.3 % (test
+    `attenuation_matches_xcom`);
+  - the media of the phantom are those of the ICRP files.
+- **Electrons:** self-irradiation agrees within 2.6 %. The largest deviation
+  is the thyroid at 1 MeV, a small organ where some of the electrons escape.
+
+![Guaraci and the other codes against ICRP 133](../../docs/_static/validation/icrp133_saf.png)

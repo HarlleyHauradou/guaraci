@@ -27,8 +27,13 @@ Total μ/ρ with coherent scattering (cm²/g), computed from the material tables
 | Lead | 100 keV | 5.5500 | 5.549 | +0.02 % |
 | Lead | 500 keV | 0.16119 | 0.1614 | −0.13 % |
 | Lead | 1 MeV | 0.07076 | 0.07102 | −0.36 % |
+| Cortical bone (ICRU-44) | 30 keV | 1.3341 | 1.331 | +0.23 % |
+| Cortical bone (ICRU-44) | 50 keV | 0.42529 | 0.4242 | +0.26 % |
+| Cortical bone (ICRU-44) | 80 keV | 0.22319 | 0.2229 | +0.13 % |
+| Cortical bone (ICRU-44) | 100 keV | 0.18569 | 0.1855 | +0.10 % |
+| Cortical bone (ICRU-44) | 1 MeV | 0.06559 | 0.06566 | −0.10 % |
 
-Test tolerances: 2 % (water) and 3 % (lead).
+Test tolerances: 2 % (water and bone) and 3 % (lead).
 
 ## Uncollided fluence
 
@@ -496,6 +501,66 @@ Speed (decays per second, 16 threads or processes, Intel Core i5-13450HX):
 | Lu-177, activity map | 3.04 × 10⁵ | 9.30 × 10³ | 5.34 × 10⁴ | 1.22 × 10⁵ |
 
 ![Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms](../_static/validation/voxel_phantom.png)
+
+## Specific absorbed fractions of ICRP Publication 133
+
+Benchmark `validation/icrp133_saf/`. Monoenergetic photons (10 keV to
+4 MeV) and electrons (100 keV to 4 MeV) are emitted uniformly in six organs
+(liver, kidneys, spleen, pancreas, thyroid, brain) of the ICRP 110 adult male
+and female, with 5 × 10⁵ histories per run. The results are compared with the
+reference SAFs of ICRP Publication 133, read from the electronic annex of the
+publication, which is not redistributed.
+
+The target masses of ICRP 133 include the blood of the region: 2.360 kg for
+the liver of the male, against 1.800 kg for the organ of the phantom. Its
+self-irradiation SAFs are the absorbed fraction divided by that mass (for
+low-energy electrons, 1/m_T). Its cross-fire SAFs are the absorbed dose in
+the organ per emitted energy. The self pairs are therefore compared through
+the absorbed fraction, and the cross-fire pairs through the SAF.
+
+Deviation of Guaraci from ICRP 133, both phantoms:
+
+| Energy | Photons, self | Photons, cross-fire | Electrons, self |
+|---|---|---|---|
+| 10 keV | −0.1 to +0.1 % | | |
+| 30 keV | −3.2 to −0.1 % | −1.0 to +2.2 % | |
+| 50 keV | −8.1 to −4.7 % | −4.4 to +0.8 % | |
+| 80 keV | −8.3 to −6.1 % | −8.1 to −2.7 % | |
+| 100 keV | −4.5 to −3.1 % | −3.0 to −0.3 % | 0.0 to +0.2 % |
+| 300 keV | −0.2 to +0.9 % | −1.7 to +2.7 % | |
+| 1 MeV | +1.7 to +4.4 % | −1.4 to +3.7 % | +0.4 to +2.6 % |
+| 4 MeV | −2.5 to +0.2 % | −2.7 to +3.8 % | 0.0 to +0.1 % |
+
+The cross-fire pairs are kidneys ← liver, liver ← kidneys, spleen ← kidneys,
+pancreas ← liver and heart wall ← liver. The criterion is 5 % for
+self-irradiation and 10 % or 2σ for cross-fire. 171 of the 194 points meet
+it; the 23 that do not are the photon self-irradiation pairs at 50 and
+80 keV.
+
+The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the
+liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code),
+shows where this difference lies. Absorbed fraction liver ← liver:
+
+| Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
+|---|---|---|---|---|
+| 50 keV | −4.1 % | −3.2 % | −3.4 % | −1.4 to −2.3 % |
+| 80 keV | −5.9 % | −5.3 % | −5.3 % | −1.2 to −1.9 % |
+| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.3 % |
+
+- **Most of the difference is in the reference values.** At 50–80 keV the
+  three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they
+  are 2 % above it.
+- **Guaraci is 1.2–2.3 % below the other codes at 50–80 keV**, in the liver
+  and in its neighbours, with a statistical uncertainty of 0.1 %. The cause
+  is still open:
+  - Rayleigh scattering and the incoherent scattering function change the
+    result by less than 0.2 %;
+  - the attenuation of water and of cortical bone agrees with XCOM within
+    0.3 % (first section).
+- **Electrons** agree within 2.6 %. The largest deviation is the thyroid at
+  1 MeV, a small organ that some of the electrons leave.
+
+![Specific absorbed fractions against ICRP Publication 133: photon self-irradiation, photon cross-fire and electrons, with GATE, EGSnrc and FLUKA in the liver](../_static/validation/icrp133_saf.png)
 
 ## Comparison with other codes
 
