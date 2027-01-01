@@ -76,7 +76,7 @@ cases of `validation/voxel_phantom` (option `--voxel-phantom`, by default
 
 ## Results
 
-Guaraci 0.4.0 (development version), 5 × 10⁵ histories per run, both
+Guaraci 0.4.0, 5 × 10⁵ histories per run, both
 phantoms. Deviation of Guaraci from ICRP 133: absorbed fraction for the
 self-irradiation pairs, SAF for the cross-fire pairs. The range covers the
 six organs (self) or the five pairs of the criterion (cross-fire), adult male

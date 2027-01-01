@@ -30,6 +30,30 @@ msgstr "Lesión de Tc-99m en un maniquí de agua"
 msgid "[`examples/tc99m_lesion.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/tc99m_lesion.gci): a sphere of 15 mm radius in a water cylinder, with results per decay. It includes a fluence spectrum showing the 140.5 keV peak and the Compton continuum."
 msgstr "[`examples/tc99m_lesion.gci`](https://github.com/HarlleyHauradou/guaraci/blob/main/examples/tc99m_lesion.gci): una esfera de 15 mm de radio en un cilindro de agua, con resultados por decaimiento. Incluye un espectro de fluencia que muestra el pico de 140,5 keV y el continuo Compton."
 
+msgid "Voxelised phantoms and medical images"
+msgstr "Fantomas vóxel e imágenes médicas"
+
+msgid "[`examples/voxels/`](https://github.com/HarlleyHauradou/guaraci/tree/main/examples/voxels): a small synthetic patient (a CT in HU, a label map with lungs, spine, liver and kidneys, and a SPECT-like activity map), written by `make_images.py`, and inputs that use it:"
+msgstr "[`examples/voxels/`](https://github.com/HarlleyHauradou/guaraci/tree/main/examples/voxels): un pequeño paciente sintético (una TC en HU, un mapa de etiquetas con pulmones, columna, hígado y riñones, y un mapa de actividad de tipo SPECT), escrito por `make_images.py`, y entradas que lo usan:"
+
+msgid "`ct_beam.gci`: the CT turned into tissues and densities, and a dose map written on its voxels, which lies on the CT in 3D Slicer;"
+msgstr "`ct_beam.gci`: la TC convertida en tejidos y densidades, y un mapa de dosis escrito en sus vóxeles, que queda sobre la TC en 3D Slicer;"
+
+msgid "`organs_lu177.gci`: Lu-177 in the liver with a cumulated activity, organ doses and dose-volume histograms;"
+msgstr "`organs_lu177.gci`: Lu-177 en el hígado con actividad acumulada, dosis por órgano e histogramas dosis-volumen;"
+
+msgid "`spect_lu177.gci`: the activity map as the source;"
+msgstr "`spect_lu177.gci`: el mapa de actividad como fuente;"
+
+msgid "`saf.gci`: specific absorbed fractions of 100 keV photons in the liver;"
+msgstr "`saf.gci`: fracciones absorbidas específicas de fotones de 100 keV en el hígado;"
+
+msgid "`icrp_am_lu177.gci`: Lu-177 in the liver and the kidneys of the ICRP adult male, downloaded from www.icrp.org on first use."
+msgstr "`icrp_am_lu177.gci`: Lu-177 en el hígado y los riñones del hombre adulto de la ICRP, descargado de www.icrp.org en el primer uso."
+
+msgid "The validation of the voxelised geometry (spheres, the ICRP adult male in Guaraci, GATE 10, EGSnrc and FLUKA, and the SAFs of ICRP Publication 133) is in [chapter 9 of Volume I](volume-1/09-validation.md)."
+msgstr "La validación de la geometría vóxel (esferas, el hombre adulto de la ICRP en Guaraci, GATE 10, EGSnrc y FLUKA, y las SAF de la Publicación 133 de la ICRP) está en el [capítulo 9 del Volumen I](volume-1/09-validation.md)."
+
 msgid "I-131 vial: Guaraci vs GATE 10 vs EGSnrc vs FLUKA"
 msgstr "Vial con I-131: Guaraci frente a GATE 10, EGSnrc y FLUKA"
 

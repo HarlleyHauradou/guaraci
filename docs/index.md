@@ -95,15 +95,15 @@ guaraci run thyroid       # runs and writes dose, uncertainties and a report
 | | |
 |---|---|
 | **Physics** | photons: photoelectric effect, Compton (Klein-Nishina with S(x,Z)), Rayleigh (form factors), pair production; electrons and positrons: mixed condensed history with δ-rays, bremsstrahlung, multiple scattering and annihilation; alphas: continuous slowing down with the ICRU 49 stopping powers and straggling |
-| **Sources** | 3821 nuclides of ENDF/B-VIII.0 (γ, X, β⁻, β⁺, conversion and Auger electrons), user-defined photon, electron and positron lines, activity and duration |
-| **Geometry** | nested boxes, spheres, cylinders and ellipsoids, with overlap checks |
+| **Sources** | 3821 nuclides of ENDF/B-VIII.0 (γ, X, β⁻, β⁺, conversion and Auger electrons), user-defined photon, electron and positron lines, activity and duration; sources in organs or from SPECT/PET activity maps, with cumulated activities |
+| **Geometry** | nested boxes, spheres, cylinders and ellipsoids, with overlap checks; voxelised volumes from CT, label maps (MetaImage, NIfTI, DICOM) and the ICRP reference phantoms |
 | **Materials** | 372 materials of PNNL-15870 Rev. 1, chemical formulas and custom compositions |
-| **Probes** | 3D dose maps (`.mhd`), dose in volumes and fluence spectra, all with uncertainties |
+| **Probes** | 3D dose maps (`.mhd`, `.nii.gz`), dose in volumes and organs, specific absorbed fractions, dose-volume histograms and fluence spectra, all with uncertainties |
 | **Performance** | millions of histories per second on multi-core CPUs; identical results with any number of threads |
-| **Validation** | μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000) |
+| **Validation** | μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000); cross-validated against GATE 10, EGSnrc and FLUKA, including the ICRP adult male phantom; specific absorbed fractions compared with ICRP Publication 133 |
 
-In development: voxelised phantoms (CT/DICOM), CUDA backend and the graphical
-interface ([Volume III](volume-3/index.md)).
+In development: the CUDA backend and the graphical interface
+([Volume III](volume-3/index.md)).
 
 ## The three volumes
 

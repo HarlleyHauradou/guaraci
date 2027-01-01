@@ -54,14 +54,14 @@ msgstr "fótons: efeito fotoelétrico, Compton (Klein-Nishina com S(x,Z)), Rayle
 msgid "**Sources**"
 msgstr "**Fontes**"
 
-msgid "3821 nuclides of ENDF/B-VIII.0 (γ, X, β⁻, β⁺, conversion and Auger electrons), user-defined photon, electron and positron lines, activity and duration"
-msgstr "3821 nuclídeos do ENDF/B-VIII.0 (γ, X, β⁻, β⁺, elétrons de conversão e Auger), linhas de fótons, elétrons e pósitrons definidas pelo usuário, atividade e duração"
+msgid "3821 nuclides of ENDF/B-VIII.0 (γ, X, β⁻, β⁺, conversion and Auger electrons), user-defined photon, electron and positron lines, activity and duration; sources in organs or from SPECT/PET activity maps, with cumulated activities"
+msgstr "3821 nuclídeos do ENDF/B-VIII.0 (γ, X, β⁻, β⁺, elétrons de conversão e Auger), linhas de fótons, elétrons e pósitrons definidas pelo usuário, atividade e duração; fontes em órgãos ou a partir de mapas de atividade de SPECT/PET, com atividades acumuladas"
 
 msgid "**Geometry**"
 msgstr "**Geometria**"
 
-msgid "nested boxes, spheres, cylinders and ellipsoids, with overlap checks"
-msgstr "caixas, esferas, cilindros e elipsoides aninhados, com verificação de sobreposição"
+msgid "nested boxes, spheres, cylinders and ellipsoids, with overlap checks; voxelised volumes from CT, label maps (MetaImage, NIfTI, DICOM) and the ICRP reference phantoms"
+msgstr "caixas, esferas, cilindros e elipsoides aninhados, com verificação de sobreposição; volumes voxelizados a partir de TC, mapas de rótulos (MetaImage, NIfTI, DICOM) e dos fantomas de referência da ICRP"
 
 msgid "**Materials**"
 msgstr "**Materiais**"
@@ -72,8 +72,8 @@ msgstr "372 materiais do PNNL-15870 Rev. 1, fórmulas químicas e composições 
 msgid "**Probes**"
 msgstr ""
 
-msgid "3D dose maps (`.mhd`), dose in volumes and fluence spectra, all with uncertainties"
-msgstr "mapas de dose 3D (`.mhd`), dose em volumes e espectros de fluência, todos com incerteza"
+msgid "3D dose maps (`.mhd`, `.nii.gz`), dose in volumes and organs, specific absorbed fractions, dose-volume histograms and fluence spectra, all with uncertainties"
+msgstr "mapas de dose 3D (`.mhd`, `.nii.gz`), dose em volumes e órgãos, frações absorvidas específicas, histogramas dose-volume e espectros de fluência, todos com incerteza"
 
 msgid "**Performance**"
 msgstr "**Desempenho**"
@@ -84,11 +84,11 @@ msgstr "milhões de histórias por segundo em CPUs multinúcleo; resultados idê
 msgid "**Validation**"
 msgstr "**Validação**"
 
-msgid "μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000)"
-msgstr "μ/ρ a menos de 0,4 % do NIST XCOM; poder de freamento e alcance a menos de 1,1 % do NIST ESTAR; frações absorvidas de fótons e elétrons em esferas comparadas com Stabin & Konijnenberg (2000)"
+msgid "μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000); cross-validated against GATE 10, EGSnrc and FLUKA, including the ICRP adult male phantom; specific absorbed fractions compared with ICRP Publication 133"
+msgstr "μ/ρ a menos de 0,4 % do NIST XCOM; poder de freamento e alcance a menos de 1,1 % do NIST ESTAR; frações absorvidas de fótons e elétrons em esferas comparadas com Stabin & Konijnenberg (2000); validação cruzada com GATE 10, EGSnrc e FLUKA, inclusive no fantoma adulto masculino da ICRP; frações absorvidas específicas comparadas com a Publicação 133 da ICRP"
 
-msgid "In development: voxelised phantoms (CT/DICOM), CUDA backend and the graphical interface ([Volume III](volume-3/index.md))."
-msgstr "Em desenvolvimento: fantomas voxelizados (CT/DICOM), backend CUDA e a interface gráfica ([Volume III](volume-3/index.md))."
+msgid "In development: the CUDA backend and the graphical interface ([Volume III](volume-3/index.md))."
+msgstr "Em desenvolvimento: o backend CUDA e a interface gráfica ([Volume III](volume-3/index.md))."
 
 msgid "The three volumes"
 msgstr "Os três volumes"

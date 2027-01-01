@@ -61,10 +61,12 @@ guaraci run thyroid      # mapa de dosis, incertidumbres y un informe legible
 - **Fuentes radiactivas** a partir de los datos de decaimiento de ENDF/B-VIII.0 (3821 nucleidos), descargados de la fuente oficial en el primer uso; no se redistribuye ningún dato de terceros. Cadenas de desintegración en equilibrio secular (Ac-225, Ra-223, Pb-212...) y cascada atómica de las vacantes de la desintegración para emisores Auger.
 - **Entrada legible** con unidades (`15 mm`, `3.7 GBq`), inclusión de archivos y mensajes de error que señalan la línea y sugieren la corrección.
 - **372 materiales** del PNNL-15870 Rev. 1.
-- **Probes:** mapas de dosis 3D (MetaImage), dosis en volúmenes, espectros de fluencia y espectros de altura de pulso, todos con incertidumbre estadística.
-- **Validación:** μ/ρ dentro del 0,4 % de NIST XCOM; poder de frenado y alcance dentro del 1,1 % de NIST ESTAR; fracciones absorbidas de fotones y electrones en esferas comparadas con Stabin & Konijnenberg (2000); validación cruzada con GATE 10, EGSnrc y FLUKA (viales, placas, espectros en NaI, curvas de Bragg de alfas, cadenas de desintegración); conservación exacta de la energía; resultados independientes del número de hilos.
+- **Geometría vóxel e imágenes médicas:** TC (con la calibración de Schneider 2000 o la suya), mapas de etiquetas, SPECT y PET, en MetaImage, NIfTI o DICOM; seguimiento delta para fotones.
+- **Fantomas de referencia de la ICRP:** los fantomas adultos (Publicación 110) y pediátricos (Publicación 143), descargados de www.icrp.org en el primer uso, con nombres y grupos de órganos; fuentes en órganos o a partir de mapas de actividad.
+- **Probes:** mapas de dosis 3D (MetaImage o NIfTI, también en los vóxeles de una TC), dosis en volúmenes, dosis por órgano, fracciones absorbidas específicas, histogramas dosis-volumen, espectros de fluencia y espectros de altura de pulso, todos con incertidumbre estadística.
+- **Validación:** μ/ρ dentro del 0,4 % de NIST XCOM; poder de frenado y alcance dentro del 1,1 % de NIST ESTAR; fracciones absorbidas de fotones y electrones en esferas comparadas con Stabin & Konijnenberg (2000); validación cruzada con GATE 10, EGSnrc y FLUKA (viales, placas, espectros en NaI, curvas de Bragg de alfas, cadenas de desintegración, el fantoma adulto masculino de la ICRP); fracciones absorbidas específicas comparadas con la Publicación 133 de la ICRP; conservación exacta de la energía; resultados independientes del número de hilos.
 
-En desarrollo: fantomas vóxel (CT/DICOM), backend CUDA e interfaz gráfica.
+En desarrollo: backend CUDA e interfaz gráfica.
 
 ## Instalación
 
@@ -115,8 +117,8 @@ la referencia en APA y BibTeX:
 @software{guaraci,
   author  = {Hauradou, Harlley},
   title   = {Guaraci: Monte Carlo radiation transport on CPU and GPU},
-  version = {0.3.0},
-  year    = {2026},
+  version = {0.4.0},
+  year    = {2027},
   url     = {https://github.com/HarlleyHauradou/guaraci}
 }
 ```

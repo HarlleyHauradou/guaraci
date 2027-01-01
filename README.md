@@ -61,10 +61,12 @@ guaraci run thyroid      # dose map, uncertainties and a readable report
 - **Radionuclide sources** from ENDF/B-VIII.0 decay data (3821 nuclides), downloaded from the official source on first use — no third-party data is redistributed. Decay chains in secular equilibrium (Ac-225, Ra-223, Pb-212...) and an atomic cascade of the decay vacancies for Auger emitters.
 - **Human-readable input** with units (`15 mm`, `3.7 GBq`), includes, and error messages that point at the line and suggest the fix.
 - **372 materials** from PNNL-15870 Rev. 1.
-- **Probes**: 3D dose maps (MetaImage), dose in volumes, fluence spectra, pulse-height spectra — all with statistical uncertainties.
-- **Validated**: μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000); cross-validated against GATE 10, EGSnrc and FLUKA (vials, slabs, NaI spectra, alpha Bragg curves, decay chains); exact energy conservation; results independent of the thread count.
+- **Voxelised geometry and medical images**: CT (with the Schneider 2000 calibration or your own), label maps, SPECT and PET, from MetaImage, NIfTI or DICOM; delta tracking for photons.
+- **ICRP reference phantoms**: the adult (Publication 110) and paediatric (Publication 143) phantoms, downloaded from www.icrp.org on first use, with organ names and groups; sources in organs or from activity maps.
+- **Probes**: 3D dose maps (MetaImage or NIfTI, also on the voxels of a CT), dose in volumes, organ doses, specific absorbed fractions, dose-volume histograms, fluence spectra, pulse-height spectra — all with statistical uncertainties.
+- **Validated**: μ/ρ within 0.4 % of NIST XCOM; stopping powers and ranges within 1.1 % of NIST ESTAR; photon and electron absorbed fractions in spheres compared with Stabin & Konijnenberg (2000); cross-validated against GATE 10, EGSnrc and FLUKA (vials, slabs, NaI spectra, alpha Bragg curves, decay chains, the ICRP adult male phantom); specific absorbed fractions compared with ICRP Publication 133; exact energy conservation; results independent of the thread count.
 
-In development: voxelised phantoms (CT/DICOM), CUDA backend, graphical interface.
+In development: CUDA backend, graphical interface.
 
 ## Install
 
@@ -113,8 +115,8 @@ in APA and BibTeX:
 @software{guaraci,
   author  = {Hauradou, Harlley},
   title   = {Guaraci: Monte Carlo radiation transport on CPU and GPU},
-  version = {0.3.0},
-  year    = {2026},
+  version = {0.4.0},
+  year    = {2027},
   url     = {https://github.com/HarlleyHauradou/guaraci}
 }
 ```

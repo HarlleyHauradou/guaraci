@@ -34,6 +34,33 @@ absorption would give.
 a sphere of 15 mm radius in a water cylinder, with results per decay. It
 includes a fluence spectrum showing the 140.5 keV peak and the Compton continuum.
 
+## Voxelised phantoms and medical images
+
+[`examples/voxels/`](https://github.com/HarlleyHauradou/guaraci/tree/main/examples/voxels):
+a small synthetic patient (a CT in HU, a label map with lungs, spine, liver
+and kidneys, and a SPECT-like activity map), written by `make_images.py`, and
+inputs that use it:
+
+- `ct_beam.gci`: the CT turned into tissues and densities, and a dose map
+  written on its voxels, which lies on the CT in 3D Slicer;
+- `organs_lu177.gci`: Lu-177 in the liver with a cumulated activity, organ
+  doses and dose-volume histograms;
+- `spect_lu177.gci`: the activity map as the source;
+- `saf.gci`: specific absorbed fractions of 100 keV photons in the liver;
+- `icrp_am_lu177.gci`: Lu-177 in the liver and the kidneys of the ICRP adult
+  male, downloaded from www.icrp.org on first use.
+
+```bash
+cd examples/voxels
+python3 make_images.py
+guaraci run organs_lu177.gci
+guaraci run icrp_am_lu177.gci
+```
+
+The validation of the voxelised geometry (spheres, the ICRP adult male in
+Guaraci, GATE 10, EGSnrc and FLUKA, and the SAFs of ICRP Publication 133) is in
+[chapter 9 of Volume I](volume-1/09-validation.md).
+
 ## I-131 vial: Guaraci vs GATE 10 vs EGSnrc vs FLUKA
 
 [`validation/vial_i131/`](https://github.com/HarlleyHauradou/guaraci/tree/main/validation/vial_i131):

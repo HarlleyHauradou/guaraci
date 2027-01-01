@@ -2,7 +2,73 @@
 
 All notable changes to Guaraci. The release notes on GitHub have the full text of each version.
 
-## [Unreleased]
+## [0.4.0] — 2027-01-01
+
+Version 0.4.0 brings voxelised geometry: medical images (CT, label maps, SPECT and PET), the ICRP reference phantoms, sources in organs and activity maps, and organ doses, SAFs and dose-volume histograms. It was validated against the analytical spheres of Stabin and Konijnenberg, against GATE 10, EGSnrc and FLUKA in the ICRP adult male, and against the specific absorbed fractions of ICRP Publication 133. These benchmarks found two errors in the physics of earlier versions, both fixed here.
+
+### New
+
+#### Voxelised geometry
+- **Voxel grids:** a box volume can hold a regular grid with one material per voxel.
+  - Photons cross it with delta (Woodcock) tracking and stop only at the surface of the box.
+  - Electrons, positrons and alphas step up to the next voxel of another material, with a safety from a distance map built once.
+  - Volumes without voxels follow the same random sequence as before.
+- **Images** (new crate `guaraci-image`):
+  - MetaImage (`.mhd`/`.raw`, `.mha`, compressed or not);
+  - NIfTI-1 (`.nii`, `.nii.gz`, `.hdr`/`.img`);
+  - uncompressed DICOM series: CT in HU, PET in the units of the file, multi-frame NM.
+  - Every image is put in the LPS frame.
+  - New command `guaraci image info`.
+- **`shape = voxels`** takes an image and a material for each voxel value; `kind = ct` turns Hounsfield units into tissues and densities.
+- **CT calibration:**
+  - Schneider, Bortfeld and Schlegel (2000) by default: 24 tissues and a density curve;
+  - or your own (`hu_to_density`, `hu_to_material`).
+  - Voxels of one tissue share a material per density bin (`density_step`, 0.01 g/cm³). The electron tables of the other densities are derived from the first one, so a CT prepares in seconds.
+- **Organs:** label maps take `organs = { 1 = kidneys, … }`.
+
+#### ICRP reference phantoms
+- **`guaraci data install icrp110`, `icrp143` or `phantoms`:**
+  - downloads the official archives from www.icrp.org, checks their SHA-256 and converts them;
+  - the phantoms are © ICRP and are not redistributed.
+- **`shape = phantom` with `phantom = icrp110_male` … `icrp143_15y_female`:**
+  - the 2 adult and 10 paediatric phantoms of Publications 110 and 143;
+  - one material per medium and organ density;
+  - organs named after the ICRP list, and groups (`kidneys`, `lungs`, `colon_wall`, `skeleton`…) whose dose is the mass-weighted mean of their members.
+- **Export:** `export = on` in the phantom's section, or `guaraci data export <phantom>`, writes the density and label images, a 3D Slicer colour table and the organ and media lists. They are in the frame of the dose maps.
+
+#### Sources
+- **`in = <organ>`:** uniform over the voxels of an organ or a group.
+- **`activity_map = "spect.nii.gz"`:**
+  - voxels drawn in proportion to their values (Walker alias table);
+  - the map is placed by its patient coordinates, with no resampling.
+- **`cumulated_activity = 120 MBq*h`:** results in Gy, and several sources weighted by their cumulated activities. The report says where the number of decays came from.
+
+#### Probes and results
+- **`dose_grid` without `voxel`:** scores on the voxels of the image and writes the map in its patient coordinates, so it lies on the CT in a viewer. Maps are written as NIfTI when the name ends in `.nii` or `.nii.gz`.
+- **`organ_dose`:** mass, energy and mean dose for each organ or group. With `quantity = saf`, the absorbed fraction and the specific absorbed fraction in kg⁻¹.
+- **`dvh`:** cumulative dose-volume histograms per organ.
+
+#### Other
+- `guaraci info nuclide --electron-csv` prints the conversion and Auger electron lines.
+- The default seed is 42 (it was 1).
+- `examples/voxels/`: a synthetic patient (CT, label map, SPECT) and inputs for CT beams, organ sources, activity maps, SAFs and the ICRP adult male.
+
+### Validation
+
+- **Voxels against solids:** a water cube with a bone ball gives the same totals as the solid geometry (photons within 0.2 %, electrons within 0.1 %, alphas identical).
+- **Voxelised spheres** (Stabin and Konijnenberg, 2000): within 0.7 % of the solid spheres with 0.5 mm voxels.
+- **ICRP adult male in four codes** (Guaraci × GATE 10 × EGSnrc × FLUKA, same phantom and activity images):
+  - Lu-177 in the liver and the kidneys: Guaraci within 0.7 % of GATE and 0.2 % of FLUKA in the source organs;
+  - I-131 in the thyroid: within 1.6 % of GATE;
+  - organs without activity: within 1–3 %;
+  - photons of 50 keV, 80 keV and 1 MeV in the liver: the four codes agree within 0.9 %.
+  - EGSnrc is 4–5 % high wherever Lu-177 decays: its β spectra are set to zero below the screening potential and renormalised.
+  - Guaraci is 2.6–2.9× faster than FLUKA, 3.3–6.8× faster than EGSnrc and 22–38× faster than GATE (decays per second, 16 threads).
+- **ICRP Publication 133 SAFs:**
+  - photons of 10 keV–4 MeV and electrons of 0.1–4 MeV, in six source organs of the adult male and female;
+  - 180 of the 194 points of the criterion pass (5 % for self-irradiation, 10 % or 2σ for cross-fire);
+  - the 14 that do not are photon self-irradiation pairs at 50 and 80 keV (−5 to −7 %), where GATE, EGSnrc and FLUKA are also 3–6 % below the reference.
+- **No regression:** the decay spheres and the Y-90 vial were run again with the corrected β spectra. The agreement between the codes is unchanged.
 
 ### Fixed
 
@@ -42,6 +108,20 @@ All notable changes to Guaraci. The release notes on GitHub have the full text o
   - Every result with β emitters changes. The absorbed dose to the liver of
     the ICRP adult male from Lu-177 in the liver goes up 6 %, to within
     0.7 % of GATE.
+
+### Changed
+
+- **Data formats:** photo-atomic 3, and the new phantom format 1. Run `guaraci data install endfb8` again.
+- **Minimum Rust version:** 1.85 (needed by the `dicom-object` crate).
+- **Documentation:** Volume I has a new chapter 10 (voxelised geometry, medical images and the ICRP phantoms). Volume II covers the new sections, keys and commands, and how to view doses on a CT or a phantom in 3D Slicer. All in English, Portuguese and Spanish.
+
+### Known limitations
+
+- **Skeleton of the phantoms:** the dose to spongiosa and medullary cavities is not the dose to the red bone marrow or to the endosteum. The skeletal dose response functions of ICRP Publication 116 are not applied, and `organ_dose` warns when it scores those regions.
+- **Images:** oblique orientations, gantry tilt, irregular slice spacing and compressed DICOM are refused with an error.
+- Voxelised volumes cannot hold other volumes.
+- A DVH counts the voxels of an organ with equal volume: it is a volume histogram, not a mass histogram.
+- No Doppler broadening in Compton scattering. CPU only.
 
 ## [0.3.0] — 2026-12-23
 
