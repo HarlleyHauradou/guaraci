@@ -189,6 +189,9 @@ msgstr "idem"
 msgid "Energies are converted from eV to MeV."
 msgstr "As energias são convertidas de eV para MeV."
 
+msgid "The momentum transfer x of MF27 is given in Å⁻¹ and is converted to cm⁻¹ (× 10⁸), the unit of x = (E/hc) sin(θ/2) in the samplers."
+msgstr "A transferência de momento x da MF27 vem em Å⁻¹ e é convertida para cm⁻¹ (× 10⁸), a unidade de x = (E/hc) sen(θ/2) nos amostradores."
+
 msgid "The atomic mass comes from the AWR of the file: m = AWR × mₙ, with mₙ = 1.00866491595 u (CODATA 2018). No table of atomic masses is embedded."
 msgstr "A massa atômica vem do AWR do arquivo: m = AWR × mₙ, com mₙ = 1,00866491595 u (CODATA 2018). Nenhuma tabela de massas atômicas é embutida."
 

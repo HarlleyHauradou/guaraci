@@ -27,8 +27,13 @@ Total μ/ρ with coherent scattering (cm²/g), computed from the material tables
 | Lead | 100 keV | 5.5500 | 5.549 | +0.02 % |
 | Lead | 500 keV | 0.16119 | 0.1614 | −0.13 % |
 | Lead | 1 MeV | 0.07076 | 0.07102 | −0.36 % |
+| Cortical bone (ICRU-44) | 30 keV | 1.3341 | 1.331 | +0.23 % |
+| Cortical bone (ICRU-44) | 50 keV | 0.42529 | 0.4242 | +0.26 % |
+| Cortical bone (ICRU-44) | 80 keV | 0.22319 | 0.2229 | +0.13 % |
+| Cortical bone (ICRU-44) | 100 keV | 0.18569 | 0.1855 | +0.10 % |
+| Cortical bone (ICRU-44) | 1 MeV | 0.06559 | 0.06566 | −0.10 % |
 
-Test tolerances: 2 % (water) and 3 % (lead).
+Test tolerances: 2 % (water and bone) and 3 % (lead).
 
 ## Uncollided fluence
 
@@ -258,8 +263,8 @@ Livermore data, independent of the data of Guaraci.
 
 | Case | 10 µm | 100 µm | 1 mm | 1 cm |
 |---|---|---|---|---|
-| Ac-225 + chain | +1.2 % | +0.4 % | +0.1 % | −0.1 % |
-| Ra-223 + chain | +0.7 % | +0.2 % | 0.0 % | +0.5 % |
+| Ac-225 + chain | +1.2 % | +0.4 % | +0.1 % | +0.1 % |
+| Ra-223 + chain | +0.9 % | +0.2 % | 0.0 % | +0.6 % |
 | I-125, `atomic = cascade` | −1.2 % | −2.7 % | −2.9 % | −2.1 % |
 | I-125, `atomic = lines` | −5.4 % | −6.3 % | −6.0 % | −4.4 % |
 
@@ -303,58 +308,63 @@ GUARACI_TEST_DATA=~/.local/share/guaraci cargo test --release -p guaraci-cpu sta
 ```
 
 Deviation from the recommended value (selected masses; over the 231 cases, the
-mean deviation is +1.8 %, and 182 values lie between EGS4 and MCNP within the
+mean deviation is +3.0 %, and 102 values lie between EGS4 and MCNP within the
 rounding of the table):
 
 | Energy | 1 g | 10 g | 100 g | 1000 g | 6000 g |
 |---|---|---|---|---|---|
-| 20 keV | +7.2 % | +5.0 % | +3.0 % | +1.6 % | +0.6 % |
-| 30 keV | +9.5 % | +7.0 % | +5.4 % | +2.8 % | +1.2 % |
-| 40 keV | +6.3 % | +6.5 % | +7.1 % | +2.6 % | +1.2 % |
-| 60 keV | +3.3 % | +3.8 % | +5.8 % | +1.9 % | +0.3 % |
-| 80 keV | +3.9 % | +2.1 % | +4.4 % | +0.9 % | +0.3 % |
-| 100 keV | +1.0 % | +2.3 % | +3.7 % | +0.8 % | +0.5 % |
-| 140 keV | −2.0 % | +2.2 % | +3.0 % | — | — |
-| 160 keV | — | — | — | +0.4 % | −0.2 % |
-| 364 keV | −1.8 % | +1.9 % | +2.0 % | +0.4 % | −0.5 % |
-| 662 keV | −3.7 % | +0.4 % | +0.5 % | −0.3 % | −0.5 % |
-| 1460 keV | −0.8 % | −0.7 % | +1.0 % | +1.1 % | +0.3 % |
-| 2750 keV | +11.9 % | −3.2 % | +1.0 % | −0.5 % | −0.2 % |
+| 20 keV | +8.1 % | +6.4 % | +4.1 % | +2.3 % | +1.0 % |
+| 30 keV | +8.9 % | +7.9 % | +7.2 % | +4.5 % | +2.1 % |
+| 40 keV | +8.7 % | +9.0 % | +9.1 % | +5.0 % | +3.0 % |
+| 60 keV | +4.7 % | +5.7 % | +8.2 % | +4.3 % | +2.4 % |
+| 80 keV | +6.4 % | +4.3 % | +6.2 % | +2.9 % | +1.9 % |
+| 100 keV | +2.6 % | +3.9 % | +5.5 % | +2.2 % | +1.7 % |
+| 140 keV | −2.0 % | +1.7 % | +4.8 % | — | — |
+| 160 keV | — | — | — | +1.4 % | +0.8 % |
+| 364 keV | −1.6 % | +0.7 % | +2.4 % | +1.1 % | −0.1 % |
+| 662 keV | −0.3 % | +1.0 % | +2.0 % | +0.4 % | 0.0 % |
+| 1460 keV | +1.6 % | +0.6 % | +2.1 % | +1.3 % | +0.7 % |
+| 2750 keV | +12.8 % | −3.1 % | +1.2 % | −0.5 % | +0.2 % |
 
 ### Reading the results
 
-1. **From 80 keV to 2.75 MeV:** agreement within 0–5 %. The two reference codes
-   differ from each other by up to about 6 % (as the paper points out, Table 3).
-   The one exception, +11.9 % at 1 g and 2.75 MeV, is a value the paper gives
-   with a single significant figure (0.004; EGS4 gives 0.005).
+1. **From 140 keV to 2.75 MeV:** agreement within 0–5 %. The two reference
+   codes differ from each other by up to about 6 % (as the paper points out,
+   Table 3). The one exception, +12.8 % at 1 g and 2.75 MeV, is a value the
+   paper gives with a single significant figure (0.004; EGS4 gives 0.005).
 2. **Above 1 MeV, in small spheres: the effect of electron transport.** With
    the previous version, in which Compton electrons (up to ~2.5 MeV, with a
    range of ~1 cm in tissue) were deposited on the spot, Guaraci overestimated
    by +49 % at 1 g and 1460 keV and by +171 % at 1 g and 2.75 MeV. With the
    electrons transported, they escape from small spheres as in the reference
-   codes, and the deviations fall to −0.8 % and +11.9 %. At 662 keV and 1 g,
-   the deviation goes from +8.2 % to −3.7 %. With `list = photon_local`, the
+   codes, and the deviations fall to +1.6 % and +12.8 %. At 662 keV and 1 g, the
+   deviation goes from +8.2 % to −0.3 %. With `list = photon_local`, the
    previous behaviour returns.
-3. **From 20 to 60 keV:** a systematic deviation of +3 to +8 % in small spheres.
-   In this range the photoelectric effect dominates, and it is very sensitive to
-   the composition. The paper uses the tissue of MIRD Pamphlets 3 and 8, whose
-   composition is not given in the text. For a 10 g sphere at 30 keV:
+3. **From 20 to 100 keV:** a systematic deviation of +2 to +9 % in spheres up
+   to 100 g. Two causes add up. Guaraci includes the binding of the electron in
+   Compton scattering, which the EGS4 of the paper does not: it raises these
+   absorbed fractions by 1–2.5 %, and Guaraci is 0–5 % above EGS4 here (with
+   `compton = klein_nishina`, the 100 g sphere at 60 keV gives 0.0890, EGS4
+   0.089). And the photoelectric effect, which dominates below 40 keV, is very
+   sensitive to the composition: the paper uses the tissue of MIRD Pamphlets 3
+   and 8, whose composition is not given in the text. For a 10 g sphere at
+   30 keV:
 
 | Material | Absorbed fraction | Deviation |
 |---|---|---|
-| Tissue_Soft_ICRP | 0.1523 | +6.5 % |
-| Tissue_Soft_ICRUFourComponent | 0.1507 | +5.4 % |
-| Water | 0.1612 | +12.7 % |
+| Tissue_Soft_ICRP | 0.1552 | +8.5 % |
+| Tissue_Soft_ICRUFourComponent | 0.1535 | +7.3 % |
+| Water | 0.1638 | +14.5 % |
 | EGS4 (paper) | 0.149 | +4.2 % |
 | MCNP (paper) | 0.137 | −4.2 % |
 
-   Changing the material moves the result more than the observed deviation,
-   and Guaraci lies between the two reference codes, closer to EGS4. (These
-   values were computed with `photon_local`; at 30 keV, electron transport
-   changes them by less than 0.5 %.)
+   Changing the material moves the result as much as the observed deviation.
+   (These values were computed with `photon_local`; at 30 keV, electron
+   transport changes them by less than 0.5 %.)
 
 The `stabin_spheres_selected` test, run with every `cargo test`, uses five cases
-of region 1 with a tolerance of 6 % + 3σ.
+of region 1: Guaraci must lie within 3 % + 3σ of the range spanned by EGS4 and
+MCNP.
 
 ## Electron absorbed fractions in spheres (Stabin and Konijnenberg, 2000)
 
@@ -405,6 +415,160 @@ Two corrections of this version came from this benchmark:
 The `stabin_electron_spheres_selected` test, run with every `cargo test`, uses
 five cases with a tolerance of 3 % + the EGS4–MCNP difference + 3σ.
 
+## Voxelised spheres (Stabin and Konijnenberg, 2000)
+
+The same spheres, built as an organ of a label image with voxels of 4, 2, 1
+and 0.5 mm (a voxel belongs to the sphere when its centre does), with the
+source `in = ball`. Physics and materials are those of the solid sphere, so
+the only difference left is the staircase surface of the voxels. Photons:
+10, 100 and 1000 g at 30, 100 and 662 keV; electrons: 1 and 10 g at 1 and
+4 MeV; 10⁶ histories per case (`validation/voxel_spheres/`).
+
+```bash
+GUARACI_TEST_DATA=~/.local/share/guaraci cargo test --release -p guaraci-cpu --test voxels voxel_spheres_full -- --ignored --nocapture
+```
+
+Absorbed fraction of the voxelised sphere against the solid one:
+
+| Case | 4 mm | 2 mm | 1 mm | 0.5 mm |
+|---|---|---|---|---|
+| photons, 10 g | +0.4 to +1.4 % | −1.8 to −2.3 % | −0.8 to +0.4 % | −0.3 to +0.7 % |
+| photons, 100 g | −1.1 to −1.3 % | −0.3 to +0.1 % | −0.3 to +0.2 % | −0.1 to +0.6 % |
+| photons, 1000 g | −0.4 to −0.6 % | −0.1 to −0.2 % | 0.0 to +0.1 % | −0.1 to +0.1 % |
+| electrons, 1 g, 1 MeV | −12.1 % | −4.6 % | −1.2 % | −0.3 % |
+| electrons, 1 g, 4 MeV | −24.3 % | −3.6 % | −0.1 % | −0.2 % |
+| electrons, 10 g, 1 MeV | −3.0 % | −1.5 % | −0.6 % | −0.2 % |
+| electrons, 10 g, 4 MeV | −0.4 % | +0.6 % | −0.2 % | +0.1 % |
+
+- **Photons:** the deviation follows the volume of the voxelised sphere
+  (×1.093 with 4 mm voxels and ×0.965 with 2 mm for the 10 g sphere), and is
+  within 0.7 % with 0.5 mm voxels.
+- **Electrons:** the staircase surface lets more electrons escape than the
+  volume error alone suggests; the 1 g sphere (radius 6.2 mm) holds only a
+  few voxels of 4 mm. The difference fades as the voxels shrink, to within
+  0.4 % at 0.5 mm.
+
+The `voxelised_stabin_spheres_converge` test, run with every `cargo test`,
+checks one photon and one electron case: with 0.5 mm voxels within 1 % + 4σ
+of the solid sphere, and closer than with 2 mm voxels.
+
+![Voxelised spheres against solid spheres](../_static/validation/voxel_spheres.png)
+
+## ICRP adult male voxel phantom (Guaraci × GATE × EGSnrc × FLUKA)
+
+The ICRP Publication 110 adult male (254 × 127 × 222 voxels of
+2.137 × 2.137 × 8 mm), with its 53 media, in the four codes
+(`validation/voxel_phantom/`). Each source is an activity image on the
+phantom grid, the same for every code:
+
+- **`lu177_organs`:** Lu-177 uniform in the liver and the kidneys;
+- **`i131_thyroid`:** I-131 uniform in the thyroid;
+- **`lu177_map`:** Lu-177 from a synthetic SPECT-like map (kidneys, liver
+  with a 3 cm tumour, spleen, body background), through `activity_map`.
+
+GATE (Geant4 radioactive decay, ENSDF) and EGSnrc (`egs_radionuclide_source`,
+ENSDF) emit their own decays; FLUKA emits the lines and β spectra of the
+Guaraci library. The four energy maps are turned into organ doses (mass-weighted
+over the ICRP organ IDs), profiles and dose-volume histograms in the same way.
+10⁷ decays per case.
+
+Deviation of Guaraci from each code:
+
+| Case | Organ | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| Lu-177, liver and kidneys | liver / kidneys | −0.7 / −0.6 % | −4.3 / −4.2 % | −0.1 / −0.2 % |
+| | six other organs | −2.1 to +0.6 % | −2.9 to +2.6 % | −2.6 to +1.3 % |
+| I-131, thyroid | thyroid | −1.6 % | −2.5 % | 0.0 % |
+| | eight other organs | −1.8 to +0.2 % | −1.2 to +4.4 % | −3.0 to +0.6 % |
+| Lu-177, activity map | seven organs | −1.5 to −0.6 % | −4.8 to −3.7 % | −0.6 to +0.9 % |
+
+- **Source organs:** Guaraci and GATE agree within 0.7 % for Lu-177 and
+  1.6 % for the I-131 thyroid, with independent decay data and transport.
+  FLUKA, with the same emissions as Guaraci, agrees within 0.2 %.
+- **EGSnrc is 4–5 % high wherever Lu-177 decays.** Its β spectra
+  (`EGS_RadionuclideBetaSpectrum`) apply the screening as W → W − V₀, with
+  V₀ = 1.13 α² Z^(4/3) mₑc² (9.2 keV for Hf). The spectrum is set to zero
+  below V₀ and renormalised, so the main Lu-177 branch has a mean of
+  155.1 keV, against 149.4 keV in ENSDF, and 4.6 % more electron energy is
+  emitted per decay. For I-131 (V₀ = 6.2 keV) the effect is smaller.
+- **Organs without activity** (photons): within 1–3 %, or within the
+  statistics of small distant organs.
+- **This benchmark found the error of the β spectra in version 0.3.0**
+  (chapter 7): with the approximate Fermi function, Guaraci was 6.5 % below
+  GATE in the liver.
+
+Speed (decays per second, 16 threads or processes, Intel Core i5-13450HX):
+
+| Case | Guaraci | GATE | EGSnrc | FLUKA |
+|---|---|---|---|---|
+| Lu-177, liver and kidneys | 3.41 × 10⁵ | 1.57 × 10⁴ | 5.04 × 10⁴ | 1.29 × 10⁵ |
+| I-131, thyroid | 1.99 × 10⁵ | 5.28 × 10³ | 5.96 × 10⁴ | 6.98 × 10⁴ |
+| Lu-177, activity map | 3.04 × 10⁵ | 9.30 × 10³ | 5.34 × 10⁴ | 1.22 × 10⁵ |
+
+![Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms](../_static/validation/voxel_phantom.png)
+
+## Specific absorbed fractions of ICRP Publication 133
+
+Benchmark `validation/icrp133_saf/`. Monoenergetic photons (10 keV to
+4 MeV) and electrons (100 keV to 4 MeV) are emitted uniformly in six organs
+(liver, kidneys, spleen, pancreas, thyroid, brain) of the ICRP 110 adult male
+and female, with 5 × 10⁵ histories per run. The results are compared with the
+reference SAFs of ICRP Publication 133, read from the electronic annex of the
+publication, which is not redistributed.
+
+The target masses of ICRP 133 include the blood of the region: 2.360 kg for
+the liver of the male, against 1.800 kg for the organ of the phantom. Its
+self-irradiation SAFs are the absorbed fraction divided by that mass (for
+low-energy electrons, 1/m_T). Its cross-fire SAFs are the absorbed dose in
+the organ per emitted energy. The self pairs are therefore compared through
+the absorbed fraction, and the cross-fire pairs through the SAF.
+
+Deviation of Guaraci from ICRP 133, both phantoms:
+
+| Energy | Photons, self | Photons, cross-fire | Electrons, self |
+|---|---|---|---|
+| 10 keV | 0.0 to +0.1 % | | |
+| 30 keV | −1.3 to +1.9 % | −0.8 to +2.2 % | |
+| 50 keV | −6.2 to −2.8 % | −1.5 to +2.1 % | |
+| 80 keV | −6.7 to −4.2 % | −5.7 to −1.4 % | |
+| 100 keV | −3.2 to −1.5 % | −1.9 to +2.5 % | 0.0 to +0.2 % |
+| 300 keV | +0.1 to +1.2 % | −2.1 to +0.4 % | |
+| 1 MeV | +1.9 to +3.7 % | −1.8 to +5.5 % | +0.4 to +2.6 % |
+| 4 MeV | −1.6 to +1.4 % | −2.3 to +4.3 % | +0.1 % |
+
+The cross-fire pairs are kidneys ← liver, liver ← kidneys, spleen ← kidneys,
+pancreas ← liver and heart wall ← liver. The criterion is 5 % for
+self-irradiation and 10 % or 2σ for cross-fire. 180 of the 194 points meet
+it; the 14 that do not are photon self-irradiation pairs, 4 at 50 keV and 10
+at 80 keV, from −5.1 to −6.7 %.
+
+The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the
+liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code),
+shows where this difference lies. Absorbed fraction liver ← liver:
+
+| Energy | GATE / ICRP 133 | EGSnrc / ICRP 133 | FLUKA / ICRP 133 | Guaraci / the other codes |
+|---|---|---|---|---|
+| 50 keV | −4.0 % | −3.1 % | −3.2 % | −0.1 to +0.8 % |
+| 80 keV | −6.0 % | −5.3 % | −5.4 % | +0.1 to +0.9 % |
+| 1 MeV | +1.6 % | +1.8 % | +2.2 % | −0.3 to +0.2 % |
+
+- **Most of the difference is in the reference values.** At 50–80 keV the
+  three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they
+  are 2 % above it.
+- **Guaraci agrees with the other codes within 0.9 % at 50–80 keV.** Before
+  the fix it was 1.2–2.3 % below them, in the liver and in its neighbours. The
+  momentum transfer x of the scattering functions S(x, Z) and F(x, Z) was read
+  in Å⁻¹, the unit of the ENDF files, as if it were cm⁻¹: S was always Z and F
+  always 0, so Compton scattering had no binding correction and Rayleigh
+  scattering did not deflect the photon. The binding correction removes
+  small-angle scatterings that give the electron little energy. It raises the
+  energy absorbed per unit path in water by 1.0–1.2 % at 50–100 keV, to within
+  0.2 % of the NIST μ_en/ρ (test `energy_transfer_matches_nist`).
+- **Electrons** agree within 2.6 %. The largest deviation is the thyroid at
+  1 MeV, a small organ that some of the electrons leave.
+
+![Specific absorbed fractions against ICRP Publication 133: photon self-irradiation, photon cross-fire and electrons, with GATE, EGSnrc and FLUKA in the liver](../_static/validation/icrp133_saf.png)
+
 ## Comparison with other codes
 
 The [vial benchmark](../examples.md) provides equivalent inputs for Guaraci,
@@ -421,9 +585,9 @@ GATE 10, EGSnrc (DOSRZnrc) and FLUKA, and times every run on the same machine
 The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1
 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with
 an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory,
-running Linux. The Y-90 rows of Guaraci come from the development version of
-0.3.0, with the random hinge and the mixed elastic scattering of
-chapter 7.
+running Linux. The Y-90 rows come from the development version of 0.4.0: the
+four codes were run again with the histogram of the corrected β spectrum
+(chapter 7), whose mean is 931.7 keV, 0.1 % below the ENDF value (933 keV).
 
 Energy deposited per emitted particle. Δ is the deviation from the mean of the
 other three codes; the statistical uncertainty is below 0.2 % in every code.
@@ -432,8 +596,8 @@ other three codes; the statistical uncertainty is below 0.2 % in every code.
 |---|---|---|---|---|
 | I-131, water (keV per photon) | 11.227 (−0.16 %) | 11.242 (+0.02 %) | 11.252 (+0.14 %) | 11.240 (0.00 %) |
 | I-131, glass | 3.818 (−0.22 %) | 3.835 (+0.38 %) | 3.813 (−0.38 %) | 3.830 (+0.22 %) |
-| Y-90, water (keV per electron) | 789.73 (+0.11 %) | 788.98 (−0.02 %) | 787.96 (−0.19 %) | 789.71 (+0.10 %) |
-| Y-90, glass | 113.09 (−0.34 %) | 113.22 (−0.19 %) | 114.12 (+0.87 %) | 113.10 (−0.33 %) |
+| Y-90, water (keV per electron) | 779.60 (+0.12 %) | 778.66 (−0.04 %) | 777.65 (−0.21 %) | 779.59 (+0.12 %) |
+| Y-90, glass | 110.39 (−0.45 %) | 110.71 (−0.07 %) | 111.40 (+0.76 %) | 110.57 (−0.23 %) |
 
 **Agreement:**
 - The four codes agree within 0.4 % for photons and 0.9 % for electrons.

@@ -260,8 +260,9 @@ fn phantom_image(ph: &Phantom, data: guaraci_image::Data) -> guaraci_image::Imag
 }
 
 /// Write `<prefix>_density.nii.gz` (g/cm³), `<prefix>_labels.nii.gz` (ICRP
-/// organ IDs) and `<prefix>_labels.ctbl` (3D Slicer colour table with the
-/// organ names used in Guaraci input) into `dir`.
+/// organ IDs), `<prefix>_labels.ctbl` (3D Slicer colour table with the
+/// organ names used in Guaraci input), and the tables `<prefix>_organs.csv`
+/// and `<prefix>_media.csv` (elemental mass fractions) into `dir`.
 pub fn export_phantom(ph: &Phantom, prefix: &str, dir: &Path) -> std::io::Result<Vec<PathBuf>> {
     std::fs::create_dir_all(dir)?;
     let mut density = [0.001205f32; 256];
@@ -293,7 +294,36 @@ pub fn export_phantom(ph: &Phantom, prefix: &str, dir: &Path) -> std::io::Result
         t.push_str(&format!("{} {} {r} {g} {b} 255\n", o.id, organ_key(&o.name)));
     }
     std::fs::write(&table_path, t)?;
-    Ok(vec![dens_path, label_path, table_path])
+
+    // organs and media as tables, e.g. to build the phantom in another code
+    let organs_path = dir.join(format!("{prefix}_organs.csv"));
+    let mut t = String::from("id,name,icrp_name,medium,density_g_cm3,voxels\n");
+    let mut count = [0usize; 256];
+    for &i in &ph.ids {
+        count[i as usize] += 1;
+    }
+    for o in ph.organs.iter().filter(|o| o.id != 0 && used[o.id as usize]) {
+        let opt = |v: Option<String>| v.unwrap_or_default();
+        t.push_str(&format!(
+            "{},{},\"{}\",{},{},{}\n",
+            o.id,
+            organ_key(&o.name),
+            o.name.replace('"', "'"),
+            opt(o.medium.map(|m| m.to_string())),
+            opt(o.density.map(|d| d.to_string())),
+            count[o.id as usize]
+        ));
+    }
+    std::fs::write(&organs_path, t)?;
+    let media_path = dir.join(format!("{prefix}_media.csv"));
+    let mut t = String::from("medium,name,Z,mass_fraction\n");
+    for m in &ph.media {
+        for (z, w) in &m.fractions {
+            t.push_str(&format!("{},\"{}\",{z},{w}\n", m.id, m.name.replace('"', "'")));
+        }
+    }
+    std::fs::write(&media_path, t)?;
+    Ok(vec![dens_path, label_path, table_path, organs_path, media_path])
 }
 
 /// A fixed, well-spread colour for each label (golden-angle hues).
@@ -374,6 +404,13 @@ mod tests {
         assert!(table.contains("\n1 liver "));
         assert!(table.contains("\n2 kidney_left_cortex "));
         assert!(!table.contains("uterus"), "absent organs are not listed");
+        let organs = std::fs::read_to_string(&files[3]).unwrap();
+        assert!(
+            organs.contains("\n2,kidney_left_cortex,\"Kidney, left, cortex\",1,1.05,4\n"),
+            "{organs}"
+        );
+        let media = std::fs::read_to_string(&files[4]).unwrap();
+        assert!(media.contains("\n1,\"soft\",8,0.9\n"), "{media}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

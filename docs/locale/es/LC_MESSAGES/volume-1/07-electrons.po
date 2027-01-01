@@ -345,11 +345,11 @@ msgstr ""
 msgid "W is the total energy in units of mₑc² and p the momentum."
 msgstr "W es la energía total en unidades de mₑc², y p el momento."
 
-msgid "F is the Fermi function in the usual relativistic approximation: 2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), with η = ±αZW/p and γ₀ = √(1 − (αZ)²). Z is the charge of the daughter nucleus, and the sign is negative for β⁺."
-msgstr "F es la función de Fermi en la aproximación relativista habitual: 2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), con η = ±αZW/p y γ₀ = √(1 − (αZ)²). Z es la carga del núcleo hijo, y el signo es negativo para β⁺."
+msgid "F is the relativistic Fermi function of a point nucleus, F₀ ∝ (2pR)^(2(γ₁−1)) e^(πη) |Γ(γ₁ + iη)|² / Γ(2γ₁ + 1)², with η = ±αZW/p and γ_k = √(k² − (αZ)²). Z is the charge of the daughter nucleus, the sign is negative for β⁺, and R = 1.2 A^(1/3) fm. The complex Γ function is computed with the Lanczos series."
+msgstr "F es la función de Fermi relativista de un núcleo puntual, F₀ ∝ (2pR)^(2(γ₁−1)) e^(πη) |Γ(γ₁ + iη)|² / Γ(2γ₁ + 1)², con η = ±αZW/p y γ_k = √(k² − (αZ)²). Z es la carga del núcleo hijo, el signo es negativo para β⁺, y R = 1,2 A^(1/3) fm. La función Γ compleja se calcula con la serie de Lanczos."
 
-msgid "C = 1 for allowed transitions, and p² + q² for first-forbidden unique ones."
-msgstr "C = 1 para las transiciones permitidas, y p² + q² para las primeras prohibidas únicas."
+msgid "C = 1 for allowed transitions, and q² + λ₂p² for first-forbidden unique ones (q = W₀ − W). λ₂ = F₁/F₀ is the ratio of the generalised Fermi functions of the k = 2 and k = 1 electron waves (Behrens and Bühring), normalised to 1 for Z → 0."
+msgstr "C = 1 para transiciones permitidas, y q² + λ₂p² para las primeras prohibidas únicas (q = W₀ − W). λ₂ = F₁/F₀ es el cociente de las funciones de Fermi generalizadas de las ondas del electrón k = 2 y k = 1 (Behrens y Bühring), normalizado a 1 para Z → 0."
 
 msgid "For β⁺, the library gives the decay energy of the branch, and the positron endpoint is that energy minus 2mₑc²."
 msgstr "Para β⁺, la biblioteca da la energía de decaimiento de la rama, y el punto final del positrón es esa energía menos 2mₑc²."
@@ -360,8 +360,23 @@ msgstr "**Electrones de conversión y Auger:** líneas discretas con sus intensi
 msgid "**Annihilation photons:** the 511 keV lines of the decay library are left out, since the transported positrons make their own."
 msgstr "**Fotones de aniquilación:** las líneas de 511 keV de la biblioteca de decaimiento se dejan fuera, ya que los positrones transportados generan los suyos."
 
-msgid "Check: the mean β energy of the main I-131 branch (endpoint 606.3 keV) is 191.6 keV (ENSDF), and the F-18 positron spectrum has a mean of 250 keV. For first-forbidden unique branches the shape factor p² + q² leaves out the Coulomb correction λ₂, and the mean is a little high: 946 keV for the main Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %)."
-msgstr "Comprobación: la energía β media de la rama principal del I-131 (punto final 606,3 keV) es 191,6 keV (ENSDF), y el espectro de positrones del F-18 tiene una media de 250 keV. En las ramas primeras prohibidas únicas, el factor de forma p² + q² deja fuera la corrección coulombiana λ₂, y la media queda algo alta: 946 keV en la rama principal del Y-90, frente a 933 keV en ENDF/B-VIII.0 (+1,4 %)."
+msgid "**Checks:**"
+msgstr "**Comprobaciones:**"
+
+msgid "**Mean energies of the branches against ENSDF:** within 0.5 % for the main I-131 branch (191.6 keV) and the three Lu-177 branches (149.4, 111.7 and 47.7 keV), and within 0.6 % for the first-forbidden unique Y-90 and Sr-90 branches (932.4 and 195.8 keV)."
+msgstr "**Energías medias de las ramas frente a ENSDF:** dentro del 0,5 % para la rama principal del I-131 (191,6 keV) y las tres ramas del Lu-177 (149,4, 111,7 y 47,7 keV), y dentro del 0,6 % para las ramas primeras prohibidas únicas del Y-90 y del Sr-90 (932,4 y 195,8 keV)."
+
+msgid "**Against the library itself:** the mean energies of the branches plus the conversion and Auger lines give the mean electron energy per decay of ENDF/B-VIII.0 within 1 % for 16 of 18 emitters (Lu-177 +0.2 %, I-131 +0.2 %, Y-90 −0.1 %). The two exceptions are within 4 %:"
+msgstr "**Frente a la propia biblioteca:** las energías medias de las ramas más las líneas de conversión y Auger dan la energía media de electrones por decaimiento de ENDF/B-VIII.0 dentro del 1 % para 16 de 18 emisores (Lu-177 +0,2 %, I-131 +0,2 %, Y-90 −0,1 %). Las dos excepciones quedan dentro del 4 %:"
+
+msgid "**Cu-67:** −3.2 %; its branches are ~3 % below the ENSDF means."
+msgstr "**Cu-67:** −3,2 %; sus ramas quedan ~3 % por debajo de las medias de ENSDF."
+
+msgid "**Cs-137:** +3.7 %; the sum (186 keV) is close to ENSDF (188 keV), and the ENDF value (179 keV) is the low one."
+msgstr "**Cs-137:** +3,7 %; la suma (186 keV) queda cerca de ENSDF (188 keV), y el valor de ENDF (179 keV) es el que está bajo."
+
+msgid "**Version 0.3.0 and earlier** used the approximation 2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), which counts the Coulomb enhancement at low energy twice for heavy daughters. It gave means 6–10 % low for Lu-177 (Z = 72) and 1–3 % low for I-131, and, without λ₂, 1.6 % high for Y-90. The voxel phantom benchmark against GATE and EGSnrc showed it (chapter 9)."
+msgstr "**La versión 0.3.0 y las anteriores** usaban la aproximación 2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), que cuenta dos veces el refuerzo coulombiano a baja energía para núcleos hijos pesados. Daba medias 6–10 % bajas para el Lu-177 (Z = 72) y 1–3 % bajas para el I-131, y, sin λ₂, 1,6 % alta para el Y-90. El benchmark del maniquí voxelizado frente a GATE y EGSnrc lo mostró (capítulo 9)."
 
 msgid "Alpha particles"
 msgstr "Partículas alfa"

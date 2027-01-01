@@ -155,8 +155,8 @@ with the versions listed under Results.
 Run on a laptop: 13th Gen Intel Core i5-13450HX (10 cores, 16 logical CPUs),
 16 GB of memory, Linux; Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc
 (DOSRZnrc), FLUKA 4.5.2. 10⁷ histories per run. No code used the GPU.
-The Y-90 rows of Guaraci come from the development version of 0.3.0 (random
-hinge and mixed elastic scattering).
+The Y-90 rows come from the development version of 0.4.0: the four codes were
+run again with the histogram of the corrected β spectrum.
 
 ### Energy deposited
 
@@ -168,8 +168,8 @@ for I-131; 0.02 % and 0.06 % for Y-90).
 |---|---|---|---|---|
 | **I-131**, water (keV per photon) | 11.227 (−0.16 %) | 11.242 (+0.02 %) | 11.252 (+0.14 %) | 11.240 (0.00 %) |
 | **I-131**, glass | 3.818 (−0.22 %) | 3.835 (+0.38 %) | 3.813 (−0.38 %) | 3.830 (+0.22 %) |
-| **Y-90**, water (keV per electron) | 789.73 (+0.11 %) | 788.98 (−0.02 %) | 787.96 (−0.19 %) | 789.71 (+0.10 %) |
-| **Y-90**, glass | 113.09 (−0.34 %) | 113.22 (−0.19 %) | 114.12 (+0.87 %) | 113.10 (−0.33 %) |
+| **Y-90**, water (keV per electron) | 779.60 (+0.12 %) | 778.66 (−0.04 %) | 777.65 (−0.21 %) | 779.59 (+0.12 %) |
+| **Y-90**, glass | 110.39 (−0.45 %) | 110.71 (−0.07 %) | 111.40 (+0.76 %) | 110.57 (−0.23 %) |
 
 The four codes agree within 0.4 % for photons and 0.9 % for electrons.
 
@@ -204,7 +204,7 @@ and GATE run 16 threads; EGSnrc and FLUKA run 16 independent processes.
 ### Notes
 
 - **Y-90 spectrum:**
-  - the mean of the 200-bin histogram, 945.8 keV, is 1.4 % above the ENDF value (933 keV), because Guaraci's shape for first-forbidden unique transitions leaves out a Coulomb correction;
+  - the mean of the 200-bin histogram is 931.7 keV, 0.1 % below the ENDF value (933 keV). Before the correction of the Fermi function and of the shape factor of first-forbidden unique transitions (0.4.0), it was 945.8 keV (+1.4 %), and the energy deposited in every code was 1.3 % higher;
   - all four codes use the same histogram, so the comparison is not affected;
   - Guaraci also emits the photon lines and conversion electrons of Y-90 (less than 0.1 % of its energy); the other inputs leave them out.
 - **Energy balance in Guaraci** (emitted − deposited − escaped): −1 × 10⁻¹¹ % for I-131, 5 × 10⁻¹² % for Y-90.

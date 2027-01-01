@@ -294,21 +294,39 @@ With `beta = transport` and the list `photon_electron`:
   N(T) ∝ F(Z, W) · p W (W₀ − W)² · C(W)
 
   - W is the total energy in units of mₑc² and p the momentum.
-  - F is the Fermi function in the usual relativistic approximation:
-    2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), with η = ±αZW/p and γ₀ = √(1 − (αZ)²).
-    Z is the charge of the daughter nucleus, and the sign is negative for β⁺.
-  - C = 1 for allowed transitions, and p² + q² for first-forbidden unique ones.
+  - F is the relativistic Fermi function of a point nucleus,
+    F₀ ∝ (2pR)^(2(γ₁−1)) e^(πη) |Γ(γ₁ + iη)|² / Γ(2γ₁ + 1)², with
+    η = ±αZW/p and γ_k = √(k² − (αZ)²). Z is the charge of the daughter
+    nucleus, the sign is negative for β⁺, and R = 1.2 A^(1/3) fm. The complex
+    Γ function is computed with the Lanczos series.
+  - C = 1 for allowed transitions, and q² + λ₂p² for first-forbidden unique
+    ones (q = W₀ − W). λ₂ = F₁/F₀ is the ratio of the generalised Fermi
+    functions of the k = 2 and k = 1 electron waves (Behrens and Bühring),
+    normalised to 1 for Z → 0.
   - For β⁺, the library gives the decay energy of the branch, and the positron
     endpoint is that energy minus 2mₑc².
 - **Conversion and Auger electrons:** discrete lines with their intensities.
 - **Annihilation photons:** the 511 keV lines of the decay library are left
   out, since the transported positrons make their own.
 
-Check: the mean β energy of the main I-131 branch (endpoint 606.3 keV) is
-191.6 keV (ENSDF), and the F-18 positron spectrum has a mean of 250 keV. For
-first-forbidden unique branches the shape factor p² + q² leaves out the
-Coulomb correction λ₂, and the mean is a little high: 946 keV for the main
-Y-90 branch, against 933 keV in ENDF/B-VIII.0 (+1.4 %).
+**Checks:**
+- **Mean energies of the branches against ENSDF:** within 0.5 % for the main
+  I-131 branch (191.6 keV) and the three Lu-177 branches (149.4, 111.7 and
+  47.7 keV), and within 0.6 % for the first-forbidden unique Y-90 and Sr-90
+  branches (932.4 and 195.8 keV).
+- **Against the library itself:** the mean energies of the branches plus the
+  conversion and Auger lines give the mean electron energy per decay of
+  ENDF/B-VIII.0 within 1 % for 16 of 18 emitters (Lu-177 +0.2 %, I-131
+  +0.2 %, Y-90 −0.1 %). The two exceptions are within 4 %:
+  - **Cu-67:** −3.2 %; its branches are ~3 % below the ENSDF means.
+  - **Cs-137:** +3.7 %; the sum (186 keV) is close to ENSDF (188 keV), and the
+    ENDF value (179 keV) is the low one.
+- **Version 0.3.0 and earlier** used the approximation
+  2πη/(1 − e^(−2πη)) · p^(2(γ₀−1)), which counts the Coulomb enhancement at
+  low energy twice for heavy daughters. It gave means 6–10 % low for
+  Lu-177 (Z = 72) and 1–3 % low for I-131, and, without λ₂, 1.6 % high for
+  Y-90. The voxel phantom benchmark against GATE and EGSnrc showed it
+  (chapter 9).
 
 ## Alpha particles
 

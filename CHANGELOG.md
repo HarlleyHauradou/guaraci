@@ -2,6 +2,47 @@
 
 All notable changes to Guaraci. The release notes on GitHub have the full text of each version.
 
+## [Unreleased]
+
+### Fixed
+
+- **Units of the scattering functions:** ENDF MF27 gives the momentum
+  transfer x = sin(θ/2)/λ in Å⁻¹, and the samplers compute it in cm⁻¹, so
+  every angle was read 10⁸ times too far out in the tables: S(x, Z) was
+  always Z and F(x, Z) always 0. Compton scattering therefore had no binding
+  correction (`klein_nishina_sf` behaved as `klein_nishina`), and Rayleigh
+  scattering left the photon in its direction. This has been wrong since
+  0.1.0. The converter now multiplies x by 10⁸. The photo-atomic data format
+  goes to version 3: run `guaraci data install endfb8` again (and the same for
+  the other photo-atomic libraries).
+  - The energy transferred to electrons in water now agrees with the NIST
+    μ_en/ρ within 0.2 % from 20 keV to 1 MeV. It was 1.0–1.2 % low at
+    50–100 keV (test `energy_transfer_matches_nist`).
+  - Absorbed fractions of 50–80 keV photons in the ICRP adult male go up
+    about 2 % (liver ← liver: +2.3 % at 50 keV, +2.2 % at 80 keV; −0.1 % at
+    1 MeV). This was the 1.2–2.3 % that Guaraci was below GATE 10, EGSnrc and
+    FLUKA in the same phantom: Guaraci now agrees with them within 0.9 % in
+    the liver at 50 keV–1 MeV (`validation/voxel_phantom`). Against ICRP 133,
+    180 of the 194 points of the criterion pass, against 171 before
+    (`validation/icrp133_saf`).
+  - The absorbed fractions of the Stabin and Konijnenberg spheres go up
+    1–2.5 % at 20–100 keV, 0–5 % above the EGS4 of the paper, which has no
+    binding effects. `stabin_spheres_selected` now compares with the range
+    of EGS4 and MCNP (3 % + 3σ) instead of their mean.
+  - Every result with photons below a few hundred keV changes slightly.
+
+- **β spectra:** the relativistic Fermi function of a point nucleus,
+  e^(πη)|Γ(γ₀ + iη)|², replaces the approximation 2πη/(1 − e^(−2πη)), which
+  counted the low-energy Coulomb enhancement twice for heavy daughters.
+  First-forbidden unique branches get the shape factor q² + λ₂p².
+  - Mean β energies were 6–10 % low for Lu-177 and 1–3 % low for I-131, and
+    1.6 % high for Y-90. They now agree with ENSDF within 0.6 %.
+  - The mean electron energy per decay agrees with ENDF/B-VIII.0 within 1 %
+    for 16 of 18 emitters (Cu-67 −3.2 %, Cs-137 +3.7 %).
+  - Every result with β emitters changes. The absorbed dose to the liver of
+    the ICRP adult male from Lu-177 in the liver goes up 6 %, to within
+    0.7 % of GATE.
+
 ## [0.3.0] — 2026-12-23
 
 Version 0.3.0 completes the physics of photons, electrons and positrons, adds alpha particles, and follows radioactive decay chains. Every stage was cross-validated against GATE 10, EGSnrc and FLUKA, or against the subset that simulates the physics in question.

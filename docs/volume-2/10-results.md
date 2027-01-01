@@ -9,7 +9,7 @@
 | `<probe>.mhd` + `.raw` (or `.nii.gz`) | dose map (`dose_grid`) |
 | `<probe>_uncertainty.mhd` + `.raw` (or `.nii.gz`) | relative uncertainty (1σ) of every voxel |
 | `<probe>.csv` | `volume_dose`, `organ_dose`, `dvh`, `spectrum` and `pulse_height` |
-| `<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, `<volume>_labels.ctbl` | the anatomy of a reference phantom with `export = on` (see below) |
+| `<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, `<volume>_labels.ctbl`, `<volume>_organs.csv`, `<volume>_media.csv` | the anatomy of a reference phantom with `export = on` (see below) |
 
 ## Units of the results
 

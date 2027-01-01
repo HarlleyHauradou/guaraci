@@ -125,8 +125,9 @@ The phantom brings its own tissues and organs:
   frame, with the corner of the first voxel at the origin.
 - **Images:** `export = on` (default `off`) also writes the phantom with the
   results, in the frame of its dose maps: `<volume>_density.nii.gz`,
-  `<volume>_labels.nii.gz` and the 3D Slicer colour table
-  `<volume>_labels.ctbl` (chapter 10).
+  `<volume>_labels.nii.gz`, the 3D Slicer colour table
+  `<volume>_labels.ctbl` and the tables `<volume>_organs.csv` and
+  `<volume>_media.csv` (chapter 10).
 
 ### CT images
 

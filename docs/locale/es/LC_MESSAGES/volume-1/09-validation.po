@@ -183,8 +183,59 @@ msgstr "0,07102"
 msgid "−0.36 %"
 msgstr "−0,36 %"
 
-msgid "Test tolerances: 2 % (water) and 3 % (lead)."
-msgstr "Tolerancias de la prueba: 2 % (agua) y 3 % (plomo)."
+msgid "Cortical bone (ICRU-44)"
+msgstr "Hueso cortical (ICRU-44)"
+
+msgid "1.3341"
+msgstr "1,3341"
+
+msgid "1.331"
+msgstr "1,331"
+
+msgid "+0.23 %"
+msgstr "+0,23 %"
+
+msgid "50 keV"
+msgstr ""
+
+msgid "0.42529"
+msgstr "0,42529"
+
+msgid "0.4242"
+msgstr "0,4242"
+
+msgid "+0.26 %"
+msgstr "+0,26 %"
+
+msgid "80 keV"
+msgstr ""
+
+msgid "0.22319"
+msgstr "0,22319"
+
+msgid "0.2229"
+msgstr "0,2229"
+
+msgid "0.18569"
+msgstr "0,18569"
+
+msgid "0.1855"
+msgstr "0,1855"
+
+msgid "+0.10 %"
+msgstr "+0,10 %"
+
+msgid "0.06559"
+msgstr "0,06559"
+
+msgid "0.06566"
+msgstr "0,06566"
+
+msgid "−0.10 %"
+msgstr "−0,10 %"
+
+msgid "Test tolerances: 2 % (water and bone) and 3 % (lead)."
+msgstr "Tolerancias de la prueba: 2 % (agua y hueso) y 3 % (plomo)."
 
 msgid "Uncollided fluence"
 msgstr "Fluencia no colisionada"
@@ -248,9 +299,6 @@ msgstr "4,1171"
 
 msgid "4.121"
 msgstr "4,121"
-
-msgid "−0.10 %"
-msgstr "−0,10 %"
 
 msgid "1.4322×10⁻²"
 msgstr "1,4322×10⁻²"
@@ -741,14 +789,11 @@ msgstr "+0,4 %"
 msgid "+0.1 %"
 msgstr "+0,1 %"
 
-msgid "−0.1 %"
-msgstr "−0,1 %"
-
 msgid "Ra-223 + chain"
 msgstr "Ra-223 + cadena"
 
-msgid "+0.7 %"
-msgstr "+0,7 %"
+msgid "+0.9 %"
+msgstr "+0,9 %"
 
 msgid "+0.2 %"
 msgstr "+0,2 %"
@@ -756,8 +801,8 @@ msgstr "+0,2 %"
 msgid "0.0 %"
 msgstr "0,0 %"
 
-msgid "+0.5 %"
-msgstr "+0,5 %"
+msgid "+0.6 %"
+msgstr "+0,6 %"
 
 msgid "I-125, `atomic = cascade`"
 msgstr ""
@@ -834,8 +879,8 @@ msgstr "5×10⁵ historias por caso; la incertidumbre estadística suele ser men
 msgid "The case-by-case results are in `validation/stabin2000_comparison.csv`. To reproduce:"
 msgstr "Los resultados caso por caso están en `validation/stabin2000_comparison.csv`. Para reproducirlos:"
 
-msgid "Deviation from the recommended value (selected masses; over the 231 cases, the mean deviation is +1.8 %, and 182 values lie between EGS4 and MCNP within the rounding of the table):"
-msgstr "Desviación respecto al valor recomendado (masas seleccionadas; en los 231 casos, la desviación media es de +1,8 %, y 182 valores quedan entre EGS4 y MCNP, dentro del redondeo de la tabla):"
+msgid "Deviation from the recommended value (selected masses; over the 231 cases, the mean deviation is +3.0 %, and 102 values lie between EGS4 and MCNP within the rounding of the table):"
+msgstr "Desviación respecto al valor recomendado (masas seleccionadas; en los 231 casos, la desviación media es de +3,0 %, y 102 valores quedan entre EGS4 y MCNP, dentro del redondeo de la tabla):"
 
 msgid "1 g"
 msgstr ""
@@ -863,9 +908,6 @@ msgstr "+3,0 %"
 
 msgid "+1.6 %"
 msgstr "+1,6 %"
-
-msgid "+0.6 %"
-msgstr "+0,6 %"
 
 msgid "+9.5 %"
 msgstr "+9,5 %"
@@ -900,23 +942,20 @@ msgstr "+5,8 %"
 msgid "+1.9 %"
 msgstr "+1,9 %"
 
-msgid "80 keV"
-msgstr ""
-
 msgid "+3.9 %"
 msgstr "+3,9 %"
 
 msgid "+4.4 %"
 msgstr "+4,4 %"
 
-msgid "+0.9 %"
-msgstr "+0,9 %"
-
 msgid "+1.0 %"
 msgstr "+1,0 %"
 
 msgid "+2.3 %"
 msgstr "+2,3 %"
+
+msgid "+0.5 %"
+msgstr "+0,5 %"
 
 msgid "140 keV"
 msgstr ""
@@ -975,14 +1014,14 @@ msgstr "−3,2 %"
 msgid "Reading the results"
 msgstr "Lectura de los resultados"
 
-msgid "**From 80 keV to 2.75 MeV:** agreement within 0–5 %. The two reference codes differ from each other by up to about 6 % (as the paper points out, Table 3). The one exception, +11.9 % at 1 g and 2.75 MeV, is a value the paper gives with a single significant figure (0.004; EGS4 gives 0.005)."
-msgstr "**De 80 keV a 2,75 MeV:** concordancia del 0 al 5 %. Los dos códigos de referencia difieren entre sí hasta en un 6 % aproximadamente (como señala el propio artículo, tabla 3). La única excepción, +11,9 % en 1 g y 2,75 MeV, es un valor que el artículo da con una sola cifra significativa (0,004; EGS4 da 0,005)."
+msgid "**From 140 keV to 2.75 MeV:** agreement within 0–5 %. The two reference codes differ from each other by up to about 6 % (as the paper points out, Table 3). The one exception, +12.8 % at 1 g and 2.75 MeV, is a value the paper gives with a single significant figure (0.004; EGS4 gives 0.005)."
+msgstr "**De 140 keV a 2,75 MeV:** concordancia del 0 al 5 %. Los dos códigos de referencia difieren entre sí hasta en un 6 % aproximadamente (como señala el propio artículo, tabla 3). La única excepción, +12,8 % en 1 g y 2,75 MeV, es un valor que el artículo da con una sola cifra significativa (0,004; EGS4 da 0,005)."
 
-msgid "**Above 1 MeV, in small spheres: the effect of electron transport.** With the previous version, in which Compton electrons (up to ~2.5 MeV, with a range of ~1 cm in tissue) were deposited on the spot, Guaraci overestimated by +49 % at 1 g and 1460 keV and by +171 % at 1 g and 2.75 MeV. With the electrons transported, they escape from small spheres as in the reference codes, and the deviations fall to −0.8 % and +11.9 %. At 662 keV and 1 g, the deviation goes from +8.2 % to −3.7 %. With `list = photon_local`, the previous behaviour returns."
-msgstr "**Por encima de 1 MeV, en esferas pequeñas: el efecto del transporte de electrones.** En la versión anterior, en la que los electrones Compton (hasta ~2,5 MeV, con un alcance de ~1 cm en tejido) se depositaban en el lugar, Guaraci sobreestimaba en +49 % en 1 g y 1460 keV y en +171 % en 1 g y 2,75 MeV. Con los electrones transportados, estos escapan de las esferas pequeñas como en los códigos de referencia, y las desviaciones bajan a −0,8 % y +11,9 %. A 662 keV y 1 g, la desviación pasa de +8,2 % a −3,7 %. Con `list = photon_local`, vuelve el comportamiento anterior."
+msgid "**Above 1 MeV, in small spheres: the effect of electron transport.** With the previous version, in which Compton electrons (up to ~2.5 MeV, with a range of ~1 cm in tissue) were deposited on the spot, Guaraci overestimated by +49 % at 1 g and 1460 keV and by +171 % at 1 g and 2.75 MeV. With the electrons transported, they escape from small spheres as in the reference codes, and the deviations fall to +1.6 % and +12.8 %. At 662 keV and 1 g, the deviation goes from +8.2 % to −0.3 %. With `list = photon_local`, the previous behaviour returns."
+msgstr "**Por encima de 1 MeV, en esferas pequeñas: el efecto del transporte de electrones.** En la versión anterior, en la que los electrones Compton (hasta ~2,5 MeV, con un alcance de ~1 cm en tejido) se depositaban en el lugar, Guaraci sobreestimaba en +49 % en 1 g y 1460 keV y en +171 % en 1 g y 2,75 MeV. Con los electrones transportados, estos escapan de las esferas pequeñas como en los códigos de referencia, y las desviaciones bajan a +1,6 % y +12,8 %. A 662 keV y 1 g, la desviación pasa de +8,2 % a −0,3 %. Con `list = photon_local`, vuelve el comportamiento anterior."
 
-msgid "**From 20 to 60 keV:** a systematic deviation of +3 to +8 % in small spheres. In this range the photoelectric effect dominates, and it is very sensitive to the composition. The paper uses the tissue of MIRD Pamphlets 3 and 8, whose composition is not given in the text. For a 10 g sphere at 30 keV:"
-msgstr "**De 20 a 60 keV:** una desviación sistemática de +3 a +8 % en esferas pequeñas. En este intervalo domina el efecto fotoeléctrico, muy sensible a la composición. El artículo usa el tejido de los MIRD Pamphlets 3 y 8, cuya composición no aparece en el texto. Para una esfera de 10 g a 30 keV:"
+msgid "**From 20 to 100 keV:** a systematic deviation of +2 to +9 % in spheres up to 100 g. Two causes add up. Guaraci includes the binding of the electron in Compton scattering, which the EGS4 of the paper does not: it raises these absorbed fractions by 1–2.5 %, and Guaraci is 0–5 % above EGS4 here (with `compton = klein_nishina`, the 100 g sphere at 60 keV gives 0.0890, EGS4 0.089). And the photoelectric effect, which dominates below 40 keV, is very sensitive to the composition: the paper uses the tissue of MIRD Pamphlets 3 and 8, whose composition is not given in the text. For a 10 g sphere at 30 keV:"
+msgstr "**De 20 a 100 keV:** una desviación sistemática de +2 a +9 % en esferas de hasta 100 g. Se suman dos causas. Guaraci incluye el enlace del electrón en la dispersión Compton, que el EGS4 del artículo no incluye: aumenta estas fracciones absorbidas en 1–2,5 %, y Guaraci queda 0–5 % por encima de EGS4 en este intervalo (con `compton = klein_nishina`, la esfera de 100 g a 60 keV da 0,0890, EGS4 0,089). Y el efecto fotoeléctrico, que domina por debajo de 40 keV, es muy sensible a la composición: el artículo usa el tejido de los MIRD Pamphlets 3 y 8, cuya composición no aparece en el texto. Para una esfera de 10 g a 30 keV:"
 
 msgid "Absorbed fraction"
 msgstr "Fracción absorbida"
@@ -1023,11 +1062,11 @@ msgstr "0,137"
 msgid "−4.2 %"
 msgstr "−4,2 %"
 
-msgid "Changing the material moves the result more than the observed deviation,    and Guaraci lies between the two reference codes, closer to EGS4. (These    values were computed with `photon_local`; at 30 keV, electron transport    changes them by less than 0.5 %.)"
-msgstr "Cambiar el material desplaza el resultado más que la desviación observada, y    Guaraci queda entre los dos códigos de referencia, más cerca de EGS4. (Estos    valores se calcularon con `photon_local`; a 30 keV, el transporte de    electrones los cambia en menos del 0,5 %.)"
+msgid "Changing the material moves the result as much as the observed deviation.    (These values were computed with `photon_local`; at 30 keV, electron    transport changes them by less than 0.5 %.)"
+msgstr "Cambiar el material desplaza el resultado tanto como la desviación observada. (Estos valores se calcularon con `photon_local`; a 30 keV, el transporte de electrones los cambia en menos del 0,5 %.)"
 
-msgid "The `stabin_spheres_selected` test, run with every `cargo test`, uses five cases of region 1 with a tolerance of 6 % + 3σ."
-msgstr "La prueba `stabin_spheres_selected`, ejecutada con cada `cargo test`, usa cinco casos de la región 1 con una tolerancia de 6 % + 3σ."
+msgid "The `stabin_spheres_selected` test, run with every `cargo test`, uses five cases of region 1: Guaraci must lie within 3 % + 3σ of the range spanned by EGS4 and MCNP."
+msgstr "La prueba `stabin_spheres_selected`, ejecutada con cada `cargo test`, usa cinco casos de la región 1: Guaraci debe quedar a menos de 3 % + 3σ del intervalo entre EGS4 y MCNP."
 
 msgid "Electron absorbed fractions in spheres (Stabin and Konijnenberg, 2000)"
 msgstr "Fracciones absorbidas de electrones en esferas (Stabin y Konijnenberg, 2000)"
@@ -1046,6 +1085,9 @@ msgstr "0,1 g"
 
 msgid "0.1 MeV"
 msgstr "0,1 MeV"
+
+msgid "−0.1 %"
+msgstr "−0,1 %"
 
 msgid "0.2 MeV"
 msgstr "0,2 MeV"
@@ -1092,6 +1134,396 @@ msgstr "Los rayos δ y los fotones de bremsstrahlung como eventos discretos: sol
 msgid "The `stabin_electron_spheres_selected` test, run with every `cargo test`, uses five cases with a tolerance of 3 % + the EGS4–MCNP difference + 3σ."
 msgstr "La prueba `stabin_electron_spheres_selected`, ejecutada con cada `cargo test`, usa cinco casos con una tolerancia del 3 % + la diferencia EGS4–MCNP + 3σ."
 
+msgid "Voxelised spheres (Stabin and Konijnenberg, 2000)"
+msgstr "Esferas voxelizadas (Stabin y Konijnenberg, 2000)"
+
+msgid "The same spheres, built as an organ of a label image with voxels of 4, 2, 1 and 0.5 mm (a voxel belongs to the sphere when its centre does), with the source `in = ball`. Physics and materials are those of the solid sphere, so the only difference left is the staircase surface of the voxels. Photons: 10, 100 and 1000 g at 30, 100 and 662 keV; electrons: 1 and 10 g at 1 and 4 MeV; 10⁶ histories per case (`validation/voxel_spheres/`)."
+msgstr "Las mismas esferas, construidas como un órgano de un mapa de etiquetas con vóxeles de 4, 2, 1 y 0,5 mm (un vóxel pertenece a la esfera cuando su centro pertenece), con la fuente `in = ball`. La física y los materiales son los de la esfera sólida, así que la única diferencia que queda es la superficie escalonada de los vóxeles. Fotones: 10, 100 y 1000 g a 30, 100 y 662 keV; electrones: 1 y 10 g a 1 y 4 MeV; 10⁶ historias por caso (`validation/voxel_spheres/`)."
+
+msgid "Absorbed fraction of the voxelised sphere against the solid one:"
+msgstr "Fracción absorbida de la esfera voxelizada frente a la sólida:"
+
+msgid "4 mm"
+msgstr ""
+
+msgid "2 mm"
+msgstr ""
+
+msgid "photons, 10 g"
+msgstr "fotones, 10 g"
+
+msgid "+0.4 to +1.4 %"
+msgstr "+0,4 a +1,4 %"
+
+msgid "−1.8 to −2.3 %"
+msgstr "−1,8 a −2,3 %"
+
+msgid "−0.8 to +0.4 %"
+msgstr "−0,8 a +0,4 %"
+
+msgid "−0.3 to +0.7 %"
+msgstr "−0,3 a +0,7 %"
+
+msgid "photons, 100 g"
+msgstr "fotones, 100 g"
+
+msgid "−1.1 to −1.3 %"
+msgstr "−1,1 a −1,3 %"
+
+msgid "−0.3 to +0.1 %"
+msgstr "−0,3 a +0,1 %"
+
+msgid "−0.3 to +0.2 %"
+msgstr "−0,3 a +0,2 %"
+
+msgid "−0.1 to +0.6 %"
+msgstr "−0,1 a +0,6 %"
+
+msgid "photons, 1000 g"
+msgstr "fotones, 1000 g"
+
+msgid "−0.4 to −0.6 %"
+msgstr "−0,4 a −0,6 %"
+
+msgid "−0.1 to −0.2 %"
+msgstr "−0,1 a −0,2 %"
+
+msgid "0.0 to +0.1 %"
+msgstr "0,0 a +0,1 %"
+
+msgid "−0.1 to +0.1 %"
+msgstr "−0,1 a +0,1 %"
+
+msgid "electrons, 1 g, 1 MeV"
+msgstr "electrones, 1 g, 1 MeV"
+
+msgid "−12.1 %"
+msgstr "−12,1 %"
+
+msgid "−4.6 %"
+msgstr "−4,6 %"
+
+msgid "electrons, 1 g, 4 MeV"
+msgstr "electrones, 1 g, 4 MeV"
+
+msgid "−24.3 %"
+msgstr "−24,3 %"
+
+msgid "−3.6 %"
+msgstr "−3,6 %"
+
+msgid "electrons, 10 g, 1 MeV"
+msgstr "electrones, 10 g, 1 MeV"
+
+msgid "−3.0 %"
+msgstr "−3,0 %"
+
+msgid "−1.5 %"
+msgstr "−1,5 %"
+
+msgid "−0.6 %"
+msgstr "−0,6 %"
+
+msgid "electrons, 10 g, 4 MeV"
+msgstr "electrones, 10 g, 4 MeV"
+
+msgid "**Photons:** the deviation follows the volume of the voxelised sphere (×1.093 with 4 mm voxels and ×0.965 with 2 mm for the 10 g sphere), and is within 0.7 % with 0.5 mm voxels."
+msgstr "**Fotones:** la desviación sigue el volumen de la esfera voxelizada (×1,093 con vóxeles de 4 mm y ×0,965 con 2 mm para la esfera de 10 g), y queda dentro del 0,7 % con vóxeles de 0,5 mm."
+
+msgid "**Electrons:** the staircase surface lets more electrons escape than the volume error alone suggests; the 1 g sphere (radius 6.2 mm) holds only a few voxels of 4 mm. The difference fades as the voxels shrink, to within 0.4 % at 0.5 mm."
+msgstr "**Electrones:** la superficie escalonada deja escapar más electrones de lo que sugiere el error de volumen por sí solo; la esfera de 1 g (radio de 6,2 mm) contiene solo unos pocos vóxeles de 4 mm. La diferencia desaparece a medida que los vóxeles se reducen, hasta quedar dentro del 0,4 % con 0,5 mm."
+
+msgid "The `voxelised_stabin_spheres_converge` test, run with every `cargo test`, checks one photon and one electron case: with 0.5 mm voxels within 1 % + 4σ of the solid sphere, and closer than with 2 mm voxels."
+msgstr "La prueba `voxelised_stabin_spheres_converge`, ejecutada en cada `cargo test`, comprueba un caso de fotones y uno de electrones: con vóxeles de 0,5 mm, dentro del 1 % + 4σ de la esfera sólida, y más cerca que con vóxeles de 2 mm."
+
+msgid "![Voxelised spheres against solid spheres](../_static/validation/voxel_spheres.png)"
+msgstr "![Esferas voxelizadas frente a esferas sólidas](../_static/validation/voxel_spheres.png)"
+
+msgid "Voxelised spheres against solid spheres"
+msgstr "Esferas voxelizadas frente a esferas sólidas"
+
+msgid "ICRP adult male voxel phantom (Guaraci × GATE × EGSnrc × FLUKA)"
+msgstr "Maniquí voxelizado del hombre adulto de la ICRP (Guaraci × GATE × EGSnrc × FLUKA)"
+
+msgid "The ICRP Publication 110 adult male (254 × 127 × 222 voxels of 2.137 × 2.137 × 8 mm), with its 53 media, in the four codes (`validation/voxel_phantom/`). Each source is an activity image on the phantom grid, the same for every code:"
+msgstr "El hombre adulto de la Publicación 110 de la ICRP (254 × 127 × 222 vóxeles de 2,137 × 2,137 × 8 mm), con sus 53 medios, en los cuatro códigos (`validation/voxel_phantom/`). Cada fuente es una imagen de actividad en la rejilla del maniquí, la misma para todos los códigos:"
+
+msgid "**`lu177_organs`:** Lu-177 uniform in the liver and the kidneys;"
+msgstr "**`lu177_organs`:** Lu-177 uniforme en el hígado y los riñones;"
+
+msgid "**`i131_thyroid`:** I-131 uniform in the thyroid;"
+msgstr "**`i131_thyroid`:** I-131 uniforme en la tiroides;"
+
+msgid "**`lu177_map`:** Lu-177 from a synthetic SPECT-like map (kidneys, liver with a 3 cm tumour, spleen, body background), through `activity_map`."
+msgstr "**`lu177_map`:** Lu-177 a partir de un mapa sintético parecido a un SPECT (riñones, hígado con un tumor de 3 cm, bazo, fondo en el cuerpo), mediante `activity_map`."
+
+msgid "GATE (Geant4 radioactive decay, ENSDF) and EGSnrc (`egs_radionuclide_source`, ENSDF) emit their own decays; FLUKA emits the lines and β spectra of the Guaraci library. The four energy maps are turned into organ doses (mass-weighted over the ICRP organ IDs), profiles and dose-volume histograms in the same way. 10⁷ decays per case."
+msgstr "GATE (decaimiento radiactivo de Geant4, ENSDF) y EGSnrc (`egs_radionuclide_source`, ENSDF) emiten sus propios decaimientos; FLUKA emite las líneas y los espectros β de la biblioteca de Guaraci. Los cuatro mapas de energía se convierten en dosis de órgano (medias ponderadas por la masa sobre los ID de órgano de la ICRP), perfiles e histogramas dosis-volumen de la misma forma. 10⁷ decaimientos por caso."
+
+msgid "Deviation of Guaraci from each code:"
+msgstr "Desviación de Guaraci respecto de cada código:"
+
+msgid "Organ"
+msgstr "Órgano"
+
+msgid "GATE"
+msgstr ""
+
+msgid "EGSnrc"
+msgstr ""
+
+msgid "Lu-177, liver and kidneys"
+msgstr "Lu-177, hígado y riñones"
+
+msgid "liver / kidneys"
+msgstr "hígado / riñones"
+
+msgid "−0.7 / −0.6 %"
+msgstr "−0,7 / −0,6 %"
+
+msgid "−4.3 / −4.2 %"
+msgstr "−4,3 / −4,2 %"
+
+msgid "−0.1 / −0.2 %"
+msgstr "−0,1 / −0,2 %"
+
+msgid "six other organs"
+msgstr "otros seis órganos"
+
+msgid "−2.1 to +0.6 %"
+msgstr "−2,1 a +0,6 %"
+
+msgid "−2.9 to +2.6 %"
+msgstr "−2,9 a +2,6 %"
+
+msgid "−2.6 to +1.3 %"
+msgstr "−2,6 a +1,3 %"
+
+msgid "I-131, thyroid"
+msgstr "I-131, tiroides"
+
+msgid "thyroid"
+msgstr "tiroides"
+
+msgid "−1.6 %"
+msgstr "−1,6 %"
+
+msgid "−2.5 %"
+msgstr "−2,5 %"
+
+msgid "eight other organs"
+msgstr "otros ocho órganos"
+
+msgid "−1.8 to +0.2 %"
+msgstr "−1,8 a +0,2 %"
+
+msgid "−1.2 to +4.4 %"
+msgstr "−1,2 a +4,4 %"
+
+msgid "−3.0 to +0.6 %"
+msgstr "−3,0 a +0,6 %"
+
+msgid "Lu-177, activity map"
+msgstr "Lu-177, mapa de actividad"
+
+msgid "seven organs"
+msgstr "siete órganos"
+
+msgid "−1.5 to −0.6 %"
+msgstr "−1,5 a −0,6 %"
+
+msgid "−4.8 to −3.7 %"
+msgstr "−4,8 a −3,7 %"
+
+msgid "−0.6 to +0.9 %"
+msgstr "−0,6 a +0,9 %"
+
+msgid "**Source organs:** Guaraci and GATE agree within 0.7 % for Lu-177 and 1.6 % for the I-131 thyroid, with independent decay data and transport. FLUKA, with the same emissions as Guaraci, agrees within 0.2 %."
+msgstr "**Órganos fuente:** Guaraci y GATE concuerdan dentro del 0,7 % para el Lu-177 y del 1,6 % para la tiroides con I-131, con datos de decaimiento y transporte independientes. FLUKA, con las mismas emisiones que Guaraci, concuerda dentro del 0,2 %."
+
+msgid "**EGSnrc is 4–5 % high wherever Lu-177 decays.** Its β spectra (`EGS_RadionuclideBetaSpectrum`) apply the screening as W → W − V₀, with V₀ = 1.13 α² Z^(4/3) mₑc² (9.2 keV for Hf). The spectrum is set to zero below V₀ and renormalised, so the main Lu-177 branch has a mean of 155.1 keV, against 149.4 keV in ENSDF, and 4.6 % more electron energy is emitted per decay. For I-131 (V₀ = 6.2 keV) the effect is smaller."
+msgstr "**EGSnrc queda 4–5 % alto donde decae el Lu-177.** Sus espectros β (`EGS_RadionuclideBetaSpectrum`) aplican el apantallamiento como W → W − V₀, con V₀ = 1,13 α² Z^(4/3) mₑc² (9,2 keV para el Hf). El espectro se anula por debajo de V₀ y se renormaliza, así que la rama principal del Lu-177 tiene una media de 155,1 keV, frente a 149,4 keV en ENSDF, y se emite un 4,6 % más de energía de electrones por decaimiento. Para el I-131 (V₀ = 6,2 keV) el efecto es menor."
+
+msgid "**Organs without activity** (photons): within 1–3 %, or within the statistics of small distant organs."
+msgstr "**Órganos sin actividad** (fotones): dentro del 1–3 %, o dentro de la estadística de órganos pequeños y lejanos."
+
+msgid "**This benchmark found the error of the β spectra in version 0.3.0** (chapter 7): with the approximate Fermi function, Guaraci was 6.5 % below GATE in the liver."
+msgstr "**Este benchmark encontró el error de los espectros β de la versión 0.3.0** (capítulo 7): con la función de Fermi aproximada, Guaraci quedaba 6,5 % por debajo de GATE en el hígado."
+
+msgid "Speed (decays per second, 16 threads or processes, Intel Core i5-13450HX):"
+msgstr "Velocidad (decaimientos por segundo, 16 hilos o procesos, Intel Core i5-13450HX):"
+
+msgid "3.41 × 10⁵"
+msgstr "3,41 × 10⁵"
+
+msgid "1.57 × 10⁴"
+msgstr "1,57 × 10⁴"
+
+msgid "5.04 × 10⁴"
+msgstr "5,04 × 10⁴"
+
+msgid "1.29 × 10⁵"
+msgstr "1,29 × 10⁵"
+
+msgid "1.99 × 10⁵"
+msgstr "1,99 × 10⁵"
+
+msgid "5.28 × 10³"
+msgstr "5,28 × 10³"
+
+msgid "5.96 × 10⁴"
+msgstr "5,96 × 10⁴"
+
+msgid "6.98 × 10⁴"
+msgstr "6,98 × 10⁴"
+
+msgid "3.04 × 10⁵"
+msgstr "3,04 × 10⁵"
+
+msgid "9.30 × 10³"
+msgstr "9,30 × 10³"
+
+msgid "5.34 × 10⁴"
+msgstr "5,34 × 10⁴"
+
+msgid "1.22 × 10⁵"
+msgstr "1,22 × 10⁵"
+
+msgid "![Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms](../_static/validation/voxel_phantom.png)"
+msgstr "![Lu-177 en el hígado y los riñones del hombre adulto de la ICRP: dosis de órgano respecto de Guaraci, perfiles de dosis e histogramas dosis-volumen](../_static/validation/voxel_phantom.png)"
+
+msgid "Lu-177 in the liver and the kidneys of the ICRP adult male: organ doses relative to Guaraci, dose profiles and dose-volume histograms"
+msgstr "Lu-177 en el hígado y los riñones del hombre adulto de la ICRP: dosis de órgano respecto de Guaraci, perfiles de dosis e histogramas dosis-volumen"
+
+msgid "Specific absorbed fractions of ICRP Publication 133"
+msgstr "Fracciones absorbidas específicas de la Publicación 133 de la ICRP"
+
+msgid "Benchmark `validation/icrp133_saf/`. Monoenergetic photons (10 keV to 4 MeV) and electrons (100 keV to 4 MeV) are emitted uniformly in six organs (liver, kidneys, spleen, pancreas, thyroid, brain) of the ICRP 110 adult male and female, with 5 × 10⁵ histories per run. The results are compared with the reference SAFs of ICRP Publication 133, read from the electronic annex of the publication, which is not redistributed."
+msgstr "Benchmark `validation/icrp133_saf/`. Fotones (de 10 keV a 4 MeV) y electrones (de 100 keV a 4 MeV) monoenergéticos se emiten uniformemente en seis órganos (hígado, riñones, bazo, páncreas, tiroides, cerebro) del hombre y la mujer adultos de la ICRP 110, con 5 × 10⁵ historias por ejecución. Los resultados se comparan con las SAF de referencia de la Publicación 133 de la ICRP, leídas del anexo electrónico de la publicación, que no se redistribuye."
+
+msgid "The target masses of ICRP 133 include the blood of the region: 2.360 kg for the liver of the male, against 1.800 kg for the organ of the phantom. Its self-irradiation SAFs are the absorbed fraction divided by that mass (for low-energy electrons, 1/m_T). Its cross-fire SAFs are the absorbed dose in the organ per emitted energy. The self pairs are therefore compared through the absorbed fraction, and the cross-fire pairs through the SAF."
+msgstr "Las masas blanco de la ICRP 133 incluyen la sangre de la región: 2,360 kg para el hígado del hombre, frente a 1,800 kg del órgano del maniquí. Sus SAF de autoirradiación son la fracción absorbida dividida por esa masa (para electrones de baja energía, 1/m_T). Sus SAF de irradiación cruzada son la dosis absorbida en el órgano por energía emitida. Por eso los pares de autoirradiación se comparan por la fracción absorbida, y los pares cruzados por la SAF."
+
+msgid "Deviation of Guaraci from ICRP 133, both phantoms:"
+msgstr "Desviación de Guaraci respecto de la ICRP 133, en los dos maniquíes:"
+
+msgid "Photons, self"
+msgstr "Fotones, autoirradiación"
+
+msgid "Photons, cross-fire"
+msgstr "Fotones, irradiación cruzada"
+
+msgid "Electrons, self"
+msgstr "Electrones, autoirradiación"
+
+msgid "−3.2 to −0.1 %"
+msgstr "−3,2 a −0,1 %"
+
+msgid "−1.0 to +2.2 %"
+msgstr "−1,0 a +2,2 %"
+
+msgid "−8.1 to −4.7 %"
+msgstr "−8,1 a −4,7 %"
+
+msgid "−4.4 to +0.8 %"
+msgstr "−4,4 a +0,8 %"
+
+msgid "−8.3 to −6.1 %"
+msgstr "−8,3 a −6,1 %"
+
+msgid "−8.1 to −2.7 %"
+msgstr "−8,1 a −2,7 %"
+
+msgid "−4.5 to −3.1 %"
+msgstr "−4,5 a −3,1 %"
+
+msgid "−3.0 to −0.3 %"
+msgstr "−3,0 a −0,3 %"
+
+msgid "0.0 to +0.2 %"
+msgstr "0,0 a +0,2 %"
+
+msgid "300 keV"
+msgstr ""
+
+msgid "−0.2 to +0.9 %"
+msgstr "−0,2 a +0,9 %"
+
+msgid "−1.7 to +2.7 %"
+msgstr "−1,7 a +2,7 %"
+
+msgid "+1.7 to +4.4 %"
+msgstr "+1,7 a +4,4 %"
+
+msgid "−1.4 to +3.7 %"
+msgstr "−1,4 a +3,7 %"
+
+msgid "+0.4 to +2.6 %"
+msgstr "+0,4 a +2,6 %"
+
+msgid "−2.5 to +0.2 %"
+msgstr "−2,5 a +0,2 %"
+
+msgid "−2.7 to +3.8 %"
+msgstr "−2,7 a +3,8 %"
+
+msgid "The cross-fire pairs are kidneys ← liver, liver ← kidneys, spleen ← kidneys, pancreas ← liver and heart wall ← liver. The criterion is 5 % for self-irradiation and 10 % or 2σ for cross-fire. 180 of the 194 points meet it; the 14 that do not are photon self-irradiation pairs, 4 at 50 keV and 10 at 80 keV, from −5.1 to −6.7 %."
+msgstr "Los pares cruzados son riñones ← hígado, hígado ← riñones, bazo ← riñones, páncreas ← hígado y pared del corazón ← hígado. El criterio es 5 % en la autoirradiación y 10 % o 2σ en la irradiación cruzada. 180 de los 194 puntos lo cumplen; los 14 que no lo cumplen son pares de autoirradiación de fotones, 4 a 50 keV y 10 a 80 keV, de −5,1 a −6,7 %."
+
+msgid "The same phantom in GATE 10, EGSnrc and FLUKA, with photons uniform in the liver of the male (`validation/voxel_phantom/`, 2 × 10⁶ photons per code), shows where this difference lies. Absorbed fraction liver ← liver:"
+msgstr "El mismo maniquí en GATE 10, EGSnrc y FLUKA, con fotones uniformes en el hígado del hombre (`validation/voxel_phantom/`, 2 × 10⁶ fotones por código), muestra dónde está esta diferencia. Fracción absorbida hígado ← hígado:"
+
+msgid "GATE / ICRP 133"
+msgstr ""
+
+msgid "EGSnrc / ICRP 133"
+msgstr ""
+
+msgid "FLUKA / ICRP 133"
+msgstr ""
+
+msgid "Guaraci / the other codes"
+msgstr "Guaraci / los otros códigos"
+
+msgid "−4.1 %"
+msgstr "−4,1 %"
+
+msgid "−3.4 %"
+msgstr "−3,4 %"
+
+msgid "0.0 to +0.9 %"
+msgstr "0,0 a +0,9 %"
+
+msgid "−5.9 %"
+msgstr "−5,9 %"
+
+msgid "−5.3 %"
+msgstr "−5,3 %"
+
+msgid "+0.2 to +0.9 %"
+msgstr "+0,2 a +0,9 %"
+
+msgid "+1.8 %"
+msgstr "+1,8 %"
+
+msgid "−0.3 to +0.3 %"
+msgstr "−0,3 a +0,3 %"
+
+msgid "**Most of the difference is in the reference values.** At 50–80 keV the three independent codes are also 3–6 % below ICRP 133, and at 1 MeV they are 2 % above it."
+msgstr "**La mayor parte de la diferencia está en los valores de referencia.** En 50–80 keV los tres códigos independientes también quedan un 3–6 % por debajo de la ICRP 133, y en 1 MeV quedan un 2 % por encima."
+
+msgid "**Guaraci agrees with the other codes within 0.9 % at 50–80 keV.** Before the fix it was 1.2–2.3 % below them, in the liver and in its neighbours. The momentum transfer x of the scattering functions S(x, Z) and F(x, Z) was read in Å⁻¹, the unit of the ENDF files, as if it were cm⁻¹: S was always Z and F always 0, so Compton scattering had no binding correction and Rayleigh scattering did not deflect the photon. The binding correction removes small-angle scatterings that give the electron little energy. It raises the energy absorbed per unit path in water by 1.0–1.2 % at 50–100 keV, to within 0.2 % of the NIST μ_en/ρ (test `energy_transfer_matches_nist`)."
+msgstr "**Guaraci concuerda con los otros códigos dentro de 0,9 % en 50–80 keV.** Antes de la corrección quedaba 1,2–2,3 % por debajo de ellos, en el hígado y en los órganos vecinos. La transferencia de momento x de las funciones de dispersión S(x, Z) y F(x, Z) se leía en Å⁻¹, la unidad de los archivos ENDF, como si fuera cm⁻¹: S valía siempre Z y F siempre 0, de modo que la dispersión Compton no tenía la corrección de enlace y la dispersión Rayleigh no desviaba el fotón. La corrección de enlace elimina dispersiones a ángulos pequeños que dan poca energía al electrón. Aumenta en 1,0–1,2 % la energía absorbida por unidad de recorrido en el agua a 50–100 keV, que queda a menos de 0,2 % del μ_en/ρ del NIST (prueba `energy_transfer_matches_nist`)."
+
+msgid "**Electrons** agree within 2.6 %. The largest deviation is the thyroid at 1 MeV, a small organ that some of the electrons leave."
+msgstr "**Los electrones** concuerdan dentro del 2,6 %. La mayor desviación es la tiroides en 1 MeV, un órgano pequeño del que escapa parte de los electrones."
+
+msgid "![Specific absorbed fractions against ICRP Publication 133: photon self-irradiation, photon cross-fire and electrons, with GATE, EGSnrc and FLUKA in the liver](../_static/validation/icrp133_saf.png)"
+msgstr "![Fracciones absorbidas específicas frente a la Publicación 133 de la ICRP: autoirradiación de fotones, irradiación cruzada de fotones y electrones, con GATE, EGSnrc y FLUKA en el hígado](../_static/validation/icrp133_saf.png)"
+
+msgid "Specific absorbed fractions against ICRP Publication 133: photon self-irradiation, photon cross-fire and electrons, with GATE, EGSnrc and FLUKA in the liver"
+msgstr "Fracciones absorbidas específicas frente a la Publicación 133 de la ICRP: autoirradiación de fotones, irradiación cruzada de fotones y electrones, con GATE, EGSnrc y FLUKA en el hígado"
+
 msgid "Comparison with other codes"
 msgstr "Comparación con otros códigos"
 
@@ -1107,14 +1539,11 @@ msgstr "**beta:** el espectro β⁻ del Y-90 (o de cualquier emisor β⁻), con 
 msgid "Results"
 msgstr "Resultados"
 
-msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux. The Y-90 rows of Guaraci come from the development version of 0.3.0, with the random hinge and the mixed elastic scattering of chapter 7."
-msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) y FLUKA 4.5.2. La máquina fue un portátil con un Intel Core i5-13450HX (10 núcleos, 16 CPU lógicas) y 16 GB de memoria, con Linux. Las filas del Y-90 de Guaraci vienen de la versión en desarrollo de la 0.3.0, con la bisagra aleatoria y la dispersión elástica mixta del capítulo 7."
+msgid "The runs used 10⁷ histories each. Versions: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) and FLUKA 4.5.2. The machine was a laptop with an Intel Core i5-13450HX (10 cores, 16 logical CPUs) and 16 GB of memory, running Linux. The Y-90 rows come from the development version of 0.4.0: the four codes were run again with the histogram of the corrected β spectrum (chapter 7), whose mean is 931.7 keV, 0.1 % below the ENDF value (933 keV)."
+msgstr "Cada ejecución usó 10⁷ historias. Versiones: Guaraci 0.2.1, GATE 10.1.1 (Geant4 11.4), EGSnrc (DOSRZnrc) y FLUKA 4.5.2. La máquina fue un portátil con un Intel Core i5-13450HX (10 núcleos, 16 CPU lógicas) y 16 GB de memoria, con Linux. Las filas del Y-90 vienen de la versión en desarrollo de la 0.4.0: los cuatro códigos se ejecutaron de nuevo con el histograma del espectro β corregido (capítulo 7), cuya media es 931,7 keV, un 0,1 % por debajo del valor del ENDF (933 keV)."
 
 msgid "Energy deposited per emitted particle. Δ is the deviation from the mean of the other three codes; the statistical uncertainty is below 0.2 % in every code."
 msgstr "Energía depositada por partícula emitida. Δ es la desviación respecto de la media de los otros tres códigos; la incertidumbre estadística es inferior al 0,2 % en todos los códigos."
-
-msgid "EGSnrc"
-msgstr ""
 
 msgid "I-131, water (keV per photon)"
 msgstr "I-131, agua (keV por fotón)"
@@ -1149,32 +1578,32 @@ msgstr "3,830 (+0,22 %)"
 msgid "Y-90, water (keV per electron)"
 msgstr "Y-90, agua (keV por electrón)"
 
-msgid "789.73 (+0.11 %)"
-msgstr "789,73 (+0,11 %)"
+msgid "779.60 (+0.12 %)"
+msgstr "779,60 (+0,12 %)"
 
-msgid "788.98 (−0.02 %)"
-msgstr "788,98 (−0,02 %)"
+msgid "778.66 (−0.04 %)"
+msgstr "778,66 (−0,04 %)"
 
-msgid "787.96 (−0.19 %)"
-msgstr "787,96 (−0,19 %)"
+msgid "777.65 (−0.21 %)"
+msgstr "777,65 (−0,21 %)"
 
-msgid "789.71 (+0.10 %)"
-msgstr "789,71 (+0,10 %)"
+msgid "779.59 (+0.12 %)"
+msgstr "779,59 (+0,12 %)"
 
 msgid "Y-90, glass"
 msgstr "Y-90, vidrio"
 
-msgid "113.09 (−0.34 %)"
-msgstr "113,09 (−0,34 %)"
+msgid "110.39 (−0.45 %)"
+msgstr "110,39 (−0,45 %)"
 
-msgid "113.22 (−0.19 %)"
-msgstr "113,22 (−0,19 %)"
+msgid "110.71 (−0.07 %)"
+msgstr "110,71 (−0,07 %)"
 
-msgid "114.12 (+0.87 %)"
-msgstr "114,12 (+0,87 %)"
+msgid "111.40 (+0.76 %)"
+msgstr "111,40 (+0,76 %)"
 
-msgid "113.10 (−0.33 %)"
-msgstr "113,10 (−0,33 %)"
+msgid "110.57 (−0.23 %)"
+msgstr "110,57 (−0,23 %)"
 
 msgid "**Agreement:**"
 msgstr "**Concordancia:**"
@@ -1587,3 +2016,138 @@ msgstr "Justo por encima del borde Compton, a 140,5 keV, GATE y FLUKA tienen má
 msgid "![Pulse-height spectra in a NaI crystal](../_static/validation/nai_pulse_height.png)"
 msgstr "![Espectros de altura de pulso en un cristal de NaI](../_static/validation/nai_pulse_height.png)"
 
+
+msgid "+8.1 %"
+msgstr "+8,1 %"
+
+msgid "+6.4 %"
+msgstr "+6,4 %"
+
+msgid "+4.1 %"
+msgstr "+4,1 %"
+
+msgid "+8.9 %"
+msgstr "+8,9 %"
+
+msgid "+7.9 %"
+msgstr "+7,9 %"
+
+msgid "+4.5 %"
+msgstr "+4,5 %"
+
+msgid "+8.7 %"
+msgstr "+8,7 %"
+
+msgid "+9.0 %"
+msgstr "+9,0 %"
+
+msgid "+9.1 %"
+msgstr "+9,1 %"
+
+msgid "+5.7 %"
+msgstr "+5,7 %"
+
+msgid "+8.2 %"
+msgstr "+8,2 %"
+
+msgid "+2.4 %"
+msgstr "+2,4 %"
+
+msgid "+6.2 %"
+msgstr "+6,2 %"
+
+msgid "+2.9 %"
+msgstr "+2,9 %"
+
+msgid "+5.5 %"
+msgstr "+5,5 %"
+
+msgid "+1.7 %"
+msgstr "+1,7 %"
+
+msgid "+4.8 %"
+msgstr "+4,8 %"
+
+msgid "+1.4 %"
+msgstr "+1,4 %"
+
+msgid "+0.7 %"
+msgstr "+0,7 %"
+
+msgid "+1.3 %"
+msgstr "+1,3 %"
+
+msgid "+12.8 %"
+msgstr "+12,8 %"
+
+msgid "−3.1 %"
+msgstr "−3,1 %"
+
+msgid "0.1552"
+msgstr "0,1552"
+
+msgid "+8.5 %"
+msgstr "+8,5 %"
+
+msgid "0.1535"
+msgstr "0,1535"
+
+msgid "+7.3 %"
+msgstr "+7,3 %"
+
+msgid "0.1638"
+msgstr "0,1638"
+
+msgid "+14.5 %"
+msgstr "+14,5 %"
+
+msgid "−1.3 to +1.9 %"
+msgstr "−1,3 a +1,9 %"
+
+msgid "−0.8 to +2.2 %"
+msgstr "−0,8 a +2,2 %"
+
+msgid "−6.2 to −2.8 %"
+msgstr "−6,2 a −2,8 %"
+
+msgid "−1.5 to +2.1 %"
+msgstr "−1,5 a +2,1 %"
+
+msgid "−6.7 to −4.2 %"
+msgstr "−6,7 a −4,2 %"
+
+msgid "−5.7 to −1.4 %"
+msgstr "−5,7 a −1,4 %"
+
+msgid "−3.2 to −1.5 %"
+msgstr "−3,2 a −1,5 %"
+
+msgid "−1.9 to +2.5 %"
+msgstr "−1,9 a +2,5 %"
+
+msgid "+0.1 to +1.2 %"
+msgstr "+0,1 a +1,2 %"
+
+msgid "−2.1 to +0.4 %"
+msgstr "−2,1 a +0,4 %"
+
+msgid "+1.9 to +3.7 %"
+msgstr "+1,9 a +3,7 %"
+
+msgid "−1.8 to +5.5 %"
+msgstr "−1,8 a +5,5 %"
+
+msgid "−1.6 to +1.4 %"
+msgstr "−1,6 a +1,4 %"
+
+msgid "−2.3 to +4.3 %"
+msgstr "−2,3 a +4,3 %"
+
+msgid "−4.0 %"
+msgstr "−4,0 %"
+
+msgid "−0.1 to +0.8 %"
+msgstr "−0,1 a +0,8 %"
+
+msgid "+0.1 to +0.9 %"
+msgstr "+0,1 a +0,9 %"

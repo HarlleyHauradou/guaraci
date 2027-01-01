@@ -45,7 +45,7 @@ msgstr ""
 msgid "`volume_dose`, `organ_dose`, `dvh`, `spectrum` and `pulse_height`"
 msgstr "`volume_dose`, `organ_dose`, `dvh`, `spectrum` e `pulse_height`"
 
-msgid "`<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, `<volume>_labels.ctbl`"
+msgid "`<volume>_density.nii.gz`, `<volume>_labels.nii.gz`, `<volume>_labels.ctbl`, `<volume>_organs.csv`, `<volume>_media.csv`"
 msgstr ""
 
 msgid "the anatomy of a reference phantom with `export = on` (see below)"

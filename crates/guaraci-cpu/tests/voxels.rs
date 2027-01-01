@@ -732,3 +732,225 @@ fn icrp_phantom_run() {
     let phi = e[0] / 0.1;
     assert!(phi > 0.1 && phi < 0.6, "absorbed fraction in the liver {phi}");
 }
+
+// ---- stage 7b: the specific absorbed fractions of ICRP Publication 133 ----
+
+/// A few SAFs of ICRP Publication 133 (Ann. ICRP 45(2), electronic annex,
+/// adult male), with short runs in the ICRP 110 male phantom. The target
+/// masses of the annex include the blood of the region (liver 2.360 kg,
+/// kidneys 0.422 kg): its self-irradiation SAFs are the absorbed fraction
+/// divided by that mass, its cross-fire SAFs the absorbed fraction divided
+/// by the mass of the organ of the phantom. The full comparison is
+/// `validation/icrp133_saf/`.
+#[test]
+fn icrp133_specific_absorbed_fractions() {
+    /// (target, ICRP 133 SAF kg^-1, self-irradiation, relative tolerance)
+    type Target = (&'static str, f64, bool, f64);
+    // (particle, MeV, source, histories, targets)
+    let cases: [(&str, f64, &str, u64, &[Target]); 4] = [
+        (
+            "photon",
+            1.0,
+            "liver",
+            200_000,
+            &[
+                ("liver", 0.06267, true, 0.05),
+                ("kidneys", 0.01875, false, 0.10),
+                ("pancreas", 0.03206, false, 0.10),
+            ],
+        ),
+        ("photon", 0.1, "liver", 100_000, &[("liver", 0.07825, true, 0.05)]),
+        ("photon", 1.0, "kidneys", 100_000, &[("kidneys", 0.1600, true, 0.05)]),
+        ("electron", 1.0, "kidneys", 20_000, &[("kidneys", 2.174, true, 0.05)]),
+    ];
+    let mass_133 = |organ: &str| match organ {
+        "liver" => 2.360,
+        "kidneys" => 0.4220,
+        _ => unreachable!(),
+    };
+    for (particle, energy, source, histories, targets) in cases {
+        let organs: Vec<&str> = targets.iter().map(|t| t.0).collect();
+        let extra = format!(
+            "[source]\nparticle = {particle}\nenergy = {energy} MeV\nin = {source}\n\
+             [probe saf]\ntype = organ_dose\nin = body\nquantity = saf\norgans = [{}]\n",
+            organs.join(", ")
+        );
+        let Some(p) = phantom_problem("icrp110_male", &extra) else {
+            eprintln!("icrp110_male is not installed: skipped");
+            return;
+        };
+        let Probe::OrganDose { mass_kg, .. } = &p.probes[0] else {
+            panic!()
+        };
+        let r = simulate(&p, histories);
+        for (k, &(target, reference, self_pair, tol)) in targets.iter().enumerate() {
+            let (e, s) = r.mean_and_error(0, k);
+            let phi = e / energy;
+            let saf = if self_pair {
+                phi / mass_133(target)
+            } else {
+                phi / mass_kg[k]
+            };
+            let dev = saf / reference - 1.0;
+            eprintln!(
+                "{particle} {energy} MeV {target} <- {source}: SAF {saf:.4e} vs {reference:.4e} ({:+.2} %, σ {:.2} %)",
+                100.0 * dev,
+                100.0 * s / e
+            );
+            assert!(
+                dev.abs() < tol,
+                "{particle} {energy} MeV {target} <- {source}: {saf} vs {reference}"
+            );
+        }
+    }
+}
+
+// ---- stage 7a: the spheres of Stabin & Konijnenberg (2000), voxelised ----
+
+/// (mass g, radius cm, energy MeV, recommended absorbed fraction) of
+/// `validation/stabin2000_<photons|electrons>.csv`.
+fn stabin_row(particle: &str, mass: f64, energy: f64) -> (f64, f64) {
+    let csv = if particle == "photon" {
+        include_str!("../../../validation/stabin2000_photons.csv")
+    } else {
+        include_str!("../../../validation/stabin2000_electrons.csv")
+    };
+    csv.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("mass"))
+        .map(|l| l.split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>())
+        .find(|v| v[0] == mass && v[2] == energy)
+        .map(|v| (v[1], v[5]))
+        .expect("row of the table")
+}
+
+/// Absorbed fraction (and its relative σ) of a uniform monoenergetic source
+/// in a sphere of soft tissue inside a 1 m cube of the same tissue, as in
+/// `benchmarks.rs`. With `h = Some(cm)` the sphere is an organ of a label
+/// image of voxels of that size (a voxel belongs to it when its centre
+/// does); also returns the mass ratio voxelised / exact sphere.
+fn sphere_af(particle: &str, radius: f64, energy: f64, h: Option<f64>, histories: u64) -> Option<(f64, f64, f64)> {
+    use guaraci_core::problem::{VoxelImage, VoxelImages};
+    let source = format!("[source]\nparticle = {particle}\nenergy = {energy} MeV\nin = ball\n");
+    let world = "[world]\nmaterial = Tissue_Soft_ICRP\nsize = 100 cm\n";
+    let Some(h) = h else {
+        let p = problem(&format!(
+            "{world}[volume ball]\nshape = sphere\nradius = {radius} cm\nmaterial = Tissue_Soft_ICRP\n{source}\
+             [probe af]\ntype = volume_dose\nvolumes = [ball]\n"
+        ))?;
+        let (m, e) = simulate(&p, histories).mean_and_error(0, 0);
+        return Some((m / energy, e / m, 1.0));
+    };
+    let n = (2.0 * radius / h).ceil() as usize + 2;
+    let c = |x: usize| (x as f64 + 0.5) * h - n as f64 * h / 2.0;
+    let mut values = Vec::with_capacity(n * n * n);
+    let mut inside = 0usize;
+    for k in 0..n {
+        for j in 0..n {
+            for i in 0..n {
+                let v = c(i).powi(2) + c(j).powi(2) + c(k).powi(2) <= radius * radius;
+                inside += v as usize;
+                values.push(v as u8 as f32);
+            }
+        }
+    }
+    let mut images = VoxelImages::new();
+    images.insert(
+        "body".into(),
+        VoxelImage {
+            dims: [n, n, n],
+            spacing: Vec3::new(h, h, h),
+            values,
+            center: Vec3::ZERO,
+            phantom: None,
+        },
+    );
+    let p = problem_with(
+        &format!(
+            "{world}[volume body]\nshape = voxels\nimage = \"b\"\n\
+             materials = {{ 0 = Tissue_Soft_ICRP, 1 = Tissue_Soft_ICRP }}\norgans = {{ 1 = ball }}\n{source}\
+             [probe af]\ntype = organ_dose\nin = body\norgans = [ball]\n"
+        ),
+        &images,
+    )?;
+    let r = simulate(&p, histories);
+    let (m, e) = r.mean_and_error(0, 0);
+    let volume_ratio = inside as f64 * h.powi(3) / (4.0 / 3.0 * std::f64::consts::PI * radius.powi(3));
+    Some((m / energy, e / m, volume_ratio))
+}
+
+/// One sphere per particle with voxels of 2 and 0.5 mm, with every
+/// `cargo test`: the voxelised absorbed fraction approaches the solid one.
+#[test]
+fn voxelised_stabin_spheres_converge() {
+    for (particle, mass, energy) in [("photon", 10.0, 0.14), ("electron", 1.0, 4.0)] {
+        let (radius, reference) = stabin_row(particle, mass, energy);
+        let Some((solid, s_rel, _)) = sphere_af(particle, radius, energy, None, 200_000) else {
+            return;
+        };
+        let mut devs = Vec::new();
+        for h in [0.2, 0.05] {
+            let (af, rel, vr) = sphere_af(particle, radius, energy, Some(h), 200_000).unwrap();
+            let dev = (af - solid) / solid;
+            let sigma = (rel * rel + s_rel * s_rel).sqrt();
+            eprintln!(
+                "{particle} {mass} g {energy} MeV, {:.1} mm voxels: {af:.4} ± {:.2} % (volume ×{vr:.4}) \
+                 solid {solid:.4}, reference {reference:.3}: {:+.2} %",
+                h * 10.0,
+                rel * 100.0,
+                dev * 100.0
+            );
+            devs.push((dev, sigma));
+        }
+        // the staircase surface of coarse voxels changes the escape; it
+        // fades as the voxels shrink
+        let ((coarse, _), (fine, sigma)) = (devs[0], devs[1]);
+        assert!(fine.abs() < 0.01 + 4.0 * sigma, "{particle}: 0.5 mm voxels {fine:+.4}");
+        assert!(
+            fine.abs() < coarse.abs() + 3.0 * sigma,
+            "{particle}: {coarse:+.4} → {fine:+.4}"
+        );
+    }
+}
+
+/// Every case of `validation/voxel_spheres/`; writes its `voxel_spheres.csv`.
+/// Slow: `GUARACI_TEST_DATA=... cargo test --release -p guaraci-cpu
+/// --test voxels voxel_spheres_full -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn voxel_spheres_full() {
+    let cases: Vec<(&str, f64, f64)> = [10.0, 100.0, 1000.0]
+        .iter()
+        .flat_map(|&m| [0.03, 0.1, 0.662].map(|e| ("photon", m, e)))
+        .chain([1.0, 10.0].iter().flat_map(|&m| [1.0, 4.0].map(|e| ("electron", m, e))))
+        .collect();
+    let mut out = String::from(
+        "particle,mass_g,energy_MeV,voxel_mm,af,af_rel_sigma,volume_ratio,solid_af,solid_rel_sigma,\
+         reference_af,deviation_from_solid_percent,deviation_from_reference_percent\n",
+    );
+    for (particle, mass, energy) in cases {
+        let (radius, reference) = stabin_row(particle, mass, energy);
+        let Some((solid, s_rel, _)) = sphere_af(particle, radius, energy, None, 1_000_000) else {
+            return;
+        };
+        for h in [0.4, 0.2, 0.1, 0.05] {
+            let (af, rel, vr) = sphere_af(particle, radius, energy, Some(h), 1_000_000).unwrap();
+            let (ds, dr) = (100.0 * (af / solid - 1.0), 100.0 * (af / reference - 1.0));
+            eprintln!(
+                "{particle:>8} {mass:>6} g {energy:>5} MeV {:>3} mm: {af:.4} ± {:.2} % (volume ×{vr:.4})  \
+                 solid {solid:.4} ({ds:+.2} %)  reference {reference:.3} ({dr:+.2} %)",
+                h * 10.0,
+                rel * 100.0
+            );
+            out.push_str(&format!(
+                "{particle},{mass},{energy},{},{af:.5},{rel:.5},{vr:.5},{solid:.5},{s_rel:.5},{reference},{ds:.3},{dr:.3}\n",
+                h * 10.0
+            ));
+        }
+    }
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../validation/voxel_spheres/voxel_spheres.csv"
+    );
+    std::fs::create_dir_all(std::path::Path::new(path).parent().unwrap()).unwrap();
+    std::fs::write(path, out).unwrap();
+}

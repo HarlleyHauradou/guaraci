@@ -18,3 +18,6 @@ docs/locale/**/*.mo
 validation/*/results/
 validation/*/comparison.csv
 validation/*/comparison.png
+# hold reference values of ICRP Publication 133: generated, not redistributed
+validation/icrp133_saf/icrp133_saf.csv
+validation/icrp133_saf/icrp133_saf.png

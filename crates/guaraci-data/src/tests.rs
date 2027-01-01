@@ -41,7 +41,26 @@ fn water_attenuation() {
     assert!(close(mu_rho, 0.1538, 0.01), "mu/rho = {mu_rho}");
     // F(0) = Z and S(large x) = Z
     assert!(close(o.form_factor.eval(0.0), 8.0, 1e-9));
-    assert!(close(o.scattering_function.eval(1e9), 8.0, 1e-6));
+    assert!(close(o.scattering_function.eval(1e17), 8.0, 1e-6));
+    // x is in 1/cm (MF27 gives 1/Å): S(x, H) at 0.5 1/Å ≈ 0.995 and
+    // S(x, O) at 1 1/Å ≈ 6.90 (Hubbell et al. 1975)
+    assert!(
+        close(h.scattering_function.eval(0.5e8), 0.995, 0.01),
+        "{}",
+        h.scattering_function.eval(0.5e8)
+    );
+    assert!(
+        close(o.scattering_function.eval(1e8), 6.90, 0.01),
+        "{}",
+        o.scattering_function.eval(1e8)
+    );
+    assert!(o.scattering_function.eval(1e6) < 0.02);
+    // F(x, O) at 1 1/Å ≈ 1.38
+    assert!(
+        close(o.form_factor.eval(1e8), 1.38, 0.02),
+        "{}",
+        o.form_factor.eval(1e8)
+    );
 }
 
 #[test]
